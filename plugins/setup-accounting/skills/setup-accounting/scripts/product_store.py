@@ -1422,6 +1422,19 @@ def report(path, kind, start, end, connect):
             import tax_labels
 
             result["tax_return"] = tax_labels.summary(db, start, end, p["entity_type"])
+            import fixed_assets
+
+            if fixed_assets.register(db):
+                try:
+                    result["tax_depreciation"] = fixed_assets.schedule(db, start, end)
+                    result["blockers"].extend(result["tax_depreciation"]["blockers"])
+                    tax_dep = result["tax_depreciation"]["total_deduction_cents"]
+                    if tax_dep is not None:
+                        result["tax_return"]["checks"].append(
+                            f"Depreciation expenses: the asset register gives ${tax_dep / 100:,.2f} of tax "
+                            "depreciation (depreciation-schedule); use it at the label instead of book depreciation")
+                except ValueError as error:  # not a whole financial year
+                    result.setdefault("warnings", []).append(f"Tax depreciation not worked out: {error}")
             result["scope"] = (
                 "Bookkeeping trial balance, income/expense workpaper and tax return labels from the books; "
                 "no tax payable calculation or tax-return lodgement"
@@ -1638,6 +1651,7 @@ def add_commands(sub):
         "decide-proposals",
         "save-payg-withholding",
         "save-payg-instalment",
+        "save-fixed-asset",
         "link-supplier-payments",
         "review-transaction-purpose",
         "save-bank-rule",
@@ -1654,7 +1668,7 @@ def add_commands(sub):
     cmd.add_argument("--workbook", type=Path, required=True)
     for name in ("workflow-status", "prepare-bas", "tax-report", "bas-applicability", "proposals",
                  "proposal-groups", "export-proposals", "export-transactions", "suggest-purpose",
-                 "apply-bank-rules", "xero-push-plan"):
+                 "apply-bank-rules", "xero-push-plan", "depreciation-schedule"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--start", required=True)
         cmd.add_argument("--end", required=True)
@@ -1693,6 +1707,8 @@ COMMANDS = {
     "apply-proposals-workbook",
     "save-payg-withholding",
     "save-payg-instalment",
+    "save-fixed-asset",
+    "depreciation-schedule",
     "link-supplier-payments",
     "review-transaction-purpose",
     "suggest-purpose",
@@ -1749,6 +1765,12 @@ def dispatch(args, connect):
         )
     if args.command == "save-bas-registrations":
         return save_registrations(args.db, read_request(args.request), connect, audit)
+    if args.command in ("save-fixed-asset", "depreciation-schedule"):
+        import fixed_assets
+
+        if args.command == "save-fixed-asset":
+            return fixed_assets.save(args.db, read_request(args.request), connect, audit)
+        return fixed_assets.schedule_for(args.db, *period(args.start, args.end), connect)
     if args.command == "save-payg-instalment":
         import payg_instalments
 
