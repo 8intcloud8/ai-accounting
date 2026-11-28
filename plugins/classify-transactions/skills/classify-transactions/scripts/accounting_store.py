@@ -46,6 +46,8 @@ from payment_store import PAYMENT_SCHEMA, propose, confirm
 from invoice_store import INVOICE_SCHEMA, import_invoices, read_invoices, record_supporting
 from proposal_store import PROPOSAL_SCHEMA
 from bas_labels import BAS_LABELS_SCHEMA
+import payg_instalments
+import fixed_assets
 import ato_library
 
 DEFAULT_DB = default_db()
@@ -140,6 +142,8 @@ def connect(path: Path) -> sqlite3.Connection:
             + expense_claims.SCHEMA
             + PROPOSAL_SCHEMA
             + BAS_LABELS_SCHEMA
+            + payg_instalments.SCHEMA
+            + fixed_assets.SCHEMA
         )
         chart.migrate(db)  # same transaction as the schema: all or nothing
         db.execute(f"PRAGMA user_version={chart.VERSION}")

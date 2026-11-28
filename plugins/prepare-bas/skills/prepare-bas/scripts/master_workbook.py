@@ -4,7 +4,7 @@ number on the dashboard can be checked.
 BAS: the figures as Excel formulas over the GST items sheet, then what is next.
 GST items: every Business or Shared GST line (Personal left out), counted or pending, with its G1, 1A and 1B amounts.
 Transactions and By payee: every bank transaction and where it stands.
-GST Audit, Profit and Loss, Balance Sheet, Trial Balance: Xero's standard reports (reports.py).
+GST Audit, GST Reconciliation, Profit and Loss, Balance Sheet, Trial Balance: Xero's standard reports (reports.py).
 Bank rules: every rule, when there are any.
 Reads the books only.
 """
@@ -18,6 +18,7 @@ from openpyxl.styles import Alignment, Font
 import bank_rules
 import bas_dashboard
 import chart
+import gst_reconciliation
 import proposal_store
 import reports
 import transaction_purpose
@@ -102,7 +103,7 @@ def bas_sheet(book, data, gst):
             sheet.cell(row, 3).font = Font(bold=True, size=13)
 
     # Plain numbers, not formulas: previewers (Quick Look, mail) show formulas as blank.
-    amount = {k: data["labels"].get(k, 0) for k in ("G1", "1A", "1B", "W1", "W2", "W5", "4", "8A", "8B", "9")}
+    amount = {k: data["labels"].get(k, 0) for k in ("G1", "1A", "1B", "W1", "W2", "W5", "4", "5A", "5B", "8A", "8B", "9")}
     for label, what in (("G1", "Total sales, including GST"), ("1A", "GST on sales"), ("1B", "GST on purchases")):
         add(label, what, amount[label],
             f"Column {label} of the GST items sheet: counted lines only, whole dollars")
@@ -112,8 +113,10 @@ def bas_sheet(book, data, gst):
     add("W4", "Withheld where no ABN quoted", payg["W4"], "Saved with the pay runs")
     add("W5", "Total amounts withheld", amount["W5"], "W2 + W3 + W4")
     add("4", "PAYG tax withheld", amount["4"], "Same as W5")
-    add("8A", "Amounts you owe", amount["8A"], "1A + 4")
-    add("8B", "Amounts the ATO owes you", amount["8B"], "1B")
+    add("5A", "PAYG income tax instalment", amount["5A"], "T7, T9 or T11 saved from the ATO notice")
+    add("5B", "Credit from PAYG instalment variation", amount["5B"], "Saved with the instalment")
+    add("8A", "Amounts you owe", amount["8A"], "1A + 4 + 5A")
+    add("8B", "Amounts the ATO owes you", amount["8B"], "1B + 5B")
     add("9", "Amount to pay (a minus amount is a refund)", amount["9"], "8A - 8B", bold=True)
     sheet.append([])
     pending = [r for r in gst if r[STATUS] == "Pending"]
@@ -207,6 +210,8 @@ def build(db_path, start, end, output):
     bas_sheet(book, data, gst)
     gst_sheet(book, gst)
     reports.gst_audit_sheet(book, gst, GST_HEADERS)
+    with closing(bas_dashboard.read_only(db_path)) as db:
+        gst_reconciliation.sheet(book, gst_reconciliation.reconcile(db, start, end))
     payg_sheet(book, runs)
     proposal_store.transaction_sheets(book, transactions, "By payee", payee_last=True)
     if rules:

@@ -1414,19 +1414,35 @@ def report(path, kind, start, end, connect):
             if payg:
                 labels.update(payg["labels"])
                 result["blockers"].extend(payg["blockers"])
-                result["warnings"] = payg["warnings"]
-            labels["4"] = labels.get("W5", 0)
-            labels["8A"] = labels["1A"] + labels["4"]
-            labels["8B"] = labels["1B"]
-            labels["9"] = labels["8A"] - labels["8B"]
+                result.setdefault("warnings", []).extend(payg["warnings"])
+            import bas_applicability
+            import payg_instalments
+
+            instalments = payg_instalments.labels(db, start, end)
+            if instalments:
+                labels.update(instalments["labels"])
+                result.setdefault("warnings", []).extend(instalments["warnings"])
+                result["payg_instalments"] = instalments
+            elif bas_applicability.registrations(db, p["business_id"])["payg_instalments"]["answer"] == "yes":
+                result["blockers"].append(
+                    "PAYG instalments apply: save this period's T7 amount or T2 rate from the ATO notice "
+                    "or prefilled BAS (save-payg-instalment)")
+            labels = bas_labels.summary_totals(labels)
             result["bas_labels"] = labels
             result["bas_labels_note"] = (
                 "Whole dollars, cents dropped (ATO). 9 is payable if positive, refundable if negative. "
-                "PAYG instalments, FBT, fuel tax credits, WET and LCT are not included."
+                "PAYG instalments (5A/5B) are included when saved. FBT, fuel tax credits, WET and LCT are not."
             )
+            import gst_reconciliation
+
+            result["gst_reconciliation"] = gst_reconciliation.reconcile(db, start, end)
+            if not result["gst_reconciliation"]["reconciled"]:
+                result.setdefault("warnings", []).append(
+                    "GST account does not agree with the BAS: " + result["gst_reconciliation"]["summary"])
             result["lodgment_due"] = bas_labels.due_date(start, end)
             result["scope"] = (
-                "Simpler BAS draft: GST (G1, 1A, 1B), PAYG withholding (W1-W5) when saved, summary 8A/8B/9"
+                "Simpler BAS draft: GST (G1, 1A, 1B), PAYG withholding (W1-W5) and PAYG instalments "
+                "(T labels, 5A/5B) when saved, summary 8A/8B/9"
             )
             if not p["gst_registered"]:
                 result["blockers"].append(
@@ -1443,6 +1459,19 @@ def report(path, kind, start, end, connect):
             import tax_labels
 
             result["tax_return"] = tax_labels.summary(db, start, end, p["entity_type"])
+            import fixed_assets
+
+            if fixed_assets.register(db):
+                try:
+                    result["tax_depreciation"] = fixed_assets.schedule(db, start, end)
+                    result["blockers"].extend(result["tax_depreciation"]["blockers"])
+                    tax_dep = result["tax_depreciation"]["total_deduction_cents"]
+                    if tax_dep is not None:
+                        result["tax_return"]["checks"].append(
+                            f"Depreciation expenses: the asset register gives ${tax_dep / 100:,.2f} of tax "
+                            "depreciation (depreciation-schedule); use it at the label instead of book depreciation")
+                except ValueError as error:  # not a whole financial year
+                    result.setdefault("warnings", []).append(f"Tax depreciation not worked out: {error}")
             result["scope"] = (
                 "Bookkeeping trial balance, income/expense workpaper and tax return labels from the books; "
                 "no tax payable calculation or tax-return lodgement"
@@ -1658,6 +1687,8 @@ def add_commands(sub):
         "save-proposals",
         "decide-proposals",
         "save-payg-withholding",
+        "save-payg-instalment",
+        "save-fixed-asset",
         "link-supplier-payments",
         "review-transaction-purpose",
         "save-bank-rule",
@@ -1674,7 +1705,7 @@ def add_commands(sub):
     cmd.add_argument("--workbook", type=Path, required=True)
     for name in ("workflow-status", "prepare-bas", "tax-report", "bas-applicability", "proposals",
                  "proposal-groups", "export-proposals", "export-transactions", "suggest-purpose",
-                 "apply-bank-rules", "xero-push-plan"):
+                 "apply-bank-rules", "xero-push-plan", "depreciation-schedule", "gst-reconciliation"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--start", required=True)
         cmd.add_argument("--end", required=True)
@@ -1712,6 +1743,10 @@ COMMANDS = {
     "export-transactions",
     "apply-proposals-workbook",
     "save-payg-withholding",
+    "save-payg-instalment",
+    "save-fixed-asset",
+    "depreciation-schedule",
+    "gst-reconciliation",
     "link-supplier-payments",
     "review-transaction-purpose",
     "suggest-purpose",
@@ -1768,6 +1803,20 @@ def dispatch(args, connect):
         )
     if args.command == "save-bas-registrations":
         return save_registrations(args.db, read_request(args.request), connect, audit)
+    if args.command == "gst-reconciliation":
+        import gst_reconciliation
+
+        return gst_reconciliation.reconcile_for(args.db, *period(args.start, args.end), connect)
+    if args.command in ("save-fixed-asset", "depreciation-schedule"):
+        import fixed_assets
+
+        if args.command == "save-fixed-asset":
+            return fixed_assets.save(args.db, read_request(args.request), connect, audit)
+        return fixed_assets.schedule_for(args.db, *period(args.start, args.end), connect)
+    if args.command == "save-payg-instalment":
+        import payg_instalments
+
+        return payg_instalments.save(args.db, read_request(args.request), connect, audit)
     if args.command == "save-payg-withholding":
         return bas_labels.save_payg(args.db, read_request(args.request), connect, audit)
     if args.command == "bas-applicability":

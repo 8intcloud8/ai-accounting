@@ -23,7 +23,7 @@ On Windows, run every `python3` command in this skill as `py -3` (or `python` if
 
 If direct web-fetch fails, follow that reference's browser fallback before declaring official guidance unavailable. For an advice-only or read-only assessment, do not run reporting or save commands that write accounting records; use supplied facts as assumptions and identify any unverified client facts.
 
-Resolve workspace, entity and reporting period. Read references/ato-guidance.md and refresh official guidance before tax treatment. Confirm registration and cash/accrual basis from the stored profile. It covers Simpler BAS GST (G1, 1A, 1B), PAYG withholding (W1, W2, W3, W4, W5 from pay runs saved with `save-payg-withholding`) and the summary labels 4, 8A, 8B and 9. PAYG instalments, FBT, fuel tax credits, WET and LCT are not calculated and block readiness when they apply.
+Resolve workspace, entity and reporting period. Read references/ato-guidance.md and refresh official guidance before tax treatment. Confirm registration and cash/accrual basis from the stored profile. It covers Simpler BAS GST (G1, 1A, 1B), PAYG withholding (W1, W2, W3, W4, W5 from pay runs saved with `save-payg-withholding`), PAYG instalments (T7, or T1 x T2 = T11, carried to 5A/5B; saved with `save-payg-instalment` from the ATO notice, see references/bas-applicability.md) and the summary labels 4, 8A, 8B and 9. FBT, fuel tax credits, WET and LCT are not calculated and block readiness when they apply.
 
 Run `scripts/accounting_store.py prepare-bas --start YYYY-MM-DD --end YYYY-MM-DD`. The engine selects reviewed GST items by explicit attribution date, excludes reversed journals, subtracts refund adjustments, and saves immutable report snapshots plus dated JSON/CSV exports. Unknown/unreviewed items are blockers, not zero GST.
 
@@ -32,6 +32,10 @@ Present `bas_labels` (whole dollars with cents dropped, as the ATO requires; G1 
 ## Purchases with no invoice yet
 
 GST on purchases over $82.50 with no tax invoice linked is counted in 1B and flagged "No invoice yet". Before the user lodges, always list them with the GST amount and say the ATO requires the tax invoice to be held when the BAS is lodged; otherwise those credits should come out.
+
+## GST reconciliation (like Xero)
+
+The BAS result has `gst_reconciliation`: the GST account (820) movement for the period against the BAS net GST (1A less 1B), with every journal that differs and why. ATO payments (`settlement`) and `timing` (booked in one period, GST counted in another) explain a difference; `pending` and `mismatch` items must be resolved before the BAS matches the books. When `reconciled` is false, say which journals and how to fix them. Run `gst-reconciliation --start --end` on its own when the user asks whether the GST account agrees with the BAS; the master workbook has a GST Reconciliation sheet.
 
 ## Lock date and recoding (like Xero)
 

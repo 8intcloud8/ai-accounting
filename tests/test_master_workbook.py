@@ -58,8 +58,14 @@ class MasterWorkbookTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_sheets_in_order(self):
-        self.assertEqual(self.book.sheetnames, ["BAS", "GST items", "GST Audit", "PAYG withholding", "Transactions", "By payee",
+        self.assertEqual(self.book.sheetnames, ["BAS", "GST items", "GST Audit", "GST Reconciliation", "PAYG withholding", "Transactions", "By payee",
                                                 "Profit and Loss", "Balance Sheet", "Trial Balance"])
+
+    def test_gst_reconciliation_sheet_compares_the_gst_account_with_the_bas(self):
+        sheet = self.book["GST Reconciliation"]
+        rows = {sheet.cell(r, 1).value: sheet.cell(r, 3).value for r in range(4, 10)}
+        self.assertAlmostEqual(rows["Difference"], rows["GST account movement in the period"]
+                               - rows["Net GST on the BAS (1A less 1B)"])
 
     def test_bas_figures_are_plain_numbers_matching_the_dashboard(self):
         bas = self.book["BAS"]
