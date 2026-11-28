@@ -93,7 +93,7 @@ class MasterWorkbookTests(unittest.TestCase):
     def test_gst_items_leave_out_personal_lines(self):
         refs = [r[1] for r in self.book["GST items"].iter_rows(min_row=2, values_only=True)]
         self.assertEqual(refs, ["sale-1", "buy-1", "openai"])
-        purposes = {r[3]: r[11] for r in self.book["Transactions"].iter_rows(min_row=2, values_only=True)}
+        purposes = {r[3]: r[6] for r in self.book["Transactions"].iter_rows(min_row=2, values_only=True)}
         self.assertEqual(purposes["Groceries"], "Personal")
 
     def test_live_refresh_writes_the_master_workbook(self):

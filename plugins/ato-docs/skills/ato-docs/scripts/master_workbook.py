@@ -46,6 +46,8 @@ def gst_rows(db, start, end):
     """Every Business or Shared GST line in the period that is not reversed, counted or pending,
     in dollars. Personal lines are left out unless they carry a counted BAS amount."""
     purposes = transaction_purpose.reviewed(db)
+    missing = {jid for (jid,) in db.execute("SELECT journal_id FROM gst_invoice_missing")} if db.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='gst_invoice_missing'").fetchone() else set()
     rows = []
     for r in db.execute(
             "SELECT g.attribution_date,j.reference,j.description,g.label,g.status,g.gross_cents,g.gst_cents,"
@@ -65,12 +67,13 @@ def gst_rows(db, start, end):
         accounts = [c for (c,) in db.execute("SELECT account_code FROM journal_lines WHERE journal_id=?", (jid,))]
         rows.append([cell(v) for v in (
             day, ref, text, TREATMENT.get(label, label), xero_tax.rate(label, gst, status, accounts)[0],
-            "Counted" if counted else "Pending",
+            ("No invoice yet" if jid in missing else "Counted") if counted else "Pending",
             gross / 100, (gst or 0) / 100,
             sign * gross / 100 if counted and sale else None,
             sign * (gst or 0) / 100 if counted and sale else None,
             sign * (gst or 0) / 100 if counted and purchase else None,
-            "" if counted else (resolve or "Check the evidence, then mark the GST reviewed or excluded"),
+            ("Counted in 1B, but over $82.50: get the tax invoice before lodging, then link it" if jid in missing
+             else "") if counted else (resolve or "Check the evidence, then mark the GST reviewed or excluded"),
             url or note or "")])
     return rows
 
@@ -115,6 +118,13 @@ def bas_sheet(book, data, gst):
     sheet.append([])
     pending = [r for r in gst if r[STATUS] == "Pending"]
     line = sheet.max_row + 1
+    no_invoice = [r for r in gst if r[STATUS] == "No invoice yet"]
+    if no_invoice:
+        sheet.cell(line, 1, f"Included but not confirmed: {len(no_invoice)} purchase{'s' if len(no_invoice) != 1 else ''} "
+                            f"with ${sum(r[GST_AMOUNT] for r in no_invoice):,.2f} GST counted in 1B have no tax invoice yet. "
+                            "Get them before lodging. See Status = No invoice yet on the GST items sheet.")
+        sheet.cell(line, 1).font = Font(color="A4410E", bold=True)
+        line += 2
     if pending:
         sheet.cell(line, 1, f"Not counted yet: {len(pending)} pending GST line{'s' if len(pending) != 1 else ''}, "
                             f"${sum(r[GST_AMOUNT] for r in pending):,.2f} GST. See Status = Pending on the GST items sheet.")

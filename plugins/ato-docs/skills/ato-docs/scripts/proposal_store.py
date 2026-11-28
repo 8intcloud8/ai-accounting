@@ -298,8 +298,9 @@ def export_workbook(path, start, end, output, connect):
     return {"workbook": str(output), "rows": len(rows)}
 
 
-TRANSACTION_HEADERS = ["ID", "Date", "Bank account", "Description", "Money out", "Money in", "Status",
-                       "Category", "Xero tax rate", "GST $", "Why", "Purpose"]
+TRANSACTION_HEADERS = ["ID", "Date", "Bank account", "Description", "Money out", "Money in", "Purpose",
+                       "Category", "Xero tax rate", "GST $", "Why", "Status"]
+STATUS_COL, PURPOSE_COL = TRANSACTION_HEADERS.index("Status"), TRANSACTION_HEADERS.index("Purpose")
 
 
 def transaction_rows(db, start, end, ids=None):
@@ -348,8 +349,8 @@ def transaction_rows(db, start, end, ids=None):
         category = purposes[tid]["category"] if tid in purposes and purposes[tid]["outside_bas"] else label(code)
         # Every text column can carry bank or proposal text: escape them all, not a chosen few.
         result.append([cell(v) for v in (tid, day, account, text, out / 100 or None, into / 100 or None,
-                                         status, category, rate,
-                                         gcents / 100 if isinstance(gcents, int) else None, why, purpose)])
+                                         purpose, category, rate,
+                                         gcents / 100 if isinstance(gcents, int) else None, why, status)])
     return result
 
 
@@ -366,7 +367,7 @@ def transaction_sheets(book, rows, summary_title, payee_last=False):
             g[1] += 1
             g[2] += row[4] or 0
             g[3] += row[5] or 0
-            g[4] += row[6] == "Not classified"
+            g[4] += row[STATUS_COL] == "Not classified"
         for g in sorted(groups_by.values(), key=lambda g: -(g[2] + g[3])):
             summary.append([g[0], g[1], round(g[2], 2), round(g[3], 2), g[4]])
         style.as_table(summary, "PayeeSummary", money=("Money out", "Money in"), widths={
@@ -398,7 +399,7 @@ def export_transactions(path, start, end, output, connect, ids=None):
     transaction_sheets(book, rows, "Summary")
     import workbook_style as style
 
-    count = lambda s: sum(r[6] == s for r in rows)  # noqa: E731
+    count = lambda s: sum(r[STATUS_COL] == s for r in rows)  # noqa: E731
     style.overview(book, "Bank transactions", f"{start} to {end}", [
         ("Transactions", len(rows), False), ("Classified", count("Classified"), False),
         ("Proposed", count("Proposed"), False), ("Not classified", count("Not classified"), False),
@@ -406,7 +407,7 @@ def export_transactions(path, start, end, output, connect, ids=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     book.save(output)
     return {"workbook": str(output), "rows": len(rows),
-            "not_classified": sum(r[6] == "Not classified" for r in rows)}
+            "not_classified": sum(r[STATUS_COL] == "Not classified" for r in rows)}
 
 
 def apply_workbook(path, workbook, connect, post_journal):

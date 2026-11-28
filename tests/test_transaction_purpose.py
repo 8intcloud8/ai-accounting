@@ -17,7 +17,7 @@ class TransactionPurposeTests(SupplierLinkTests):
         with connect(self.path) as c:
             self.assertEqual(before,[c.execute('select * from '+t).fetchall() for t in ('journals','journal_lines','gst_items')])
             rows=proposal_store.transaction_rows(c,'2026-07-01','2026-09-30')
-            self.assertEqual(rows[1][6],'Classified');self.assertEqual(rows[1][-1],'Shared');self.assertEqual(rows[1][7],'Electricity');self.assertEqual(rows[1][9],0)
+            self.assertEqual(rows[1][11],'Classified');self.assertEqual(rows[1][6],'Shared');self.assertEqual(rows[1][7],'Electricity');self.assertEqual(rows[1][9],0)
             c.row_factory=sqlite3.Row
             self.assertEqual(status_report(c,'2026-07-01','2026-09-30')['unclassified_transactions'],1)
         self.assertEqual(bas_dashboard.purpose_counts(self.path,'2026-07-01','2026-09-30')['Shared'],1)

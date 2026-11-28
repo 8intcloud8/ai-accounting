@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS journal_lines (
  account_code TEXT NOT NULL REFERENCES ledger_accounts(code), debit_cents INTEGER NOT NULL,
  credit_cents INTEGER NOT NULL, PRIMARY KEY(journal_id,line_no),
  CHECK(debit_cents>=0 AND credit_cents>=0 AND ((debit_cents>0 AND credit_cents=0) OR (credit_cents>0 AND debit_cents=0))));
+CREATE TABLE IF NOT EXISTS gst_invoice_missing (
+ journal_id INTEGER PRIMARY KEY REFERENCES journals(id), gst_cents INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS gst_resolutions (
  journal_id INTEGER PRIMARY KEY REFERENCES journals(id), resolve TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS gst_items (
@@ -547,6 +549,7 @@ def post_journal(path, payload, connect):
             type(i) is not int for i in evidence_ids
         ):
             raise ValueError("invoice_ids must be a list of invoice IDs")
+        invoice_missing = False
         if (
             label in ("purchase", "purchase_refund")
             and status == "reviewed"
@@ -555,7 +558,7 @@ def post_journal(path, payload, connect):
         ):
             if label == "purchase_refund":
                 raise ValueError("Reviewed purchase GST requires linked source invoices")
-            bas_labels.check_unlinked_purchase(gross, gst)
+            invoice_missing = bas_labels.check_unlinked_purchase(gross, gst)
         if len(set(evidence_ids)) != len(evidence_ids):
             raise ValueError("Duplicate invoice evidence IDs")
         tax_allocations = {}
@@ -816,6 +819,8 @@ def post_journal(path, payload, connect):
         )
         if status == "pending":
             db.execute("INSERT INTO gst_resolutions VALUES (?,?)", (jid, resolve))
+        if invoice_missing:
+            db.execute("INSERT INTO gst_invoice_missing VALUES (?,?)", (jid, gst))
         import proposal_store
 
         proposal_store.store_source(db, jid, tax)
@@ -828,7 +833,11 @@ def post_journal(path, payload, connect):
             payload,
             "Reviewed classification supplied by user/agent",
         )
-    return {"journal_id": jid, "balanced": True, "gst_status": status}
+    result = {"journal_id": jid, "balanced": True, "gst_status": status}
+    if invoice_missing:
+        result["invoice_missing"] = (f"${gst / 100:,.2f} GST counted without a tax invoice. "
+                                     "Get the invoice before lodging, then link it")
+    return result
 
 
 def reverse_journal(path, payload, connect):
@@ -1140,6 +1149,7 @@ PROBLEMS = {
     "proposals_awaiting_approval": ("classify-transactions", "user"),
     "gst_pending": ("classify-transactions", "worker"),
     "reconciliation_required": ("reconcile-accounts", "worker"),
+    "invoices_missing": ("extract-invoices", "user"),
     "review_required": ("manage-accounting", "worker"),
 }
 PROBLEM_ORDER = list(PROBLEMS)
@@ -1169,7 +1179,7 @@ def unread_files(db, kind):
 # 5 payroll and BAS items, 6 reconciliation, 7 BAS draft.
 STEPS = {"bank_missing": 2, "statements_unread": 2, "invoices_unread": 3, "invoice_review": 3, "documents_unresolved": 3,
          "transactions_unclassified": 4, "proposals_awaiting_approval": 4, "gst_pending": 4,
-         "reconciliation_required": 6}
+         "reconciliation_required": 6, "invoices_missing": 3}
 
 
 def step_of(code, text):
@@ -1184,6 +1194,24 @@ def problem(code, text, count=1):
     skill, who = PROBLEMS[code]
     return {"code": code, "skill": skill, "who": who, "text": text, "count": count,
             "step": step_of(code, text)}
+
+
+def invoices_missing(db, start, end):
+    """[(description, gst_cents)] counted in the BAS but with no tax invoice linked yet."""
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='gst_invoice_missing'").fetchone():
+        return []  # an older workspace opened read-only
+    return db.execute(
+        "SELECT j.description,m.gst_cents FROM gst_invoice_missing m JOIN journals j ON j.id=m.journal_id "
+        "JOIN gst_items g ON g.journal_id=j.id WHERE g.attribution_date BETWEEN ? AND ? "
+        "AND NOT EXISTS(SELECT 1 FROM journals x WHERE x.reverses_id=j.id) ORDER BY g.attribution_date",
+        (start, end)).fetchall()
+
+
+def missing_text(db, start, end, rows):
+    total = sum(r[1] for r in rows)
+    names = ", ".join(r[0] for r in rows[:3]) + (f" and {len(rows) - 3} more" if len(rows) > 3 else "")
+    return (f"{len(rows)} purchase{'s' if len(rows) != 1 else ''} over $82.50 counted in the BAS without a "
+            f"tax invoice (${total / 100:,.2f} GST): {names}. Get the invoices before lodging")
 
 
 def pending_text(db, start, end, count):
@@ -1255,6 +1283,9 @@ def status_report(db, start, end):
         problems.append(problem("invoice_review", f"{unreviewed} invoices need review", unreviewed))
     if pending:
         problems.append(problem("gst_pending", pending_text(db, start, end, pending), pending))
+    missing = invoices_missing(db, start, end)
+    if missing:
+        problems.append(problem("invoices_missing", missing_text(db, start, end, missing), len(missing)))
     accounts = [
         r[0]
         for r in db.execute(

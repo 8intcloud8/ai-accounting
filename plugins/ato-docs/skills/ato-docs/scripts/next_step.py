@@ -54,6 +54,7 @@ QUESTIONS = {
     "proposals_awaiting_approval": "Shall I show you the {n} proposed {categories} to approve?",
     "gst_pending": "Shall I resolve the {n} pending GST item{s} now?",
     "reconciliation_required": "Shall I reconcile the bank accounts now?",
+    "invoices_missing": "Can you send the {n} missing tax invoice{s} so the GST credits are safe to claim?",
 }
 REVIEW_QUESTIONS = {
     "source_completeness": "Shall I check every bank statement and invoice is in now?",

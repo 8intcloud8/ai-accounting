@@ -42,7 +42,7 @@ class SupplierLinkTests(unittest.TestCase):
             self.assertEqual(before,after)
             self.assertEqual(c.execute("select count(*) from audit_events where action='link_supplier_evidence'").fetchone()[0],1)
             rows=proposal_store.transaction_rows(c,'2026-07-01','2026-09-30')
-            self.assertEqual(rows[0][6],'Classified');self.assertEqual(rows[0][9],0)
+            self.assertEqual(rows[0][11],'Classified');self.assertEqual(rows[0][9],0)
         self.assertEqual(bas_dashboard.transaction_counts(self.path,'2026-07-01','2026-09-30')['uncategorised'],1)
     def test_grouped_purchase_and_overallocation(self):
         self.record(); q=dict(self.req,links=[{'transaction_id':2,'journal_id':1,'amount_cents':1100}]);self.record(q);self.assertEqual(self.ids(),{1,2})

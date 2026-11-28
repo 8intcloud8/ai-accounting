@@ -130,8 +130,9 @@ class ChartMigrationTests(unittest.TestCase):
             self.assertIn(key, before_labels)
         self.assertGreater(before_labels["W2"], 0)
         self.assertEqual(balances(self.db), (before_journals, before_accounts))
-        purposes = [r[-1] for r in after_rows]
-        self.assertEqual(purposes, [r[-1] for r in before_rows])
+        col = proposal_store.PURPOSE_COL
+        purposes = [r[col] for r in after_rows]
+        self.assertEqual(purposes, [r[col] for r in before_rows])
         self.assertEqual(purposes[:3], ["Business", "Business", "Personal"])
         self.assertEqual(after_rows[0][7], "200 Sales")
         self.assertEqual(after_rows[3][7], "493 Travel - National")

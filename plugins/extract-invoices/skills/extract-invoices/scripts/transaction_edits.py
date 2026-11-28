@@ -24,7 +24,7 @@ TABLE_KINDS = ("income", "expense")  # kinds a table edit may move between
 MAX_CHANGES = 200
 # Every table that hangs off a journal and must follow it to the corrected copy.
 JOURNAL_CHILDREN = ("journal_evidence", "journal_document_amounts", "journal_tax_allocations",
-                    "gst_items", "gst_resolutions", "gst_sources")
+                    "gst_items", "gst_resolutions", "gst_sources", "gst_invoice_missing")
 
 
 def accounts(db):

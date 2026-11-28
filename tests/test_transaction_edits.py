@@ -46,7 +46,7 @@ class TransactionEditTests(unittest.TestCase):
         self.assertEqual([s["to"] for s in result["saved"]], ["489"])
         self.assertEqual(self.labels(), before)
         row = self.category(3)
-        self.assertEqual((row[6], row[7], row[9]), ("Classified", "489 Telephone & Internet", 3.0))
+        self.assertEqual((row[11], row[7], row[9]), ("Classified", "489 Telephone & Internet", 3.0))
         with closing(connect(self.db)) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM journals WHERE reverses_id IS NOT NULL").fetchone()[0], 1)
             self.assertEqual(db.execute("SELECT count(*) FROM audit_events WHERE action='reclassify'").fetchone()[0], 1)
@@ -57,7 +57,7 @@ class TransactionEditTests(unittest.TestCase):
     def test_proposal_gets_the_new_account_and_is_posted(self):
         result = self.apply((2, "200"))
         self.assertEqual(len(result["saved"]), 1)
-        self.assertEqual(list(self.category(2)[6:8]), ["Classified", "200 Sales"])
+        self.assertEqual((self.category(2)[11], self.category(2)[7]), ("Classified", "200 Sales"))
 
     def test_changes_that_can_affect_gst_go_to_codex(self):
         post_journal(self.db, purchase("429"), connect)

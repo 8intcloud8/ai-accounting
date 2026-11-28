@@ -73,11 +73,12 @@ def check_tax_invoice(db, invoice):
 
 
 def check_unlinked_purchase(gross, gst):
-    """Small purchases may claim GST without a tax invoice, but never more than 1/11."""
-    if gross > TAX_INVOICE_THRESHOLD_CENTS:
-        raise ValueError("Purchase GST over $82.50 requires a linked tax invoice")
+    """GST claimed with no tax invoice linked. Never more than 1/11. Returns True when the
+    purchase is over $82.50: the credit still counts, but the entry is flagged until a tax
+    invoice is linked, because the ATO needs one held when the BAS is lodged."""
     if gst * 11 > gross + 5:
         raise ValueError("GST cannot exceed 1/11 of a GST-inclusive purchase")
+    return gross > TAX_INVOICE_THRESHOLD_CENTS
 
 
 def set_eligibility(db, payload):

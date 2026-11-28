@@ -37,6 +37,7 @@ REQUESTS = {
     "proposals_awaiting_approval": "$classify-transactions Show me the proposals waiting for my approval for {period}.",
     "gst_pending": "$classify-transactions Review the pending GST items for {period}.",
     "reconciliation_required": "$reconcile-accounts Reconcile the bank accounts for {period}.",
+    "invoices_missing": "$extract-invoices Here are the missing tax invoices for {period}.",
     "review_required": "$manage-accounting Do the remaining reviews for my BAS, {period}.",
 }
 REVIEWS = {
@@ -185,7 +186,8 @@ def purpose_counts(db_path, start, end):
     import proposal_store
     with closing(read_only(db_path)) as db:
         rows = proposal_store.transaction_rows(db, start, end)
-    return {purpose: sum(r[-1] == purpose for r in rows) for purpose in ("Business", "Personal", "Shared")}
+    col = proposal_store.PURPOSE_COL
+    return {purpose: sum(r[col] == purpose for r in rows) for purpose in ("Business", "Personal", "Shared")}
 
 
 def transaction_counts(db_path, start, end):

@@ -158,7 +158,32 @@ def _bounded_text(value, label, max_len=4000):
 
 
 def source_digest(db, start, end):
-    """Invalidate answers when their period's imported evidence changes."""
+    """What a saved answer depends on: the business profile and scope, the period's bank
+    lines and which invoices are in. Recoding an entry or correcting an
+    invoice's details does not reopen answers; new or removed evidence does."""
+    data = {
+        "profile": [list(r) for r in db.execute("SELECT * FROM workspace_profile ORDER BY rowid")],
+        "scope": [list(r) for r in db.execute("SELECT * FROM reporting_scope ORDER BY rowid")],
+        "transactions": [list(r) for r in db.execute(
+            "SELECT id,account_id,date,description,debit_cents,credit_cents FROM transactions "
+            "WHERE date BETWEEN ? AND ? ORDER BY id", (start, end))],
+        # Any invoice added or removed, even one dated later (it may belong to this period);
+        # corrections to an invoice's details do not count.
+        "invoices": [r[0] for r in db.execute("SELECT id FROM invoices ORDER BY id")],
+    }
+    return "v2:" + hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def answer_current(db, saved, start, end, digest=None):
+    """True when a saved answer's evidence has not changed (older answers used the
+    wider legacy fingerprint)."""
+    if saved.startswith("v2:"):
+        return saved == (digest or source_digest(db, start, end))
+    return saved == legacy_source_digest(db, start, end)
+
+
+def legacy_source_digest(db, start, end):
+    """The fingerprint answers saved before v2 were bound to."""
     data = {}
     for table, clause, values in (
         ("workspace_profile", "", ()),
@@ -291,6 +316,52 @@ def save_answers(path, payload, connect, audit):
     return result
 
 
+# Accounts whose entries a topic's review covered. A review reopens only when entries on
+# these accounts change, so recoding a flight never reopens the equipment review.
+TOPIC_ACCOUNTS = {
+    "vehicle_events": ("449", "710", "720", "900", "437"),
+    "capital_events": ("710", "711", "720", "721", "416"),
+    "overseas_purchases": ("494",),
+    "insurance_events": ("433",),
+    "finance_agreements": ("900", "437"),
+    "owner_loans": ("880", "881", "900"),
+    "grants": ("260",),
+    "payroll_terminations": ("477", "478", "825", "826"),
+    "cash_activity": ("801", "880", "881"),
+}
+TOPIC_TABLES = {
+    "owner_loans": ("supplier_bank_links", "transaction_purposes"),
+    "cash_activity": ("supplier_bank_links",),
+    "finance_agreements": ("reconciliations",),
+}
+
+
+def topic_digest(db, topic):
+    """Fingerprint of the entries one topic's review covered. Account codes are compared
+    in the current chart, so a chart renumber leaves it unchanged."""
+    import chart
+
+    accounts = TOPIC_ACCOUNTS.get(topic)
+    if accounts is None:
+        return ledger_digest(db)
+    lines = {}
+    for jid, code, debit, credit in db.execute(
+            "SELECT journal_id,account_code,debit_cents,credit_cents FROM journal_lines ORDER BY journal_id,line_no"):
+        lines.setdefault(jid, []).append([chart.current(code), debit, credit])
+    picked = {jid for jid, rows in lines.items() if any(r[0] in accounts for r in rows)}
+    if topic == "overseas_purchases":  # imported services and goods usually carry no GST
+        picked |= {jid for (jid,) in db.execute(
+            "SELECT journal_id FROM gst_items WHERE label='purchase' AND COALESCE(gst_cents,0)=0")}
+    data = {"journals": [[jid, list(db.execute("SELECT date,reverses_id FROM journals WHERE id=?", (jid,)).fetchone()),
+                          lines[jid], [list(r) for r in db.execute(
+                              "SELECT label,gross_cents,gst_cents,status FROM gst_items WHERE journal_id=?", (jid,))]]
+                         for jid in sorted(picked)]}
+    for table in TOPIC_TABLES.get(topic, ()):
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name=? AND type='table'", (table,)).fetchone():
+            data[table] = [list(r) for r in db.execute(f"SELECT * FROM {table} ORDER BY rowid")]
+    return "topic:" + hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
 def ledger_digest(db):
     """Bind a review to the accounting entries and reconciliations it reviewed."""
     tables = (
@@ -379,11 +450,11 @@ def complete_task(path, payload, connect, audit):
             raise ValueError("Review must name this workspace's business")
         answer = _latest_event(db, owner[0], start, end, topic)
         digest = source_digest(db, start, end)
-        if not answer or answer["answer"] != "yes" or answer["source_digest"] != digest:
+        if not answer or answer["answer"] != "yes" or not answer_current(db, answer["source_digest"], start, end, digest):
             raise ValueError(
                 "A current confirmed yes answer is required before completing its review"
             )
-        ledger = ledger_digest(db)
+        ledger = topic_digest(db, topic)
         ident = db.execute(
             "INSERT INTO bas_task_reviews(answer_id,reviewer,conclusion,evidence_json,ledger_digest) VALUES (?,?,?,?,?)",
             (answer["id"], reviewer, conclusion, json.dumps(files), ledger),
@@ -408,8 +479,9 @@ def complete_task(path, payload, connect, audit):
     return result
 
 
-def task_review(db, answer_id, root, ledger):
-    """Validate saved evidence and ledger state before clearing a scope blocker."""
+def task_review(db, answer_id, root, ledger, topic=None):
+    """Validate saved evidence and the entries the review covered before clearing a scope
+    blocker. Reviews saved before topic fingerprints are judged on their files only."""
     review = db.execute(
         "SELECT * FROM bas_task_reviews WHERE answer_id=? ORDER BY id DESC LIMIT 1",
         (answer_id,),
@@ -421,7 +493,10 @@ def task_review(db, answer_id, root, ledger):
         current = evidence_snapshot(root, [item["path"] for item in saved])
     except (OSError, ValueError):
         return review, False
-    return review, current == saved and review["ledger_digest"] == ledger
+    stored = review["ledger_digest"]
+    entries_same = (stored == topic_digest(db, topic) if stored.startswith("topic:") and topic
+                    else not stored.startswith("topic:"))
+    return review, current == saved and entries_same
 
 
 def checklist(db, start, end, digest=None, root=None, ledger=None):
@@ -449,7 +524,7 @@ def checklist(db, start, end, digest=None, root=None, ledger=None):
         answer = row["answer"] if row else ("no" if registered else "unknown")
         evidence = row["evidence"] if row else (
             f"Not applicable to this business (saved once): {registered['evidence']}" if registered else "")
-        stale = bool(row and row["source_digest"] != digest)
+        stale = bool(row and not answer_current(db, row["source_digest"], start, end, digest))
         if stale:
             status, action = (
                 "needs_review",
@@ -479,7 +554,7 @@ def checklist(db, start, end, digest=None, root=None, ledger=None):
                 root = _workspace_root(database)
             if ledger is None:
                 ledger = ledger_digest(db)
-            review, current = task_review(db, row["id"], root, ledger)
+            review, current = task_review(db, row["id"], root, ledger, topic)
             if current:
                 status, action = (
                     "review_completed",
