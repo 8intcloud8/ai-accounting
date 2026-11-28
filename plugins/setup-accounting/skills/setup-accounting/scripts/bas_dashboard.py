@@ -17,6 +17,7 @@ from pathlib import Path
 
 import bas_dashboard_page
 import bas_labels
+import payg_instalments
 import local_server
 import product_store
 import supplier_links
@@ -142,6 +143,7 @@ def snapshot(db_path, start, end):
         status = product_store.status_report(db, start, end)
         _rows, cents = product_store.gst_subtotals(db, start, end)
         payg = bas_labels.payg_labels(db, start, end)
+        instalments = payg_instalments.labels(db, start, end)
         transactions = db.execute(
             "SELECT count(*) FROM transactions WHERE date BETWEEN ? AND ?", (start, end)).fetchone()[0]
     period = f"{start} to {end}"
@@ -151,10 +153,9 @@ def snapshot(db_path, start, end):
     labels = {k: bas_labels.whole_dollars(v) for k, v in cents.items()}
     if payg:
         labels.update(payg["labels"])
-    labels["4"] = labels.get("W5", 0)
-    labels["8A"] = labels["1A"] + labels["4"]
-    labels["8B"] = labels["1B"]
-    labels["9"] = labels["8A"] - labels["8B"]
+    if instalments:
+        labels.update(instalments["labels"])
+    labels = bas_labels.summary_totals(labels)
     return {
         "business": profile["legal_name"],
         "start": start, "end": end,

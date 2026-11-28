@@ -1383,19 +1383,29 @@ def report(path, kind, start, end, connect):
             if payg:
                 labels.update(payg["labels"])
                 result["blockers"].extend(payg["blockers"])
-                result["warnings"] = payg["warnings"]
-            labels["4"] = labels.get("W5", 0)
-            labels["8A"] = labels["1A"] + labels["4"]
-            labels["8B"] = labels["1B"]
-            labels["9"] = labels["8A"] - labels["8B"]
+                result.setdefault("warnings", []).extend(payg["warnings"])
+            import bas_applicability
+            import payg_instalments
+
+            instalments = payg_instalments.labels(db, start, end)
+            if instalments:
+                labels.update(instalments["labels"])
+                result.setdefault("warnings", []).extend(instalments["warnings"])
+                result["payg_instalments"] = instalments
+            elif bas_applicability.registrations(db, p["business_id"])["payg_instalments"]["answer"] == "yes":
+                result["blockers"].append(
+                    "PAYG instalments apply: save this period's T7 amount or T2 rate from the ATO notice "
+                    "or prefilled BAS (save-payg-instalment)")
+            labels = bas_labels.summary_totals(labels)
             result["bas_labels"] = labels
             result["bas_labels_note"] = (
                 "Whole dollars, cents dropped (ATO). 9 is payable if positive, refundable if negative. "
-                "PAYG instalments, FBT, fuel tax credits, WET and LCT are not included."
+                "PAYG instalments (5A/5B) are included when saved. FBT, fuel tax credits, WET and LCT are not."
             )
             result["lodgment_due"] = bas_labels.due_date(start, end)
             result["scope"] = (
-                "Simpler BAS draft: GST (G1, 1A, 1B), PAYG withholding (W1-W5) when saved, summary 8A/8B/9"
+                "Simpler BAS draft: GST (G1, 1A, 1B), PAYG withholding (W1-W5) and PAYG instalments "
+                "(T labels, 5A/5B) when saved, summary 8A/8B/9"
             )
             if not p["gst_registered"]:
                 result["blockers"].append(
@@ -1627,6 +1637,7 @@ def add_commands(sub):
         "save-proposals",
         "decide-proposals",
         "save-payg-withholding",
+        "save-payg-instalment",
         "link-supplier-payments",
         "review-transaction-purpose",
         "save-bank-rule",
@@ -1681,6 +1692,7 @@ COMMANDS = {
     "export-transactions",
     "apply-proposals-workbook",
     "save-payg-withholding",
+    "save-payg-instalment",
     "link-supplier-payments",
     "review-transaction-purpose",
     "suggest-purpose",
@@ -1737,6 +1749,10 @@ def dispatch(args, connect):
         )
     if args.command == "save-bas-registrations":
         return save_registrations(args.db, read_request(args.request), connect, audit)
+    if args.command == "save-payg-instalment":
+        import payg_instalments
+
+        return payg_instalments.save(args.db, read_request(args.request), connect, audit)
     if args.command == "save-payg-withholding":
         return bas_labels.save_payg(args.db, read_request(args.request), connect, audit)
     if args.command == "bas-applicability":

@@ -108,6 +108,21 @@ def whole_dollars(cents):
     return int(cents / 100)
 
 
+def summary_totals(labels):
+    """BAS summary: 4 is W5; 8A = 1A + 4 + 5A; 8B = 1B + 5B; 9 = 8A - 8B (a minus is a refund).
+
+    FBT (6A/6B), fuel tax credits (7C/7D), WET and LCT are not supported, so they add nothing
+    here and block the BAS when they apply. Source: ATO, Completing your BAS for GST
+    (ato-library/completing_your_bas_for_gst_Web_*.pdf), summary section.
+    """
+    out = dict(labels)
+    out["4"] = out.get("W5", 0)
+    out["8A"] = out.get("1A", 0) + out["4"] + out.get("5A", 0)
+    out["8B"] = out.get("1B", 0) + out.get("5B", 0)
+    out["9"] = out["8A"] - out["8B"]
+    return out
+
+
 def due_date(start, end):
     """Standard self-lodger due date for a monthly or quarterly BAS; moved past weekends."""
     first, last = date.fromisoformat(start), date.fromisoformat(end)
