@@ -4,7 +4,7 @@ number on the dashboard can be checked.
 BAS: the figures as Excel formulas over the GST items sheet, then what is next.
 GST items: every Business or Shared GST line (Personal left out), counted or pending, with its G1, 1A and 1B amounts.
 Transactions and By payee: every bank transaction and where it stands.
-GST Audit, Profit and Loss, Balance Sheet, Trial Balance: Xero's standard reports (reports.py).
+GST Audit, GST Reconciliation, Profit and Loss, Balance Sheet, Trial Balance: Xero's standard reports (reports.py).
 Bank rules: every rule, when there are any.
 Reads the books only.
 """
@@ -18,6 +18,7 @@ from openpyxl.styles import Alignment, Font
 import bank_rules
 import bas_dashboard
 import chart
+import gst_reconciliation
 import proposal_store
 import reports
 import transaction_purpose
@@ -199,6 +200,8 @@ def build(db_path, start, end, output):
     bas_sheet(book, data, gst)
     gst_sheet(book, gst)
     reports.gst_audit_sheet(book, gst, GST_HEADERS)
+    with closing(bas_dashboard.read_only(db_path)) as db:
+        gst_reconciliation.sheet(book, gst_reconciliation.reconcile(db, start, end))
     payg_sheet(book, runs)
     proposal_store.transaction_sheets(book, transactions, "By payee", payee_last=True)
     if rules:

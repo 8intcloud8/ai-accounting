@@ -1402,6 +1402,12 @@ def report(path, kind, start, end, connect):
                 "Whole dollars, cents dropped (ATO). 9 is payable if positive, refundable if negative. "
                 "PAYG instalments (5A/5B) are included when saved. FBT, fuel tax credits, WET and LCT are not."
             )
+            import gst_reconciliation
+
+            result["gst_reconciliation"] = gst_reconciliation.reconcile(db, start, end)
+            if not result["gst_reconciliation"]["reconciled"]:
+                result.setdefault("warnings", []).append(
+                    "GST account does not agree with the BAS: " + result["gst_reconciliation"]["summary"])
             result["lodgment_due"] = bas_labels.due_date(start, end)
             result["scope"] = (
                 "Simpler BAS draft: GST (G1, 1A, 1B), PAYG withholding (W1-W5) and PAYG instalments "
@@ -1668,7 +1674,7 @@ def add_commands(sub):
     cmd.add_argument("--workbook", type=Path, required=True)
     for name in ("workflow-status", "prepare-bas", "tax-report", "bas-applicability", "proposals",
                  "proposal-groups", "export-proposals", "export-transactions", "suggest-purpose",
-                 "apply-bank-rules", "xero-push-plan", "depreciation-schedule"):
+                 "apply-bank-rules", "xero-push-plan", "depreciation-schedule", "gst-reconciliation"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--start", required=True)
         cmd.add_argument("--end", required=True)
@@ -1709,6 +1715,7 @@ COMMANDS = {
     "save-payg-instalment",
     "save-fixed-asset",
     "depreciation-schedule",
+    "gst-reconciliation",
     "link-supplier-payments",
     "review-transaction-purpose",
     "suggest-purpose",
@@ -1765,6 +1772,10 @@ def dispatch(args, connect):
         )
     if args.command == "save-bas-registrations":
         return save_registrations(args.db, read_request(args.request), connect, audit)
+    if args.command == "gst-reconciliation":
+        import gst_reconciliation
+
+        return gst_reconciliation.reconcile_for(args.db, *period(args.start, args.end), connect)
     if args.command in ("save-fixed-asset", "depreciation-schedule"):
         import fixed_assets
 
