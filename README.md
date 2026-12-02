@@ -49,7 +49,13 @@ Just say what you want:
 
 ## Update
 
-**Plugins** → update the AI Accounting marketplace → restart Codex.
+Open Terminal and paste the same line as the install:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install.sh | sh
+```
+
+Then quit Codex completely and open it again.
 
 ## Problems?
 
