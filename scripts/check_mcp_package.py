@@ -95,7 +95,7 @@ def smoke(plugin: Path, expected_tool: str) -> None:
                 process.stdout.close()
 
 
-def package(plugin: Path, output: Path, expected_tool: str) -> None:
+def package(plugin: Path, output: Path, expected_tools: list[str]) -> None:
     """Publish the archive only after its extracted payload passes discovery."""
     validate(plugin)
     if not (plugin / 'mcp-server/dist/server.mjs').is_file():
@@ -116,15 +116,16 @@ def package(plugin: Path, output: Path, expected_tool: str) -> None:
         extracted = Path(temporary) / 'extracted'
         with zipfile.ZipFile(staged) as archive:
             archive.extractall(extracted)
-        smoke(extracted, expected_tool)
+        for tool in expected_tools:
+            smoke(extracted, tool)
         output.write_bytes(staged.read_bytes())
-    print(f'PASS: extracted package exposes {expected_tool}: {output}')
+    print(f'PASS: extracted package exposes {", ".join(expected_tools)}: {output}')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plugin', type=Path)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--expected-tool', required=True)
+    parser.add_argument('--expected-tool', action='append', required=True)
     args = parser.parse_args()
     package(args.plugin.resolve(), args.output, args.expected_tool)

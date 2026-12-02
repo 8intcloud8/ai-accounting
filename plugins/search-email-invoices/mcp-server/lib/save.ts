@@ -15,7 +15,7 @@ import type {
   SaveBillsFailedItem,
   SaveBillsSavedItem,
   SaveBillsStructured,
-} from "../src/types.js";
+} from "./saveTypes.js";
 
 const SAVE_CONCURRENCY = Number(process.env.SAVE_CONCURRENCY ?? 5) || 5;
 const DEFAULT_ROOT = process.env.BILLS_ROOT_DEFAULT ?? "~/Documents/Bills";

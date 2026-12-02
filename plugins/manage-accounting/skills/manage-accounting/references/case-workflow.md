@@ -18,7 +18,7 @@ Memory is for facts about the business and the user's answers only. Never save w
 
 ## Execute and verify
 
-Follow the loop in SKILL.md: run the skill for the first worker problem, re-read problems, continue. Intake owns missing questions; document collection uses search-email-invoices/save-invoices as needed; review-invoices is optional housekeeping and never blocks the BAS; imports preserve source rows; allocation and classification use evidence; matching records links; reconciliation checks statement coverage; the draft routes to prepare-bas or prepare-tax-report. Each skill retains its approvals and presentation contract. A draft may contain disclosed blockers; completion means the requested draft was produced, never that it is lodgment-ready. Do not lodge or post inferred entries without required approval.
+Follow the loop in SKILL.md: run the skill for the first worker problem, re-read problems, continue. Intake owns missing questions; document collection uses search-email-invoices as needed; review-invoices is optional housekeeping and never blocks the BAS; imports preserve source rows; allocation and classification use evidence; matching records links; reconciliation checks statement coverage; the draft routes to prepare-bas or prepare-tax-report. Each skill retains its approvals and presentation contract. A draft may contain disclosed blockers; completion means the requested draft was produced, never that it is lodgment-ready. Do not lodge or post inferred entries without required approval.
 
 ## Handoff
 

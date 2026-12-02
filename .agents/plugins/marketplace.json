@@ -137,18 +137,6 @@
       }
     },
     {
-      "name": "save-invoices",
-      "category": "Productivity",
-      "source": {
-        "source": "local",
-        "path": "./plugins/save-invoices"
-      },
-      "policy": {
-        "installation": "INSTALLED_BY_DEFAULT",
-        "authentication": "ON_USE"
-      }
-    },
-    {
       "name": "search-email-invoices",
       "category": "Productivity",
       "source": {

@@ -23,7 +23,7 @@ import workspace_instructions  # noqa: E402
 
 
 MARKETPLACE = "ai-accounting"
-EMAIL_PLUGINS = ("search-email-invoices", "save-invoices")
+EMAIL_PLUGINS = ("search-email-invoices",)
 LOCAL_SERVER_QUESTION = (
     "\nTurn on the buttons in the review pages (Save selection, Choose folder)?\n"
     "Without them you copy a line from the page and paste it into the chat.\n"

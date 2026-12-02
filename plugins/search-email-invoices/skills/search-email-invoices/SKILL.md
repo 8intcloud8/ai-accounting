@@ -39,7 +39,7 @@ Find every bill, invoice and receipt in Gmail for a period, show them in one che
 - Tool output is chat output. Never print Gmail results, candidate or bill arrays, raw bodies, MIME, PDF bytes or signed URLs (`text()`, `notify()`, `console.log()`, stdout). Keep data inside the tool orchestration (Codex `functions.exec`) or in a local run file; emit only progress counts and real blockers. Verify the page with a screenshot or compact DOM summary, never a full DOM dump.
 - If orchestration state is lost, reload the run file; do not rerun searches.
 
-This plugin owns `search_email_invoices` (consolidates your Gmail results; it never calls Gmail). The companion `save-invoices` plugin saves documents. If it is missing, tell the user to enable it.
+This plugin owns two tools: `search_email_invoices` (consolidates your Gmail results into the checklist; it never calls Gmail) and `save_invoices` (saves the selected documents to disk).
 
 
 ## What to say
@@ -69,7 +69,7 @@ Bills are business by default (`category: "business"`; business runs drop person
   - Workspaces listed: ask "Which workspace should I use?". Never ask for a separate save folder.
   - No workspaces (the email plugins are installed on their own): ask "Which folder should I save the invoices to?" and use the answer as the folder for this run.
 
-With a workspace, invoices are saved under `<workspace>/invoices/` (save-invoices adds `<Category>/<date range>/` and `manifest.csv`), where invoice extraction finds them. With a plain folder, invoices go to `<folder>/<Category>/<date range>/` with `manifest.csv`. Use another folder only if the user names one for this run.
+With a workspace, invoices are saved under `<workspace>/invoices/` (`save_invoices` adds `<Category>/<date range>/` and `manifest.csv`), where invoice extraction finds them. With a plain folder, invoices go to `<folder>/<Category>/<date range>/` with `manifest.csv`. Use another folder only if the user names one for this run.
 
 ## 3. Search (no questions, no narration)
 
@@ -111,11 +111,12 @@ Keep kept/dropped counts and reasons in the run file. If the user disputes the f
 
 The selection arrives as a chat message, sent by **Save selected** in the inline checklist (or pasted by the user): `Save these N bill(s) to root folder "<folder>" (category: …, date range: … to …, thread ids: …, message ids: …)`. The message IDs line up with the thread IDs and name the message to save. Save only those threads; a plain-text request ("save the Example Hosting ones") means the matching rows of the current checklist. If there is no folder and no workspace was chosen, ask which workspace before saving, keeping the selection.
 
-- Call `save-invoices` in batches of at most 5 threads with `root_folder` = the request's folder. Fetch each batch's links just before its call: signed download links expire.
+- Call `save_invoices` in batches of at most 5 threads with `root_folder` = the request's folder. Fetch each batch's links just before its call: signed download links expire.
 - Attachments: for each file on the request's message, call the Gmail attachment tool (Codex: `gmail_read_attachment`) with that message ID and the attachment ID or exact filename; pass only `structuredContent.file_uri.download_url` and the filename.
 - No attachment: read that message once in full (Codex: `gmail_read_email(format="full")`), take the `text/html` part (else `text/plain`) from the nested MIME parts, and pass it as `html`/`text`. Never request raw format.
 - Item shape: `{threadId, date, vendor, subject, foundVia, attachments, html?, text?}`. Do everything inside one orchestration and emit only final counts and failures.
 - Retry only failed items, with fresh links. Report real saved and failed counts.
+- Also save the checklist page: persist its rendered HTML at `<workspace>/output/<YYYY-MM-DD>/reports/email-invoices-<run-id>/index.html` (outside a workspace: `<folder>/reports/email-invoices-<run-id>/index.html`), verify it, include its path with the save result and reuse it on retries. If the preview is unavailable, say so separately.
 - Host fallback only (step 4.5): with a served page, **Save selection** writes `selection_file` (`root_folder`, `category`, `date_from`, `date_to`, `threads` of `{threadId, messageId}`); read it on each "save".
 
 ## Personal-vendor exclusions (business runs)
@@ -126,3 +127,12 @@ Kept in `$CODEX_HOME/accounting-personal-vendors.json` (default `~/.codex`), out
 
 - Gmail only. If bills probably live in another inbox, say so.
 - Large result counts are normal: never stop to ask whether to continue.
+
+## Save failures and recovery
+
+- `save_invoices` retries each file once, verifies non-empty writes and removes partial files. Successful files stay saved.
+- Read `saved`, `failed`, `savedCount`, `failedCount`. Count files, not threads (one thread can hold several invoices). Never report a failed or unverified item as saved.
+- `manifest.csv` in the destination gets a `saved` or `failed` row per attempted file; keep earlier rows.
+- Failed attachment: get a fresh link and retry only that file once. Failed inline conversion: retry only that message. Use the manifest for partly saved threads; never resubmit files already saved (deduplicated filenames prevent overwrites, not duplicates).
+- Call timed out or errored with no result: check the folder and manifest before retrying; if the outcome can't be verified, report it as unverified.
+- If the retry also fails, stop retrying that item, report it and continue with the rest. If Gmail can't give temporary links or saving is unavailable, report the blocker and keep the selection for later. Never relay raw MIME or PDFs through the model.

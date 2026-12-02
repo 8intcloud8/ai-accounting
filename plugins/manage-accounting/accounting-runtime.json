@@ -37,7 +37,7 @@
     "tax_labels.py": "d64e5775b7e34e9857eb9ca060af8b243357534016e00367e7cae8839528cb91",
     "transaction_edits.py": "ed21cdfe0a25801dfda0427765eca8b5d55eb9b01fcb4135ca1ac6f0c6850cca",
     "transaction_purpose.py": "51bac25b514f80b522eff409d6506e920c3d0cde4dcd1109a03c331626699213",
-    "windows_mcp.py": "d792e7a61671bb2bec12f90deadb7a0e19f84ef7db7d7d9967e09fbb5e89cb0c",
+    "windows_mcp.py": "e59842ae2f7dd8aa0ec79329b3be725f57cc87584631da0d9b261e9a9abde6c6",
     "workbook_style.py": "15be98bf721172887add8bb60a74b58a23820b9bf1b3278052ccae6243c98faf",
     "workspace_instructions.py": "e6e5ebb942da944297d3f12b27de1da518ecd87d319502316ed51f41f7735117",
     "xero_push.py": "8f1656c6400cff95436df860ea4b858dc9af53f3c30ccbaddcf05bd97c44c510",

@@ -23,8 +23,9 @@ MARKETPLACE = "ai-accounting"
 SERVERS = {
     "bas": ("manage-accounting", "python"),
     "bill-search-app": ("search-email-invoices", "node"),
-    "save-invoices": ("save-invoices", "node"),
 }
+# Servers from older versions, removed from the config so Codex does not try to start them.
+RETIRED = {"save-invoices": "save-invoices"}
 FOLDER = "accounting-mcp"
 
 
@@ -92,9 +93,34 @@ def toml_string(text):
     return json.dumps(text)  # A JSON string is a valid TOML basic string.
 
 
-def planned_config(text, python, launcher):
-    """`text` with the Windows server entries added; existing entries are kept."""
+def drop_retired(text):
+    """`text` without the tables of retired servers (all other lines kept as they are)."""
     import tomllib
+    retired = {("mcp_servers", s) for s in RETIRED} | {
+        ("plugins", p + "@" + MARKETPLACE, "mcp_servers", s) for s, p in RETIRED.items()}
+    kept, skipping = [], False
+    for line in text.splitlines(keepends=True):
+        header = line.strip()
+        if header.startswith("[") and not header.startswith("[["):
+            try:
+                parsed = tomllib.loads(header + "\n")
+            except tomllib.TOMLDecodeError:
+                parsed = None
+            path = ()
+            while isinstance(parsed, dict) and len(parsed) == 1:
+                key, parsed = next(iter(parsed.items()))
+                path += (key,)
+            skipping = path in retired
+        if not skipping:
+            kept.append(line)
+    return "".join(kept)
+
+
+def planned_config(text, python, launcher):
+    """`text` with the Windows server entries added and retired ones removed; other
+    entries are kept."""
+    import tomllib
+    text = drop_retired(text)
     existing = tomllib.loads(text)
     added = []
     for server, (plugin, _) in SERVERS.items():
@@ -106,6 +132,7 @@ def planned_config(text, python, launcher):
             added.append("[plugins.%s.mcp_servers.%s]\nenabled = false\n" % (
                 toml_string(key), toml_string(server)))
     if not added:
+        tomllib.loads(text)
         return text
     updated = text.rstrip("\n") + ("\n\n" if text.strip() else "") + "\n".join(added)
     tomllib.loads(updated)

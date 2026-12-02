@@ -7,7 +7,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
-        plugin: [search-email-invoices, save-invoices]
+        plugin: [search-email-invoices]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Validate extracted client package
-        run: python ../../../scripts/check_mcp_package.py .. --output /tmp/${{ matrix.plugin }}.zip --expected-tool ${{ matrix.plugin == 'save-invoices' && 'save_invoices' || 'search_email_invoices' }}
+        run: python ../../../scripts/check_mcp_package.py .. --output /tmp/${{ matrix.plugin }}.zip --expected-tool search_email_invoices --expected-tool save_invoices
 
   accounting:
     strategy:

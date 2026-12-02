@@ -29,7 +29,28 @@ Use the topic reference as a coverage checklist. Ask at most three related quest
 
 First screen for applicable topics. Drill down only into triggered branches. Inspect already-authorised records before asking the user to repeat information. Never ask the user for an amount or total the records can produce (e.g. wages paid, loan repayments, sales): compute it from the bank transactions and documents, show the figure and workings, and ask only for confirmation or the specific missing document. A missing or blank answer stays unknown. Record explicit negative answers. New transaction evidence can reopen an apparently inapplicable topic.
 
-For BAS, obtain the actual activity statement obligations, frequency, GST registration effective dates and cash/non-cash basis. Own the period-specific applicability interview: use setup-accounting's bundled accounting_store.py helper to run bas-applicability for the selected start/end, then save confirmed answers with save-bas-applicability --request <JSON>. Read its references/bas-applicability.md for the schema. Reuse existing supported answers; only ask missing or stale facts. Route profile/configuration writes through setup-accounting. If that helper is unavailable, retain the intake and report persistence as pending. Registration alone does not establish Simpler BAS scope. GST basis does not determine income-tax accounting treatment.
+## Business tax settings (asked once, here only)
+
+tax-intake owns every tax question; setup-accounting only creates the folder and profile. Run these with setup-accounting's bundled `accounting_store.py --db <workspace>/db/accounting.db`. Ask only what is not already saved.
+
+1. **GST.** Registered for GST, from when, and cash or accrual. Save with `update-profile --request -` (gst_registered, gst_basis, reason). Never guess the basis. Existing reviewed GST entries must be reversed or reviewed before changing these.
+2. **Reporting scope.** BAS method and every bank and card account, then `configure-reporting --request -`, e.g. `{"method":"simpler","expected_accounts":["CBA business","Credit card"],"gst_turnover_under_10m":true,"evidence":"User confirmed reporting method and full account inventory"}`. Always record `gst_turnover_under_10m` (work it out from the last 12 months of sales and the ATO-registered method, then confirm): Simpler BAS and cash basis are only available under $10 million. Supported methods are simpler/full/instalments/unknown; only confirmed simpler passes this version's BAS scope gate. Do not infer eligibility from GST registration. G1 is reported GST-inclusive; say so.
+3. **Which BAS sections apply.** Ask once, in these words:
+
+   > Do any of these apply to your business? Most small businesses answer no to all.
+   > - Paying wages or withholding tax from workers' pay
+   > - PAYG instalments (the ATO sends you an instalment amount each quarter)
+   > - Fringe benefits tax paid by instalments
+   > - Fuel tax credits
+   > - Wine equalisation tax
+   > - Luxury car tax
+   > - Deferring GST on imported goods
+
+   Save every answer with `save-bas-registrations --request -`: `{"business_id","answers":[{"topic","answer":"yes|no|unknown","evidence":"User confirmed","provenance":"user_confirmed"}]}`. Topics: payg_withholding, payg_instalments, fbt_instalments, fuel_tax_credits, wine_tax, luxury_car_tax, deferred_import_gst. A no applies to every period and those sections are skipped. A yes is asked again each BAS for that period's figures. "Not sure" stays unknown. The latest answer wins.
+
+These business-wide answers feed the period interview below; never ask them again per period.
+
+For BAS, obtain the actual activity statement obligations, frequency, GST registration effective dates and cash/non-cash basis. Own the period-specific applicability interview: use setup-accounting's bundled accounting_store.py helper to run bas-applicability for the selected start/end, then save confirmed answers with save-bas-applicability --request <JSON>. Read its references/bas-applicability.md for the schema. Reuse existing supported answers; only ask missing or stale facts. If that helper is unavailable, retain the intake and report persistence as pending. Registration alone does not establish Simpler BAS scope. GST basis does not determine income-tax accounting treatment.
 
 For annual returns, use the entity-specific branch and reporting-year instructions. Establish the income sources, evidence and year-end adjustments needed. Check claimed/reimbursed costs across company and personal cases to avoid duplicate claims. Store business-use facts separately from GST and income-tax decisions.
 

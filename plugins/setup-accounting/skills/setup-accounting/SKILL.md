@@ -1,6 +1,6 @@
 ---
 name: setup-accounting
-description: Configure the local accounting workspace and business profile once, then show next steps.
+description: Set up the computer and the accounting folder once (Python check, folder, business name and type). Tax questions belong to tax-intake.
 ---
 
 ## Shared case memory
@@ -32,7 +32,7 @@ Never install anything into the system Python, and never ask the user to open a 
 
 
 
-Ask for the accounting folder, legal business name, entity type and stable business ID. Reuse known details. Ask whether GST registered and cash/accrual basis; unknown stays null/unknown. One business per workspace. Support AUD initially.
+Ask for the accounting folder, legal business name and entity type; make the stable business ID from the name. Reuse known details. Do not ask about GST, BAS or any other tax question: save `gst_registered` null and `gst_basis` unknown, and tax-intake asks them next. One business per workspace. Support AUD initially.
 
 Ask once for the root folder (the workspace); never ask for separate input or output folders. Setup creates inside it `bankstatements/` (user drops statements here), `invoices/` (bills, invoices, receipts), `output/` (all reports and exports, under `output/YYYY-MM-DD/reports/`), plus internal `db/`, `documents/` (verified copies) and `backups/`. Tell the user the three folder paths. Use `scripts/accounting_store.py --db <folder>/db/accounting.db setup-accounting --request <profile.json>`; paths are relative to this skill. Profile example:
 ```json
@@ -41,8 +41,6 @@ Ask once for the root folder (the workspace); never ask for separate input or ou
 Never assign a guessed GST basis. Existing populated workspaces must retain their existing business ID. A second business needs another workspace. Pass `--db <workspace>/db/accounting.db` on every subsequent command in this chat; there is no machine-wide default, and setup registers the folder so later chats can offer it. Show the folder and next input needed; users do not administer SQLite.
 
 Plugins are normally added from the Codex plugin list, which needs no installer. The maintainer script `scripts/install.py` in the source repository is only for installing from a local checkout. Never claim setup is complete until the check below reports ready and plugin paths resolve.
-
-If GST settings were initially unknown, use `update-profile --request <JSON>` with gst_registered, gst_basis and a reason. Existing reviewed GST entries must be reversed/reviewed before changing tax settings.
 
 ## Local server (page buttons)
 
@@ -55,28 +53,9 @@ The review pages have buttons (Save selection, Choose folder, move to quarantine
 
 Never turn it on without a yes. To turn it off later: `scripts/enable_local_server.py off`.
 
-## Confirm reporting scope
+## After setup
 
-Run `configure-reporting --request <JSON>` after verifying the BAS reporting method and all relevant bank/card account names. Example: `{"method":"simpler","expected_accounts":["CBA business","Credit card"],"gst_turnover_under_10m":true,"evidence":"User confirmed reporting method and full account inventory"}`. Always record `gst_turnover_under_10m` (work it out from the last 12 months of sales and the ATO-registered method, then confirm): Simpler BAS and cash basis are only available under $10 million. Supported methods are simpler/full/instalments/unknown; only confirmed simpler can pass this version's BAS scope gate. Do not invent eligibility from GST registration. Missing expected account-period evidence blocks readiness. The package reports G1 GST-inclusive; communicate that convention. PAYG and other labels remain separate checks.
-
-## Which BAS sections apply
-
-Ask once, after the profile is saved, in these words:
-
-> Do any of these apply to your business? Most small businesses answer no to all.
-> - Paying wages or withholding tax from workers' pay
-> - PAYG instalments (the ATO sends you an instalment amount each quarter)
-> - Fringe benefits tax paid by instalments
-> - Fuel tax credits
-> - Wine equalisation tax
-> - Luxury car tax
-> - Deferring GST on imported goods
-
-Save every answer with `save-bas-registrations --request -`: `{"business_id","answers":[{"topic","answer":"yes|no|unknown","evidence":"User confirmed at setup","provenance":"user_confirmed"}]}`. Topics: payg_withholding, payg_instalments, fbt_instalments, fuel_tax_credits, wine_tax, luxury_car_tax, deferred_import_gst. A no is saved for the business and those sections are skipped on every BAS. A yes is asked again each BAS for that period's figures. "Not sure" stays unknown. If the answer later changes, save it again; the latest answer wins.
-
-## Identify the BAS work required
-
-Reuse saved period applicability. Route missing or stale applicability facts to `tax-intake`; it owns the period interview and persistence. Validate its saved results before reporting readiness; do not repeat the interview here.
+Setup asks no tax questions. When the folder and profile are saved, go straight to tax-intake for GST, the BAS method and which BAS sections apply.
 
 ## Showing transactions
 

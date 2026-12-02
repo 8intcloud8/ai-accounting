@@ -1,6 +1,6 @@
 # Search Email Invoices
 
-A local MCP tool and assistant skill for collecting Gmail bill candidates into a checklist shown inline in the chat (an MCP App). The assistant searches connected Gmail accounts; this server receives metadata and does not connect to Gmail itself.
+A local MCP server and assistant skill that collects Gmail bill candidates into a checklist shown inline in the chat (an MCP App) and saves the selected ones to disk. The assistant searches connected Gmail accounts; this server receives metadata and temporary download links and never logs into Gmail itself.
 
 ## Requirements
 
@@ -8,7 +8,7 @@ A local MCP tool and assistant skill for collecting Gmail bill candidates into a
 - macOS or Linux for the bundled shell launcher.
 - An MCP-capable assistant with a connected Gmail search tool.
 - Local HTML hosting and browser tools only for hosts that cannot show inline views (fallback checklist page).
-- The separate **save-invoices** plugin is required to download selections. This repository contains no saving or Xero integration.
+- Saving inline receipts as PDF uses Puppeteer (downloads Chromium on first install). No Xero integration.
 
 ## Install from source
 

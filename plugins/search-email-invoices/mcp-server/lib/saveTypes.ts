@@ -1,4 +1,5 @@
-export type BillCategory = "personal" | "business" | "bills";
+import type { BillCategory } from "./types.js";
+export type { BillCategory };
 
 export interface McpSaveBillItemInput {
   threadId: string;

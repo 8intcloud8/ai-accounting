@@ -1,4 +1,4 @@
-import type { BillCategory } from "../src/types.js";
+import type { BillCategory } from "./saveTypes.js";
 
 /** Folder-name / manifest label for a category. */
 export function categoryLabel(category: BillCategory): string {

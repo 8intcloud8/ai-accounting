@@ -1,5 +1,5 @@
 {
   "name": "search-email-invoices",
-  "version": "0.7.5",
-  "description": "Find Gmail bills, invoices, and receipts and show an interactive checklist. Saving is provided by the separate save-invoices plugin."
+  "version": "0.8.0",
+  "description": "Find Gmail bills, invoices, and receipts, show an interactive checklist, and save the selected ones to disk."
 }

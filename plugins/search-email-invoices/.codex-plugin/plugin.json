@@ -1,17 +1,18 @@
 {
   "name": "search-email-invoices",
-  "version": "0.7.5",
-  "description": "Find Gmail bills, invoices, and receipts and show an interactive checklist. Saving is provided by the separate save-invoices plugin.",
+  "version": "0.8.0",
+  "description": "Find Gmail bills, invoices, and receipts, show an interactive checklist, and save the selected ones to disk.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Email Invoices",
-    "shortDescription": "Find Gmail bills, invoices, and receipts and show an interactive checklist.",
-    "longDescription": "Searches your connected Gmail account for bills, invoices and receipts across keyword, attachment, label and forwarded-mail passes, and shows an interactive checklist to select from. Saving is provided by the separate Save Invoices plugin.",
+    "shortDescription": "Find Gmail bills, invoices and receipts and save the ones you pick.",
+    "longDescription": "Searches your connected Gmail account for bills, invoices and receipts across keyword, attachment, label and forwarded-mail passes, shows an interactive checklist, and saves the selected attachments (or inline receipts as PDF) to your accounting folder with a manifest.",
     "developerName": "AI Accounting contributors",
     "category": "Productivity",
     "capabilities": [
-      "Read"
+      "Read",
+      "Write"
     ],
     "defaultPrompt": [
       "Find my bills and receipts from the last 3 months."

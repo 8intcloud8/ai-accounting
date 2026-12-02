@@ -1,6 +1,6 @@
 # MCP server
 
-Exposes `search_email_invoices(category, date_from, date_to, candidates, accounts?, destination?)` and the inline checklist UI resource (`ui://email-invoices/checklist.html`, from `checklist-app.html`). It consolidates host-supplied Gmail metadata; saving belongs to a separate plugin.
+Exposes `search_email_invoices(category, date_from, date_to, candidates, accounts?, destination?)` and the inline checklist UI resource (`ui://email-invoices/checklist.html`, from `checklist-app.html`). It consolidates host-supplied Gmail metadata. Also exposes `save_invoices(items, category, date_range, root_folder)`, which streams attachments from host-supplied temporary links to disk (or renders inline receipts to PDF with Puppeteer, JavaScript disabled) and appends `manifest.csv`.
 
 Build: `npm ci && npm run typecheck && npm run build`.
 Run stdio: `./launch.sh --stdio` after building.

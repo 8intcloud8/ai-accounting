@@ -25,7 +25,6 @@ The `manage-accounting` plugin includes the `bas` MCP server (`accounting_core/b
 | setup-xero-mcp | Optional Xero OAuth setup and automatically refreshed MCP connection |
 | manage-accounting | Resume a period, show the BAS view and what is outstanding |
 | search-email-invoices | Find Gmail documents |
-| save-invoices | Save selected documents |
 | review-invoices | Review duplicates and non-invoices; quarantine approved files |
 | upload-invoices-drive | Store invoices in Google Drive invoices/YYYY-MM folders |
 | extract-bankstatements | Extract/import bank transactions |

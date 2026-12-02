@@ -38,5 +38,20 @@ class McpPackageTests(unittest.TestCase):
 
     def test_current_plugins_use_portable_launchers(self):
         root = Path(__file__).resolve().parents[1]
-        for name in ('search-email-invoices', 'save-invoices'):
+        for name in ('search-email-invoices',):
             self.assertTrue(validate(root / 'plugins' / name))
+
+
+class WindowsRetiredServerTests(unittest.TestCase):
+    def test_old_save_invoices_server_is_removed(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'accounting_core'))
+        import windows_mcp
+        old = (
+            'model = "x"\n\n[mcp_servers."save-invoices"]\ncommand = "py"\n'
+            'args = ["l", "launch", "save-invoices"]\n\n'
+            '[plugins."save-invoices@ai-accounting".mcp_servers."save-invoices"]\nenabled = false\n'
+        )
+        updated = windows_mcp.planned_config(old, "py", "l")
+        self.assertNotIn('"save-invoices"]', updated)
+        self.assertIn('[mcp_servers."bill-search-app"]', updated)
+        self.assertIn('model = "x"', updated)

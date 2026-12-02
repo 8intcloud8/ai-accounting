@@ -14,7 +14,7 @@ from check_mcp_package import validate
 
 # Release ZIPs carry only what git tracks, plus the built Gmail servers. Private
 # workspace files in the checkout can never end up in a release.
-BUILT = ("plugins/search-email-invoices/mcp-server/dist", "plugins/save-invoices/mcp-server/dist")
+BUILT = ("plugins/search-email-invoices/mcp-server/dist",)
 
 
 def release_files(root):
