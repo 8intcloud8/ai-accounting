@@ -7,7 +7,7 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
 
 ## Install (5 minutes)
 
-**1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
+**1. Get Codex and Python.** Download Codex from [openai.com/codex](https://openai.com/codex/), open it and sign in. Then install Python from [python.org/downloads](https://www.python.org/downloads/) (Mac and Windows). On Windows, tick **Add python.exe to PATH** in the installer.
 
 **2. Add AI Accounting.** In Codex, go to **Plugins** → **Add marketplace**, paste this link, then click **Install** on each AI Accounting plugin:
 
@@ -20,8 +20,6 @@ https://github.com/8intcloud8/ai-accounting.git
 > **Set up my accounting**
 
 That's it. Codex asks a few questions and installs anything else it needs (it asks you first).
-
-**Windows:** you also need Python. Get it from [python.org/downloads](https://www.python.org/downloads/) and tick **Add python.exe to PATH** in the installer.
 
 <details>
 <summary>No Plugins menu? Use Terminal instead (Mac)</summary>
@@ -60,7 +58,7 @@ Then quit Codex completely and open it again.
 ## Problems?
 
 - **Codex doesn't know about accounting:** restart Codex completely and start a new chat.
-- **"Python was not found" (Windows):** install Python as above, then restart Codex.
+- **"Python was not found" or "too old":** install Python from python.org as in step 1, then restart Codex.
 - **Anything else:** ask Codex in the chat, or [open an issue](https://github.com/8intcloud8/ai-accounting/issues). Never post your bank statements, invoices or tax details there.
 
 Developers: see [DEVELOPERS.md](DEVELOPERS.md).
