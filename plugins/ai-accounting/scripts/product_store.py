@@ -923,8 +923,24 @@ def reconcile(path, payload, connect):
                 f"Unreconciled difference: {closing_balance-opening-movement} cents"
             )
         txhash = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+        following = db.execute(
+            "SELECT opening_cents,start FROM reconciliations WHERE account_id=? AND start=date(?,'+1 day') "
+            "ORDER BY id DESC LIMIT 1",
+            (account, end),
+        ).fetchone()
+        if following and following["opening_cents"] != closing_balance:
+            raise ValueError(
+                f"Closing balance {closing_balance} cents does not match the opening balance "
+                f"{following['opening_cents']} cents already reconciled from {following['start']}; "
+                "reconcile that period again too, or correct this statement"
+            )
+        # Balances, source and evidence are saved together: a repeat replaces all of them.
         db.execute(
-            "INSERT OR IGNORE INTO reconciliations(account_id,start,end,opening_cents,closing_cents,movement_cents,source_hash,source_relative_path,transaction_digest) VALUES (?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO reconciliations(account_id,start,end,opening_cents,closing_cents,movement_cents,source_hash,source_relative_path,transaction_digest) VALUES (?,?,?,?,?,?,?,?,?) "
+            "ON CONFLICT(account_id,start,end,transaction_digest) DO UPDATE SET "
+            "opening_cents=excluded.opening_cents,closing_cents=excluded.closing_cents,"
+            "movement_cents=excluded.movement_cents,source_hash=excluded.source_hash,"
+            "source_relative_path=excluded.source_relative_path",
             (
                 account,
                 start,
@@ -1619,7 +1635,9 @@ def backup(path, output):
             sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
         ) as source, closing(sqlite3.connect(snapshot)) as dest:
             source.backup(dest)
-        with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED) as archive:
+        # Owner-only from the first byte: the archive holds the whole ledger and its evidence.
+        handle = os.fdopen(os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb")
+        with handle, zipfile.ZipFile(handle, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.write(snapshot, "db/accounting.db")
             for item in (root_for(path) / "documents").rglob("*"):
                 if item.is_file() and not item.is_symlink():
@@ -1650,7 +1668,12 @@ def restore(archive_path, destination):
                 raise ValueError("Symlinks not supported in backup")
         if "db/accounting.db" not in archive.namelist():
             raise ValueError("Backup database missing")
+        destination.mkdir(parents=True, mode=0o700)
+        destination.chmod(0o700)  # mkdir's mode is masked by umask
         archive.extractall(destination)
+    for item in destination.rglob("*"):
+        if not item.is_symlink():
+            item.chmod(0o700 if item.is_dir() else 0o600)
     with closing(
         sqlite3.connect(
             (destination / "db/accounting.db").as_uri() + "?mode=ro", uri=True
@@ -1696,6 +1719,7 @@ def add_commands(sub):
         "set-lock-date",
         "recode",
         "xero-link-bank",
+        "xero-mark-sending",
         "xero-mark-pushed",
     ):
         cmd = sub.add_parser(name)
@@ -1757,18 +1781,20 @@ COMMANDS = {
     "set-lock-date",
     "recode",
     "xero-link-bank",
+    "xero-mark-sending",
     "xero-mark-pushed",
     "xero-push-plan",
 }
 
 
 def dispatch(args, connect):
-    if args.command in ("xero-link-bank", "xero-mark-pushed", "xero-push-plan"):
+    if args.command in ("xero-link-bank", "xero-mark-sending", "xero-mark-pushed", "xero-push-plan"):
         import xero_push
 
         if args.command == "xero-push-plan":
             return xero_push.plan(args.db, *period(args.start, args.end), connect)
-        handler = xero_push.link_bank if args.command == "xero-link-bank" else xero_push.mark_pushed
+        handler = {"xero-link-bank": xero_push.link_bank, "xero-mark-sending": xero_push.mark_sending,
+                   "xero-mark-pushed": xero_push.mark_pushed}[args.command]
         return handler(args.db, read_request(args.request), connect)
     if args.command == "recode":
         import recode

@@ -8,7 +8,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/ai-accounting/scripts"))
 
 from accounting_store import connect, import_approved  # noqa: E402
-from product_store import post_journal, setup  # noqa: E402
+from contextlib import closing  # noqa: E402
+from product_store import audit, post_journal, setup  # noqa: E402
+import transaction_edits  # noqa: E402
 import xero_push  # noqa: E402
 
 SOURCE = {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst",
@@ -61,19 +63,115 @@ class XeroPushTests(unittest.TestCase):
         plan = self.plan()
         self.assertEqual(plan["unlinked_bank_accounts"], ["card"])
         by_ref = {i["reference"]: i for i in plan["ready"]}
-        self.assertEqual(sorted(by_ref), ["j1", "j2", "j3"])
-        self.assertEqual((by_ref["j1"]["type"], by_ref["j1"]["bankAccountId"]), ("SPEND", "xero-bank-1"))
-        self.assertEqual(by_ref["j1"]["lineItems"], [{"description": "TELSTRA", "quantity": 1, "unitAmount": 50.0,
+        self.assertEqual(sorted(by_ref), ["AIA-1 j1", "AIA-2 j2", "AIA-3 j3"])
+        self.assertEqual((by_ref["AIA-1 j1"]["type"], by_ref["AIA-1 j1"]["bankAccountId"]), ("SPEND", "xero-bank-1"))
+        self.assertEqual(by_ref["AIA-1 j1"]["lineItems"], [{"description": "TELSTRA", "quantity": 1, "unitAmount": 50.0,
                                                       "accountCode": "489", "taxType": "INPUT"}])
-        self.assertEqual(by_ref["j2"]["type"], "RECEIVE")
-        self.assertEqual(by_ref["j2"]["lineItems"][0]["taxType"], "OUTPUT")
-        shared = {l["accountCode"]: l["taxType"] for l in by_ref["j3"]["lineItems"]}
+        self.assertEqual(by_ref["AIA-2 j2"]["type"], "RECEIVE")
+        self.assertEqual(by_ref["AIA-2 j2"]["lineItems"][0]["taxType"], "OUTPUT")
+        shared = {l["accountCode"]: l["taxType"] for l in by_ref["AIA-3 j3"]["lineItems"]}
         self.assertEqual(shared, {"489": "INPUT", "880": "BASEXCLUDED"})
 
     def test_pushed_items_are_not_planned_again(self):
-        first = self.plan()["ready"][0]["journal_id"]
-        xero_push.mark_pushed(self.db, {"pushed": [{"journal_id": first, "xero_id": "abc"}]}, connect)
-        self.assertNotIn(first, [i["journal_id"] for i in self.plan()["ready"]])
+        first = self.plan()["ready"][0]
+        self.send(first, "abc")
+        self.assertNotIn(first["transaction_id"], [i["transaction_id"] for i in self.plan()["ready"]])
+
+    def send(self, item, xero_id):
+        claims = xero_push.mark_sending(self.db, {"transaction_ids": [item["transaction_id"]]}, connect)["claims"]
+        xero_push.mark_pushed(self.db, {"pushed": [{"transaction_id": item["transaction_id"],
+                                                    "journal_id": item["journal_id"], "xero_id": xero_id,
+                                                    "claim": claims[str(item["transaction_id"])]}]}, connect)
+
+    def test_only_one_run_can_claim_a_line_for_sending(self):
+        import threading
+        barrier, won, lost = threading.Barrier(6), [], []
+
+        def claim():
+            barrier.wait()
+            try:
+                won.append(xero_push.mark_sending(self.db, {"transaction_ids": [1]}, connect))
+            except ValueError as error:
+                lost.append(str(error))
+        threads = [threading.Thread(target=claim) for _ in range(6)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(won), 1)
+        self.assertEqual(len(lost), 5)
+        self.assertIn("already being sent", lost[0])
+
+    def test_unconfirmed_retry_needs_the_claim_and_only_one_retry_wins(self):
+        xero_push.mark_sending(self.db, {"transaction_ids": [1]}, connect)
+        with self.assertRaisesRegex(ValueError, "already being sent"):
+            xero_push.mark_sending(self.db, {"transaction_ids": [1]}, connect)
+        old = self.plan()["unconfirmed"][0]["claim"]
+        retry = {"transaction_ids": [1], "retry_claims": {"1": old}}
+        new = xero_push.mark_sending(self.db, retry, connect)["claims"]["1"]
+        self.assertNotEqual(new, old)
+        with self.assertRaisesRegex(ValueError, "already being sent"):
+            xero_push.mark_sending(self.db, retry, connect)  # a second run holding the same old claim loses
+
+    def test_only_the_claim_holder_can_record_the_send(self):
+        first = next(i for i in self.plan()["ready"] if i["transaction_id"] == 1)
+        xero_push.mark_sending(self.db, {"transaction_ids": [1]}, connect)
+        with self.assertRaisesRegex(ValueError, "claim"):
+            xero_push.mark_pushed(self.db, {"pushed": [{"transaction_id": 1, "journal_id": first["journal_id"],
+                                                        "xero_id": "x", "claim": "someone-else"}]}, connect)
+
+    def test_recoded_line_updates_the_xero_record_instead_of_a_new_one(self):
+        first = next(i for i in self.plan()["ready"] if i["transaction_id"] == 1)
+        self.send(first, "xero-tx-1")
+        result = transaction_edits.apply(self.db, [{"transaction_id": 1, "account": "429"}], connect, audit,
+                                         post_journal)
+        self.assertEqual(len(result["saved"]), 1)
+        plan = self.plan()
+        self.assertNotIn(1, [i["transaction_id"] for i in plan["ready"]])
+        update = next(i for i in plan["update"] if i["transaction_id"] == 1)
+        self.assertEqual(update["bankTransactionId"], "xero-tx-1")
+        self.assertEqual(update["lineItems"][0]["accountCode"], "429")
+        self.send(update, "xero-tx-1")
+        self.assertEqual(self.plan()["update"], [])
+
+    def test_unconfirmed_send_is_checked_in_xero_before_sending_again(self):
+        first = next(i for i in self.plan()["ready"] if i["transaction_id"] == 1)
+        xero_push.mark_sending(self.db, {"transaction_ids": [1]}, connect)  # then the run stopped
+        plan = self.plan()
+        self.assertNotIn(1, [i["transaction_id"] for i in plan["ready"]])
+        self.assertEqual([i["transaction_id"] for i in plan["unconfirmed"]], [1])
+        self.assertIn("AIA-1", plan["unconfirmed"][0]["reference"])
+        xero_push.mark_pushed(self.db, {"pushed": [{"transaction_id": 1, "journal_id": first["journal_id"],
+                                                    "xero_id": "found-in-xero",
+                                                    "claim": plan["unconfirmed"][0]["claim"]}]}, connect)
+        self.assertEqual(self.plan()["unconfirmed"], [])
+
+    def test_line_with_nothing_for_xero_or_wrong_total_is_held(self):
+        source = Path(self.temp.name) / "settle.csv"
+        source.write_text("settlement")
+        import_approved(self.db, source, "business", {"decision": "approved", "rows": [
+            {"date": "05/07/2026", "description": "ATO GST", "debit": "50.00"}]})
+        with closing(connect(self.db)) as db:
+            tid = db.execute("SELECT id FROM transactions WHERE description='ATO GST'").fetchone()[0]
+        post_journal(self.db, {"date": "2026-07-05", "reference": "settle", "description": "GST paid",
+                               "transaction_id": tid, "lines": [{"account": "820", "debit_cents": 5000},
+                                                                {"account": "090", "credit_cents": 5000}],
+                               "gst": {"label": "settlement", "gross_cents": 0, "gst_cents": 0,
+                                       "status": "reviewed", "attribution_date": "2026-07-05",
+                                       "evidence": "ATO statement", "source": SOURCE}},
+                     connect)
+        plan = self.plan()
+        self.assertNotIn(tid, [i["transaction_id"] for i in plan["ready"]])
+        self.assertIn(tid, [h["transaction_id"] for h in plan["held"]])
+
+    def test_old_per_journal_pushes_still_count_after_a_recode(self):
+        first = next(i for i in self.plan()["ready"] if i["transaction_id"] == 1)
+        with closing(connect(self.db)) as db, db:
+            db.execute("INSERT INTO xero_pushes(journal_id,xero_id) VALUES(?,?)", (first["journal_id"], "old-1"))
+        transaction_edits.apply(self.db, [{"transaction_id": 1, "account": "429"}], connect, audit, post_journal)
+        plan = self.plan()
+        self.assertNotIn(1, [i["transaction_id"] for i in plan["ready"]])
+        self.assertEqual([(i["transaction_id"], i["bankTransactionId"]) for i in plan["update"]], [(1, "old-1")])
 
     def test_gst_xero_cannot_reproduce_is_held(self):
         self.assertEqual(xero_push.tenth(1125), 113)

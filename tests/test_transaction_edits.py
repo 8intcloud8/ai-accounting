@@ -11,6 +11,7 @@ from accounting_store import connect
 from product_store import audit, post_journal
 import bas_dashboard
 import proposal_store
+import lock_date
 import transaction_edits
 import test_transaction_workbook as base
 
@@ -72,6 +73,16 @@ class TransactionEditTests(unittest.TestCase):
         self.assertEqual(self.apply((1, "999"))["errors"][0]["transaction_id"], 1)
         with self.assertRaises(ValueError):
             self.apply((1, "260"), (1, "200"))
+
+    def test_locked_period_cannot_be_changed_from_the_table(self):
+        post_journal(self.db, purchase("429"), connect)
+        lock_date.set_lock(self.db, {"date": "2026-09-30", "reason": "Q1 BAS lodged"}, connect, audit)
+        result = self.apply((3, "489"))
+        self.assertEqual(result["saved"], [])
+        self.assertIn("locked up to 2026-09-30", result["errors"][0]["why"])
+        self.assertEqual(self.category(3)[7], "429 General Expenses")
+        with closing(connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM journals WHERE reverses_id IS NOT NULL").fetchone()[0], 0)
 
     def test_view_knows_which_rows_it_can_change(self):
         with closing(connect(self.db)) as db:

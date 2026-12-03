@@ -26,6 +26,13 @@ Git for Windows (Windows only):
 1. Go to [git-scm.com/download/win](https://git-scm.com/download/win) and click **Click here to download**.
 2. Open the downloaded file. Keep clicking **Next** without changing anything, then **Install** and **Finish**.
 
+Optional, only to find invoices in Gmail or use Xero: **Node.js 22.12 or newer**.
+
+1. Go to [nodejs.org](https://nodejs.org/) and download the **LTS** version.
+2. Open the downloaded file and click through (Mac: **Continue**, **Agree**, **Install**; Windows: **Next** until **Finish**).
+
+The first Gmail search after installing takes about half a minute while it gets ready.
+
 When done, quit Codex completely and open it again.
 
 **3. Add AI Accounting.** In Codex, go to **Plugins** → **Add marketplace**, paste this link, then click **Install** on **AI Accounting**:

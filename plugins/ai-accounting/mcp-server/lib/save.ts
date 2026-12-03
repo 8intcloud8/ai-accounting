@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
@@ -29,25 +30,80 @@ function removeIfExists(p: string): void {
   }
 }
 
-/** Retries `fn` once on failure, removing whatever `destPath` it may have
- * partially written so a failed file never squats on the correct filename
- * across retries/re-runs. Returns the failure reason if both attempts fail. */
+/** Retries `fn` once on failure. `fn` writes only to `privatePath`, a file this
+ * attempt owns, so cleanup never touches a file another save created. Returns
+ * the failure reason if both attempts fail. */
 async function attemptWithOneRetry(
   fn: () => Promise<void>,
-  destPath: string,
+  privatePath: string,
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       await fn();
       return { ok: true };
     } catch (e) {
-      removeIfExists(destPath);
+      removeIfExists(privatePath);
       if (attempt === 1) {
         return { ok: false, reason: e instanceof Error ? e.message : String(e) };
       }
     }
   }
   return { ok: false, reason: "unreachable" };
+}
+
+/** A hidden file in the destination folder that only this attempt writes to. */
+function privateTempPath(folderPath: string, ext: string): string {
+  return path.join(folderPath, `.saving-${randomUUID()}${ext}`);
+}
+
+function publishOnce(source: string, dest: string): void {
+  try {
+    fs.linkSync(source, dest); // atomic, and fails if dest exists
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code !== "EPERM" && code !== "ENOTSUP" && code !== "EXDEV" && code !== "ENOSYS") throw e;
+    fs.copyFileSync(source, dest, fs.constants.COPYFILE_EXCL); // folders without hard links
+  }
+}
+
+/** Moves a finished private file to its name without overwriting anything: if
+ * another save took the name meanwhile, the next free "-2", "-3"... is used. */
+function publish(source: string, folderPath: string, wanted: string, usedFilenames: Set<string>): string {
+  let filename = wanted;
+  try {
+    for (;;) {
+      try {
+        publishOnce(source, path.join(folderPath, filename));
+        usedFilenames.add(filename);
+        return filename;
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+        usedFilenames.add(filename);
+        filename = dedupeFilename(wanted, usedFilenames);
+      }
+    }
+  } finally {
+    removeIfExists(source);
+  }
+}
+
+/** Writes with `write(tempPath)`, retrying once, then publishes. Returns the
+ * name actually used, which can differ from `wanted` when saves overlap. */
+async function saveFile(
+  write: (tempPath: string) => Promise<void>,
+  folderPath: string,
+  wanted: string,
+  usedFilenames: Set<string>,
+): Promise<{ filename: string; result: { ok: true } | { ok: false; reason: string } }> {
+  const dot = wanted.lastIndexOf(".");
+  const tempPath = privateTempPath(folderPath, dot < 0 ? "" : wanted.slice(dot));
+  const result = await attemptWithOneRetry(() => write(tempPath), tempPath);
+  if (!result.ok) return { filename: wanted, result };
+  try {
+    return { filename: publish(tempPath, folderPath, wanted, usedFilenames), result };
+  } catch (e) {
+    return { filename: wanted, result: { ok: false, reason: e instanceof Error ? e.message : String(e) } };
+  }
 }
 
 interface ThreadOutcome {
@@ -110,26 +166,25 @@ async function processMcpItem(
     for (const attachment of attachments) {
       const rawName = attachment.filename || "attachment";
       const dot = rawName.lastIndexOf(".");
-      const filename = dedupeFilename(buildFilename({
+      const wanted = dedupeFilename(buildFilename({
         isoDate, vendor, subject,
         ext: dot < 0 ? "" : rawName.slice(dot),
         originalBaseName: dot < 0 ? rawName : rawName.slice(0, dot),
       }), usedFilenames);
-      const destPath = path.join(folderPath, filename);
-      record(filename, await attemptWithOneRetry(
-        () => downloadMcpAttachment(attachment.downloadUrl, destPath), destPath,
-      ));
+      const { filename, result } = await saveFile(
+        (tempPath) => downloadMcpAttachment(attachment.downloadUrl, tempPath), folderPath, wanted, usedFilenames,
+      );
+      record(filename, result);
     }
   } else {
-    const filename = dedupeFilename(buildFilename({
+    const wanted = dedupeFilename(buildFilename({
       isoDate, vendor, subject, ext: ".pdf", originalBaseName: subject,
     }), usedFilenames);
-    const destPath = path.join(folderPath, filename);
-    const result = await attemptWithOneRetry(async () => {
+    const { filename, result } = await saveFile(async (tempPath) => {
       if (!item.html && !item.text) throw new Error("No inline email body was supplied by Gmail MCP.");
-      await renderHtmlToPdf(item.html || wrapPlainTextAsHtml(item.text || "", subject), destPath);
-      if (fs.statSync(destPath).size === 0) throw new Error("wrote 0 bytes");
-    }, destPath);
+      await renderHtmlToPdf(item.html || wrapPlainTextAsHtml(item.text || "", subject), tempPath);
+      if (fs.statSync(tempPath).size === 0) throw new Error("wrote 0 bytes");
+    }, folderPath, wanted, usedFilenames);
     inlineConverted = result.ok;
     record(filename, result);
   }

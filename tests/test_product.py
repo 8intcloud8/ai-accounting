@@ -1,10 +1,12 @@
 """Behaviour tests use disposable workspaces, never personal accounting data."""
 
+import hashlib
 import json
 import os
 from contextlib import closing
 import shutil
 import sqlite3
+import stat
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -372,6 +374,20 @@ class ProductTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             restore(archive, dest)
 
+    def test_backup_and_restore_are_owner_only(self):
+        old = os.umask(0o022)
+        try:
+            archive = self.root / "private.zip"
+            backup(self.db, archive)
+            dest = self.root / "restored-private"
+            restore(archive, dest)
+        finally:
+            os.umask(old)
+        self.assertEqual(stat.S_IMODE(archive.stat().st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o700)
+        for item in dest.rglob("*"):
+            self.assertEqual(stat.S_IMODE(item.stat().st_mode), 0o700 if item.is_dir() else 0o600, item)
+
     def test_duplicate_invoice_evidence_rejected(self):
         p = self.sale()
         p["invoice_ids"] = [1, 1]
@@ -672,6 +688,36 @@ class ProductTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match the closing balance"):
             reconcile(self.db, dict(base, start="2026-10-01", end="2026-12-31", opening_cents=0,
                                     closing_cents=1000, boundary_kind="derived"), connect)
+
+    def test_reconciling_again_saves_balances_source_and_evidence_together(self):
+        derived = {"start": "2026-07-01", "end": "2026-09-30", "account": "bank", "opening_cents": 0,
+                   "closing_cents": 5500, "statement": str(self.source)}
+        reconcile(self.db, derived, connect)
+        statement = self.root / "statement.pdf"
+        statement.write_bytes(b"bank statement for reconciliation testing")
+        result = reconcile(self.db, dict(derived, opening_cents=100000, closing_cents=105500,
+                                         statement=str(statement), boundary_kind="statement",
+                                         boundary_evidence="Opening 1,000.00; closing 1,055.00"), connect)
+        self.assertTrue(result["independent_boundaries_verified"])
+        with closing(connect(self.db)) as db:
+            rows = db.execute("SELECT r.opening_cents,r.closing_cents,r.source_hash,e.boundary_kind "
+                              "FROM reconciliations r JOIN reconciliation_evidence e "
+                              "ON e.reconciliation_id=r.id").fetchall()
+        self.assertEqual(rows, [(100000, 105500, hashlib.sha256(statement.read_bytes()).hexdigest(),
+                                 "statement")])
+
+    def test_reconciling_again_cannot_break_the_next_period(self):
+        base = {"start": "2026-07-01", "end": "2026-09-30", "account": "bank", "opening_cents": 0,
+                "closing_cents": 5500, "statement": str(self.source)}
+        reconcile(self.db, base, connect)
+        source = self.root / "q2.csv"
+        source.write_text("next quarter")
+        import_approved(self.db, source, "bank", {"decision": "approved", "rows": [
+            {"date": "01/10/2026", "description": "Customer", "credit": "10.00"}]})
+        reconcile(self.db, dict(base, start="2026-10-01", end="2026-12-31", opening_cents=5500,
+                                closing_cents=6500), connect)
+        with self.assertRaisesRegex(ValueError, "2026-10-01"):
+            reconcile(self.db, dict(base, opening_cents=100, closing_cents=5600), connect)
 
     def test_bas_labels_whole_dollars_due_date_and_payg(self):
         import bas_labels

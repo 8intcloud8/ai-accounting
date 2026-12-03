@@ -29,7 +29,10 @@ if ! xcode-select -p >/dev/null 2>&1 && ! command -v git >/dev/null 2>&1; then
 fi
 
 echo "Adding AI Accounting to Codex..."
-"$codex" plugin marketplace add "$REPO" >/dev/null 2>&1 || "$codex" plugin marketplace upgrade "$MARKETPLACE" >/dev/null
+# "add" succeeds without fetching anything when the marketplace is already there,
+# so always refresh it afterwards; otherwise a re-run would reinstall the old copy.
+"$codex" plugin marketplace add "$REPO" >/dev/null 2>&1 || true
+"$codex" plugin marketplace upgrade "$MARKETPLACE" >/dev/null
 
 echo "Installing AI Accounting..."
 "$codex" plugin add "ai-accounting@$MARKETPLACE" >/dev/null

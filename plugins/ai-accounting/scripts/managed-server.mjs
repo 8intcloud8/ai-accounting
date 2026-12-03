@@ -6,8 +6,8 @@ import { createTokenManager } from './token-manager.mjs';
 
 const [packageRoot, python, helper] = process.argv.slice(2);
 const manifest = JSON.parse(await readFile(resolve(packageRoot, 'package.json'), 'utf8'));
-if (manifest.name !== '@xeroapi/xero-mcp-server' || manifest.version !== '0.0.17') {
-  throw new Error('Unsupported Xero MCP runtime; expected reviewed version 0.0.17.');
+if (manifest.name !== '@xeroapi/xero-mcp-server' || manifest.version !== '0.0.18') {
+  throw new Error('Unsupported Xero MCP runtime; expected reviewed version 0.0.18.');
 }
 function refresh() {
   return new Promise((resolveToken, reject) => {

@@ -218,9 +218,9 @@ def run_server(args):
     runtime = ROOT / 'runtime'
     package = runtime / 'node_modules/@xeroapi/xero-mcp-server'
     manifest = package / 'package.json'
-    if not manifest.exists() or json.loads(manifest.read_text()).get('version') != '0.0.17':
+    if not manifest.exists() or json.loads(manifest.read_text()).get('version') != '0.0.18':
         subprocess.run([npm, 'install', '--prefix', str(runtime), '--ignore-scripts',
-                        '--no-audit', '--no-fund', '@xeroapi/xero-mcp-server@0.0.17'],
+                        '--no-audit', '--no-fund', '@xeroapi/xero-mcp-server@0.0.18'],
                        stdout=sys.stderr, check=True)
     env = {k: v for k, v in os.environ.items() if k not in
            ('XERO_CLIENT_ID', 'XERO_CLIENT_SECRET', 'XERO_CLIENT_BEARER_TOKEN')}

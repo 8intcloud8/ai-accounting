@@ -16,6 +16,7 @@ import sqlite3
 from contextlib import closing
 
 import chart
+import lock_date
 import proposal_store
 import supplier_links
 import transaction_purpose
@@ -96,6 +97,10 @@ def _unique_reference(db, base):
 def _reclassify(db, jid, old, new, reason, audit):
     """Reverse journal `jid` and post a copy with `old` lines moved to `new`. Caller holds the transaction."""
     row = db.execute("SELECT * FROM journals WHERE id=?", (jid,)).fetchone()
+    lock_date.check(db, row["date"], "category change")  # before any write, so nothing is half done
+    for (attributed,) in db.execute("SELECT attribution_date FROM gst_items WHERE journal_id=? "
+                                    "AND attribution_date IS NOT NULL", (jid,)):
+        lock_date.check(db, attributed, "GST attribution")
     reversal = db.execute(
         "INSERT INTO journals(business_id,date,reference,description,reverses_id) VALUES (?,?,?,?,?)",
         (row["business_id"], row["date"], _unique_reference(db, f"reversal:{jid}"), reason, jid)).lastrowid
@@ -154,8 +159,12 @@ def apply(path, changes, connect, audit, post_journal):
                     {"transaction_id": tid, "account": new, "why": problem})
             elif how == "journal":
                 reason = f"Category changed from {old} to {new} by the user in the BAS view"
-                saved.append({"transaction_id": tid, "from": old, "to": new,
-                              "journal_id": _reclassify(db, ref, old, new, reason, audit)})
+                try:
+                    copy = _reclassify(db, ref, old, new, reason, audit)
+                except ValueError as error:  # locked period: refused before anything was written
+                    errors.append({"transaction_id": tid, "account": new, "why": str(error)})
+                    continue
+                saved.append({"transaction_id": tid, "from": old, "to": new, "journal_id": copy})
             else:
                 proposals.append((tid, ref, old, new))
     for tid, pid, old, new in proposals:  # Approval posts through the normal journal checks.
