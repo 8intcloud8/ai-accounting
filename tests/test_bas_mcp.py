@@ -84,7 +84,7 @@ class BasMcpTests(unittest.TestCase):
         self.assertIn("error", self.call("tools/call", {"name": "nope"}))
 
     def test_stdio_server_answers_initialize(self):
-        script = ROOT / "plugins/manage-accounting/bas-mcp.sh"
+        script = ROOT / "plugins/ai-accounting/bas-mcp.sh"
         out = subprocess.run(["/bin/sh", str(script)], input=json.dumps(
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}) + "\n",
             capture_output=True, text=True, timeout=30, env=dict(os.environ))

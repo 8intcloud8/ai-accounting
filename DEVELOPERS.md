@@ -7,17 +7,31 @@ Install from a local checkout (maintainers):
 python3 scripts/install.py --workspace "/path/to/Accounting" --profile profile.json --dependencies
 ```
 
-Finds Codex on `PATH` or inside the Codex app. `--dependencies` installs the Python packages (`pdfplumber`, `openpyxl`) into a private folder in the Codex home and builds the Gmail plugins (needs Node.js). Use `--local-only` to skip the Gmail plugins and `--local-server yes|no` to answer the page-buttons question. Profile fields: business_id, legal_name, entity_type (company/sole_trader/trust/partnership), gst_registered (true/false/null), gst_basis (cash/accrual/unknown). Open a new chat after installing.
+Finds Codex on `PATH` or inside the Codex app. `--dependencies` installs the Python packages (`pdfplumber`, `openpyxl`) into a private folder in the Codex home and builds the Gmail server (needs Node.js). Use `--local-only` to skip building it and `--local-server yes|no` to answer the page-buttons question. Profile fields: business_id, legal_name, entity_type (company/sole_trader/trust/partnership), gst_registered (true/false/null), gst_basis (cash/accrual/unknown). Open a new chat after installing.
 
-`scripts/install.sh` is the one-line installer above: it adds this repository as a Codex plugin marketplace and installs every plugin in it.
+`scripts/install.sh` is the one-line installer above: it adds this repository as a Codex plugin marketplace, installs the `ai-accounting` plugin and removes the per-skill plugins from before 0.9.
 
 ## BAS view in the chat
 
-The `manage-accounting` plugin includes the `bas` MCP server (`accounting_core/bas_mcp.py`, standard library only). Its `show_bas` tool renders `bas_view.html` inline in the Codex chat as an MCP App. `save_transaction_edits` saves category changes from its table: same-kind account swaps reverse and repost the journal; anything that can affect GST is sent to Codex in the chat. The live `Dashboard.html` and `BAS workbook.xlsx` are rewritten after every change in `<workspace>/output/BAS live/<start> to <end>/`.
+The plugin includes the `bas` MCP server (`plugins/ai-accounting/scripts/bas_mcp.py`, standard library only). Its `show_bas` tool renders `bas_view.html` inline in the Codex chat as an MCP App. `save_transaction_edits` saves category changes from its table: same-kind account swaps reverse and repost the journal; anything that can affect GST is sent to Codex in the chat. The live `Dashboard.html` and `BAS workbook.xlsx` are rewritten after every change in `<workspace>/output/BAS live/<start> to <end>/`.
 
-## Plugins
+## Layout
 
-| Plugin | Role |
+One Codex plugin, `plugins/ai-accounting/`, holds every skill (the same pattern as OpenAI's own multi-skill plugins):
+
+```text
+plugins/ai-accounting/
+  .codex-plugin/plugin.json   manifest
+  .mcp.json                   bas (Python) and bill-search-app (Gmail, Node) servers
+  scripts/                    shared code, one copy; skills call ../../scripts/...
+  references/                 guidance shared by several skills
+  ato-library/                ATO guides and their extracted text
+  assets/                     review page templates
+  mcp-server/                 Gmail server source (built on first launch)
+  skills/<name>/SKILL.md      one folder per skill
+```
+
+| Skill | Role |
 |---|---|
 | setup-accounting | Workspace and business setup |
 | ato-docs | Research official ATO guidance with citations and year/entity checks |
@@ -36,7 +50,7 @@ The `manage-accounting` plugin includes the `bas` MCP server (`accounting_core/b
 | prepare-bas | Draft G1/1A/1B GST workpaper |
 | prepare-tax-report | Trial balance and annual accounting workpaper |
 
-Each plugin has one skill. All reuse the same local workspace. Gmail search/save are optional. No Xero account is required.
+All skills reuse the same local workspace. Gmail search/save are optional. No Xero account is required.
 
 ## Workspace
 
@@ -65,14 +79,15 @@ This is a beta accounting workpaper product. It does not lodge BAS or income-tax
 
 ## Development and release
 
-`accounting_core/` is the sole maintained Python accounting runtime. `scripts/build_release.py` synchronizes it into the separate plugins, validates their one-skill structure and writes the local marketplace. Never edit generated runtime copies independently.
+`plugins/ai-accounting/scripts/` is the only copy of the code; edit it directly. `scripts/build_release.py` checks the plugin, writes the local marketplace and, with `--output`, a release ZIP.
 
 ```sh
-PYTHONPATH=accounting_core python3 -m unittest discover -s tests -v
+PYTHONPATH=plugins/ai-accounting/scripts python3 -m unittest discover -s tests -v
+node --test tests/test_xero_token_manager.mjs
 python3 scripts/build_release.py --output /tmp/ai-accounting-release
 ```
 
-Release builds must also build the two Node MCP plugins. CI runs storage/workflow tests on macOS and Linux, validates bundled parity, and tests Node plugins. Run fresh-install validation before public distribution.
+CI runs the Python tests on macOS and Linux, tests and builds the Gmail server, and launches both servers from a packaged copy of the plugin. Run fresh-install validation before public distribution.
 
 MIT licensed. Never commit private statements, invoices, credentials or database files.
 
@@ -81,13 +96,13 @@ MIT licensed. Never commit private statements, invoices, credentials or database
 Accounting skills show review CSVs as a local table beside the chat: search, sort, filter issues, read formatted amounts, open managed source documents and save check/correction requests. CSV exports remain available. The view runs only on this computer and needs no cloud service or additional Python package.
 
 ```sh
-python3 accounting_core/accounting_store.py --db /path/to/accounting/db/accounting.db review-table --csv /path/to/accounting/output/YYYY-MM-DD/reports/invoice-review.csv --title "Invoice review"
+python3 plugins/ai-accounting/scripts/accounting_store.py --db /path/to/accounting/db/accounting.db review-table --csv /path/to/accounting/output/YYYY-MM-DD/reports/invoice-review.csv --title "Invoice review"
 ```
 
 Open the returned review_url in Codex's browser panel. Keep the command running while reviewing; stop it with Ctrl-C afterwards. Requests are saved as dated JSON workpapers with original row values and the CSV hash. Ask Codex to review and apply them through audited accounting commands. The table itself never edits SQLite or silently approves tax treatment. Source links serve only existing managed files under that workspace's documents folder.
 
 ## Official guidance lookup
 
-Every skill packages topic-specific official-source references. Before tax or regulatory decisions, Codex searches and reads applicable ATO guidance (or ASIC/Fair Work for the relevant obligations), cites exact URLs and access dates, and retains source notes with the draft workpaper. Failed access is disclosed and dependent treatment remains pending. Routine extraction and matching can continue.
+Every skill has topic-specific official-source references. Before tax or regulatory decisions, Codex searches and reads applicable ATO guidance (or ASIC/Fair Work for the relevant obligations), cites exact URLs and access dates, and retains source notes with the draft workpaper. Failed access is disclosed and dependent treatment remains pending. Routine extraction and matching can continue.
 
-Browsing/search is supplied by the host, not installed by this package. These instructions do not add a tax/payroll engine or a scheduled crawler. Rebuild the suite to distribute changed references; existing installed caches are not updated by editing source files alone.
+Browsing/search is supplied by the host, not installed by this package. These instructions do not add a tax/payroll engine or a scheduled crawler. Installed copies are not updated by editing source files; reinstall or update the plugin.

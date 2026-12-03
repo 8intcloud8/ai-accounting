@@ -34,17 +34,17 @@ class McpPackageTests(unittest.TestCase):
                 manifest.write_text(json.dumps(metadata))
                 (root / ".mcp.json").write_text(json.dumps({"mcpServers": {}}))
                 with self.assertRaisesRegex(ValueError, "No MCP servers"):
-                    smoke(root, "save_invoices")
+                    smoke(root, ["save_invoices"])
 
     def test_current_plugins_use_portable_launchers(self):
         root = Path(__file__).resolve().parents[1]
-        for name in ('search-email-invoices',):
-            self.assertTrue(validate(root / 'plugins' / name))
+        servers = validate(root / 'plugins/ai-accounting')
+        self.assertEqual({'bas', 'bill-search-app'}, set(servers))
 
 
 class WindowsRetiredServerTests(unittest.TestCase):
     def test_old_save_invoices_server_is_removed(self):
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'accounting_core'))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'plugins/ai-accounting/scripts'))
         import windows_mcp
         old = (
             'model = "x"\n\n[mcp_servers."save-invoices"]\ncommand = "py"\n'
@@ -55,3 +55,17 @@ class WindowsRetiredServerTests(unittest.TestCase):
         self.assertNotIn('"save-invoices"]', updated)
         self.assertIn('[mcp_servers."bill-search-app"]', updated)
         self.assertIn('model = "x"', updated)
+
+    def test_old_per_skill_plugin_switches_are_removed(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'plugins/ai-accounting/scripts'))
+        import windows_mcp
+        old = (
+            '[mcp_servers."bas"]\ncommand = "py"\nargs = ["l", "launch", "bas"]\n\n'
+            '[plugins."manage-accounting@ai-accounting".mcp_servers."bas"]\nenabled = false\n\n'
+            '[plugins."search-email-invoices@ai-accounting".mcp_servers."bill-search-app"]\nenabled = false\n'
+        )
+        updated = windows_mcp.planned_config(old, "py", "l")
+        self.assertNotIn('manage-accounting@', updated)
+        self.assertNotIn('search-email-invoices@', updated)
+        self.assertIn('[plugins."ai-accounting@ai-accounting".mcp_servers."bas"]', updated)
+        self.assertIn('[mcp_servers."bas"]', updated)

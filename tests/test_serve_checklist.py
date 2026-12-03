@@ -22,7 +22,7 @@ sys.path.insert(
     0,
     str(
         Path(__file__).resolve().parents[1]
-        / "plugins/search-email-invoices/skills/search-email-invoices/scripts"
+        / "plugins/ai-accounting/scripts"
     ),
 )
 import serve_checklist  # noqa: E402

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "accounting_core"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/ai-accounting/scripts"))
 
 from openpyxl import load_workbook
 
@@ -92,7 +92,7 @@ class TransactionWorkbookTests(unittest.TestCase):
 
     def test_command_writes_workbook_in_output(self):
         import json, subprocess
-        core = Path(__file__).resolve().parents[1] / "accounting_core"
+        core = Path(__file__).resolve().parents[1] / "plugins/ai-accounting/scripts"
         out = subprocess.run([sys.executable, str(core / "accounting_store.py"), "--db", str(self.db),
                               "export-transactions", "--start", "2026-07-01", "--end", "2026-09-30", "--ids", "1,3"],
                              capture_output=True, text=True, check=True)

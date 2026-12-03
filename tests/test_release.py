@@ -1,6 +1,7 @@
 """Fresh install/package tests isolated from personal Codex settings."""
 
 import json
+import re
 import os
 import shutil
 import stat
@@ -41,6 +42,11 @@ elif sub == "add":
         added.append(name)
     state_path.write_text(json.dumps(added))
     print(json.dumps({"installedPath": str(plugins_root / name)}))
+elif sub == "remove":
+    name = args[2].split("@", 1)[0]
+    added = json.loads(state_path.read_text()) if state_path.exists() else []
+    state_path.write_text(json.dumps([n for n in added if n != name]))
+    print(json.dumps({}))
 elif sub == "list":
     added = json.loads(state_path.read_text()) if state_path.exists() else []
     print(
@@ -62,18 +68,11 @@ def build_suite(root):
     """Copy the suite (minus Node build output) into a disposable temp root."""
     suite = root / "suite"
     suite.mkdir()
-    for folder in ("scripts", "accounting_core"):
+    for folder in ("scripts", "plugins"):
         shutil.copytree(
-            ROOT / folder, suite / folder, ignore=shutil.ignore_patterns("__pycache__")
+            ROOT / folder, suite / folder,
+            ignore=shutil.ignore_patterns("node_modules", "dist", "__pycache__"),
         )
-    (suite / "plugins").mkdir()
-    for plugin in (ROOT / "plugins").iterdir():
-        if plugin.is_dir():
-            shutil.copytree(
-                plugin,
-                suite / "plugins" / plugin.name,
-                ignore=shutil.ignore_patterns("node_modules", "dist", "__pycache__"),
-            )
     return suite
 
 
@@ -112,16 +111,27 @@ def write_fake_codex(root, plugins_root, state_path, fail_plugin=None):
 
 
 class ReleaseTests(unittest.TestCase):
-    def test_all_runtime_bundles_match(self):
-        for marker in (ROOT / "plugins").glob("*/accounting-runtime.json"):
-            plugin = marker.parent
-            skills = list((plugin / "skills").glob("*/SKILL.md"))
-            self.assertEqual(len(skills), 1)
-            for source in [*(ROOT / "accounting_core").glob("*.py"), *(ROOT / "accounting_core").glob("*.html")]:
-                self.assertEqual(
-                    source.read_bytes(),
-                    (skills[0].parent / "scripts" / source.name).read_bytes(),
-                )
+    def test_one_plugin_holds_every_skill_and_one_copy_of_the_code(self):
+        self.assertEqual(["ai-accounting"], [p.name for p in (ROOT / "plugins").iterdir() if p.is_dir()])
+        plugin = ROOT / "plugins/ai-accounting"
+        skills = sorted(p.parent.name for p in (plugin / "skills").glob("*/SKILL.md"))
+        self.assertIn("manage-accounting", skills)
+        self.assertIn("search-email-invoices", skills)
+        # No skill carries its own copy of the shared code.
+        self.assertEqual([], list((plugin / "skills").glob("*/scripts")))
+        self.assertTrue((plugin / "scripts/accounting_store.py").is_file())
+
+    def test_skill_docs_point_at_files_that_exist(self):
+        plugin = ROOT / "plugins/ai-accounting"
+        pattern = re.compile(r"`(\.\./\.\./(?:scripts|references|assets|ato-library)/[\w./-]+?)[`\s]")
+        checked = 0
+        for doc in (plugin / "skills").glob("*/SKILL.md"):
+            for rel in pattern.findall(doc.read_text(encoding="utf-8")):
+                if rel.endswith("/"):
+                    continue
+                self.assertTrue((doc.parent / rel).resolve().exists(), f"{doc.parent.name}: {rel}")
+                checked += 1
+        self.assertGreater(checked, 20)
 
     def test_fresh_local_install_and_resume(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -144,8 +154,7 @@ class ReleaseTests(unittest.TestCase):
             ]
             subprocess.run(command, check=True, capture_output=True, text=True)
             config = tomllib.loads((codex / "config.toml").read_text())
-            total_plugins = sum(1 for p in (suite / "plugins").iterdir() if p.is_dir())
-            self.assertEqual(len(config["plugins"]), total_plugins - 1)
+            self.assertEqual(list(config["plugins"]), ["ai-accounting@ai-accounting"])
             self.assertTrue((workspace / "db/accounting.db").exists())
             selector = json.loads((codex / "accounting-workspace.json").read_text())
             self.assertEqual(selector["workspace"], str(workspace.resolve()))
@@ -154,7 +163,7 @@ class ReleaseTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    str(suite / "accounting_core/accounting_store.py"),
+                    str(suite / "plugins/ai-accounting/scripts/accounting_store.py"),
                     "workflow-status",
                     "--start",
                     "2026-07-01",
@@ -171,7 +180,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("No workspace chosen", refused["error"])
             self.assertIn(str(workspace.resolve()), [w["workspace"] for w in refused["workspaces"]])
             result = subprocess.run(
-                [sys.executable, str(suite / "accounting_core/accounting_store.py"),
+                [sys.executable, str(suite / "plugins/ai-accounting/scripts/accounting_store.py"),
                  "--db", str(workspace / "db/accounting.db"),
                  "workflow-status", "--start", "2026-07-01", "--end", "2026-09-30"],
                 env=env, check=True, capture_output=True, text=True,
@@ -205,9 +214,7 @@ class ReleaseTests(unittest.TestCase):
                 command, env=env, check=True, capture_output=True, text=True
             )
             enabled = set(json.loads(state.read_text()))
-            total_plugins = sum(1 for p in (suite / "plugins").iterdir() if p.is_dir())
-            self.assertEqual(len(enabled), total_plugins - 1)
-            self.assertNotIn("search-email-invoices", enabled)
+            self.assertEqual({"ai-accounting"}, enabled)
             selector = json.loads((codex_home / "accounting-workspace.json").read_text())
             self.assertEqual(selector["workspace"], str(workspace.resolve()))
 
@@ -223,7 +230,7 @@ class ReleaseTests(unittest.TestCase):
             workspace = root / "accounting"
             state = root / "fake-codex-state.json"
             env = write_fake_codex(
-                root, suite / "plugins", state, fail_plugin="prepare-bas"
+                root, suite / "plugins", state, fail_plugin="ai-accounting"
             )
             command = [
                 sys.executable,
@@ -244,8 +251,26 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue(selector_path.exists())
             selector = json.loads(selector_path.read_text())
             self.assertEqual(selector["workspace"], str(workspace.resolve()))
-            enabled = set(json.loads(state.read_text()))
-            self.assertNotIn("prepare-bas", enabled)
+            enabled = set(json.loads(state.read_text())) if state.exists() else set()
+            self.assertNotIn("ai-accounting", enabled)
+
+
+
+class RetiredPluginTests(unittest.TestCase):
+    def test_install_removes_the_old_per_skill_plugins(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            suite = build_suite(root)
+            profile = write_profile(root)
+            state = root / "fake-codex-state.json"
+            state.write_text(json.dumps(["manage-accounting", "prepare-bas"]))
+            env = write_fake_codex(root, suite / "plugins", state)
+            subprocess.run(
+                [sys.executable, str(suite / "scripts/install.py"), "--workspace", str(root / "accounting"),
+                 "--profile", str(profile), "--codex-home", str(root / "codex"), "--local-only"],
+                env=env, check=True, capture_output=True, text=True,
+            )
+            self.assertEqual(["ai-accounting"], json.loads(state.read_text()))
 
 
 if __name__ == "__main__":

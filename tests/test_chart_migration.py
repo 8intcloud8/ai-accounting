@@ -8,7 +8,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "accounting_core"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/ai-accounting/scripts"))
 
 import bas_dashboard
 import bas_labels

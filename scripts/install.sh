@@ -20,7 +20,7 @@ if [ -z "$codex" ]; then
   exit 1
 fi
 
-# Codex downloads the plugins with git, which comes with Apple's free developer tools.
+# Codex downloads the plugin with git, which comes with Apple's free developer tools.
 if ! xcode-select -p >/dev/null 2>&1 && ! command -v git >/dev/null 2>&1; then
   echo "First, Apple's developer tools are needed (free, about 5 minutes)."
   echo "A window will open: click Install and wait for it to finish, then run this command again."
@@ -31,9 +31,15 @@ fi
 echo "Adding AI Accounting to Codex..."
 "$codex" plugin marketplace add "$REPO" >/dev/null 2>&1 || "$codex" plugin marketplace upgrade "$MARKETPLACE" >/dev/null
 
-echo "Installing the accounting plugins..."
-"$codex" plugin list 2>/dev/null | awk -v m="@$MARKETPLACE" 'index($1, m) {print $1}' | while read -r plugin; do
-  "$codex" plugin add "$plugin" >/dev/null && echo "  installed ${plugin%@*}"
+echo "Installing AI Accounting..."
+"$codex" plugin add "ai-accounting@$MARKETPLACE" >/dev/null
+
+# Before 0.9 every skill was its own plugin; remove those so no skill shows twice.
+for old in allocate-running-costs ato-docs classify-transactions extract-bankstatements \
+    extract-invoices manage-accounting match-payments prepare-bas prepare-tax-report \
+    reconcile-accounts review-invoices save-invoices search-email-invoices setup-accounting \
+    setup-xero-mcp tax-intake upload-invoices-drive; do
+  "$codex" plugin remove "$old@$MARKETPLACE" >/dev/null 2>&1 || true
 done
 
 python_ok=""

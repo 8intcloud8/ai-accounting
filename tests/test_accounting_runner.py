@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "accounting_core"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/ai-accounting/scripts"))
 import accounting_runner as runner
 
 REQUEST = {"start": "2026-07-01", "end": "2026-09-30", "goal": "bas"}

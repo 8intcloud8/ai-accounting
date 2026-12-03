@@ -56,11 +56,13 @@ def request(process, errors, name, identifier, method, params):
     return response['result']
 
 
-def smoke(plugin: Path, expected_tool: str) -> None:
-    """Launch the extracted package exactly as declared, then discover its tool."""
+def smoke(plugin: Path, expected_tools: list[str]) -> None:
+    """Launch every server in the extracted package exactly as declared, then check the
+    expected tools are among the tools they offer."""
     servers = validate(plugin)
     if not servers:
-        raise ValueError('No MCP servers declared; cannot verify expected tool')
+        raise ValueError('No MCP servers declared; cannot verify expected tools')
+    offered = {}
     for name, server in servers.items():
         if 'command' not in server:
             raise ValueError(f'{name}: local smoke test requires stdio')
@@ -81,9 +83,8 @@ def smoke(plugin: Path, expected_tool: str) -> None:
                 })
                 process.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
                 process.stdin.flush()
-                names = [tool['name'] for tool in request(process, errors, name, 2, 'tools/list', {})['tools']]
-                if expected_tool not in names:
-                    raise RuntimeError(f'{name}: missing {expected_tool}; got {names}')
+                for tool in request(process, errors, name, 2, 'tools/list', {})['tools']:
+                    offered[tool['name']] = name
             finally:
                 process.terminate()
                 try:
@@ -93,6 +94,9 @@ def smoke(plugin: Path, expected_tool: str) -> None:
                     process.wait(timeout=5)
                 process.stdin.close()
                 process.stdout.close()
+    missing = [tool for tool in expected_tools if tool not in offered]
+    if missing:
+        raise RuntimeError(f'missing {missing}; got {sorted(offered)}')
 
 
 def package(plugin: Path, output: Path, expected_tools: list[str]) -> None:
@@ -110,14 +114,13 @@ def package(plugin: Path, output: Path, expected_tools: list[str]) -> None:
                     continue
                 if any(part in {'node_modules', '.git', '__pycache__', '.build.lock'} for part in relative.parts):
                     continue
-                if source.name.startswith('.env') or source.suffix in {'.log', '.pdf', '.zip', '.plugin'}:
+                if source.name.startswith('.env') or source.suffix in {'.log', '.zip', '.plugin'}:
                     continue
                 archive.write(source, relative)
         extracted = Path(temporary) / 'extracted'
         with zipfile.ZipFile(staged) as archive:
             archive.extractall(extracted)
-        for tool in expected_tools:
-            smoke(extracted, tool)
+        smoke(extracted, expected_tools)
         output.write_bytes(staged.read_bytes())
     print(f'PASS: extracted package exposes {", ".join(expected_tools)}: {output}')
 

@@ -2,6 +2,7 @@
 
 import ast
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,10 +11,10 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "accounting_core"))
+sys.path.insert(0, str(ROOT / "plugins/ai-accounting/scripts"))
 import check_environment as check  # noqa: E402
 
-SOURCE = ROOT / "accounting_core/check_environment.py"
+SOURCE = ROOT / "plugins/ai-accounting/scripts/check_environment.py"
 
 
 class CheckEnvironmentTests(unittest.TestCase):
@@ -74,6 +75,31 @@ class CheckEnvironmentTests(unittest.TestCase):
                 check.install()
         self.assertEqual(run.call_args_list[0].args[0][-1], check.private_folder())
         self.assertIn("internet connection", str(stopped.exception))
+
+    def test_old_per_skill_plugins_are_found_and_removed(self):
+        Path(self.home.name, "config.toml").write_text(
+            '[plugins."manage-accounting@ai-accounting"]\nenabled = true\n'
+            '[plugins."ai-accounting@ai-accounting"]\nenabled = true\n')
+        Path(self.home.name, "plugins/cache/ai-accounting/prepare-bas/0.1.0").mkdir(parents=True)
+        with mock.patch.object(check, "has_package", return_value=True), \
+                mock.patch.object(check, "find_node", return_value="/usr/local/bin/node"):
+            result = check.status()
+            self.assertEqual(["manage-accounting", "prepare-bas"], result["old_plugins"])
+            self.assertFalse(result["ready"])
+            self.assertTrue(result["can_install_packages"])
+            self.assertIn("older version", result["messages"][0])
+
+            def fake_remove(command, **_):
+                name = command[-1].split("@")[0]
+                config = Path(self.home.name, "config.toml")
+                config.write_text(config.read_text().replace('[plugins."%s@ai-accounting"]' % name, ""))
+                shutil.rmtree(Path(self.home.name, "plugins/cache/ai-accounting", name), ignore_errors=True)
+            with mock.patch.object(check, "find_codex", return_value="codex"), \
+                    mock.patch.object(check.subprocess, "run", side_effect=fake_remove) as run:
+                after = check.install()
+        self.assertEqual(["codex", "plugin", "remove", "manage-accounting@ai-accounting"], run.call_args_list[0].args[0])
+        self.assertEqual([], after["old_plugins"])
+        self.assertTrue(after["ready"] and after["restart_codex"])
 
     def test_package_pins_match_requirements_file(self):
         wanted = {line.strip() for line in (ROOT / "requirements.txt").read_text().splitlines() if line.strip()}

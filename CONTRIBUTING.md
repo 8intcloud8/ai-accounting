@@ -1,7 +1,7 @@
 # Contributing
 
-Place new plugins under `plugins/`, with their skills, documentation, and dependencies inside that folder. Avoid dependencies on sibling plugins' internal files. Document optional integrations explicitly.
+Add a skill as `plugins/ai-accounting/skills/<name>/SKILL.md`. Put code shared by skills in `plugins/ai-accounting/scripts/` and call it as `../../scripts/...` from the skill. Document optional integrations explicitly.
 
-Run each affected plugin's typecheck, tests where available, and build. Extend the root CI matrix for new Node plugins; add separate jobs for other runtimes. Use synthetic financial data in tests. Never commit personal documents, settings, credentials, or signed URLs.
+Run the Python tests, and the Gmail server's typecheck, tests and build when you change it (see DEVELOPERS.md). Use synthetic financial data in tests. Never commit personal documents, settings, credentials, or signed URLs.
 
 Contributions are under the MIT License.

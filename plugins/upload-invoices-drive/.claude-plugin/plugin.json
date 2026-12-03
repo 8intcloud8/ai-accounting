@@ -1,6 +1,0 @@
-{
-  "name": "upload-invoices-drive",
-  "version": "0.1.13",
-  "description": "Store original invoices in a dedicated Google Drive invoices/YYYY-MM folder hierarchy.",
-  "skills": "./skills/"
-}

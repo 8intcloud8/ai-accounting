@@ -28,7 +28,7 @@ Git for Windows (Windows only):
 
 When done, quit Codex completely and open it again.
 
-**3. Add AI Accounting.** In Codex, go to **Plugins** → **Add marketplace**, paste this link, then click **Install** on each AI Accounting plugin:
+**3. Add AI Accounting.** In Codex, go to **Plugins** → **Add marketplace**, paste this link, then click **Install** on **AI Accounting**:
 
 ```
 https://github.com/8intcloud8/ai-accounting.git
@@ -77,6 +77,7 @@ Then quit Codex completely and open it again.
 ## Problems?
 
 - **Codex doesn't know about accounting:** restart Codex completely and start a new chat.
+- **Skills show up twice:** an older version is still installed. Type **Set up my accounting** and say yes when it offers to remove it.
 - **"Python was not found" or "too old":** install Python from python.org as in step 2, then restart Codex.
 - **"failed to run git clone … program not found" (Windows):** Git for Windows is missing. Install it as in step 2, restart Codex, then add the marketplace again.
 - **Anything else:** ask Codex in the chat, or [open an issue](https://github.com/8intcloud8/ai-accounting/issues). Never post your bank statements, invoices or tax details there.

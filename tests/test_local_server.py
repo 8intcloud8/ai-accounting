@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "accounting_core"))
+sys.path.insert(0, str(ROOT / "plugins/ai-accounting/scripts"))
 import local_server  # noqa: E402
 
 
@@ -53,8 +53,3 @@ class LocalServerTests(unittest.TestCase):
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertEqual([p.name for p in Path(temp).iterdir()], ["selection.json"])
 
-    def test_page_plugins_bundle_the_canonical_module(self):
-        core = (ROOT / "accounting_core/local_server.py").read_bytes()
-        for skill in ("review-invoices", "search-email-invoices"):
-            copy = ROOT / f"plugins/{skill}/skills/{skill}/scripts/local_server.py"
-            self.assertEqual(copy.read_bytes(), core, f"Run scripts/build_release.py ({skill})")

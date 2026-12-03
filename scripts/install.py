@@ -3,7 +3,7 @@
 
 For maintainers. Users add the repository as a plugin source in Codex Desktop instead.
 Requires Python 3.11+. With --dependencies, installs the Python packages into the
-private folder the setup check uses and builds the Gmail plugins with Node/npm.
+private folder the setup check uses and builds the Gmail server with Node/npm.
 """
 
 import argparse
@@ -16,14 +16,15 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "accounting_core"))
+PLUGIN_DIR = ROOT / "plugins/ai-accounting"
+sys.path.insert(0, str(PLUGIN_DIR / "scripts"))
 import check_environment  # noqa: E402
 import enable_local_server  # noqa: E402
 import workspace_instructions  # noqa: E402
 
 
 MARKETPLACE = "ai-accounting"
-EMAIL_PLUGINS = ("search-email-invoices",)
+PLUGIN = "ai-accounting"
 LOCAL_SERVER_QUESTION = (
     "\nTurn on the buttons in the review pages (Save selection, Choose folder)?\n"
     "Without them you copy a line from the page and paste it into the chat.\n"
@@ -38,9 +39,9 @@ def parse_args():
     parser.add_argument("--profile", type=Path, help="JSON business profile; omit when already configured")
     parser.add_argument("--codex-home", type=Path, default=Path.home() / ".codex")
     parser.add_argument("--dependencies", action="store_true",
-                        help="Install Python packages and build the Gmail plugins")
+                        help="Install Python packages and build the Gmail server")
     parser.add_argument("--local-only", action="store_true",
-                        help="Omit Gmail search/save plugins and the Node requirement")
+                        help="Skip building the Gmail server (no Node needed)")
     parser.add_argument("--register-only", action="store_true",
                         help="Write configuration only for packaging checks; does not install plugins")
     parser.add_argument("--local-server", choices=("ask", "yes", "no"), default="ask",
@@ -56,14 +57,6 @@ def parse_args():
     if args.profile:
         json.loads(args.profile.read_text(encoding="utf-8"))
     return args
-
-
-def plugin_names(local_only):
-    names = [
-        json.loads(p.read_text(encoding="utf-8"))["name"]
-        for p in sorted((ROOT / "plugins").glob("*/.codex-plugin/plugin.json"))
-    ]
-    return [n for n in names if not (local_only and n in EMAIL_PLUGINS)]
 
 
 def planned_config(config, plugins):
@@ -94,11 +87,10 @@ def install_dependencies(codex_home, local_only):
         return
     npm = shutil.which("npm")
     if not npm:
-        raise RuntimeError("Node/npm required for Gmail plugins; use --local-only for local files")
-    for name in EMAIL_PLUGINS:
-        server = ROOT / "plugins" / name / "mcp-server"
-        subprocess.run([npm, "ci"], cwd=server, check=True)
-        subprocess.run([npm, "run", "build"], cwd=server, check=True)
+        raise RuntimeError("Node/npm required for the Gmail server; use --local-only for local files")
+    server = PLUGIN_DIR / "mcp-server"
+    subprocess.run([npm, "ci"], cwd=server, check=True)
+    subprocess.run([npm, "run", "build"], cwd=server, check=True)
 
 
 def write_json(path, value, private=False):
@@ -132,11 +124,16 @@ def install_plugins(codex, codex_home, plugins):
         return json.loads(result.stdout)
 
     run_codex("marketplace", "add", str(ROOT))
+    expected = len(list((PLUGIN_DIR / "skills").glob("*/SKILL.md")))
     for name in plugins:
         location = Path(run_codex("add", f"{name}@{MARKETPLACE}")["installedPath"])
         skills = list((location / "skills").glob("*/SKILL.md"))
-        if len(skills) != 1:
-            raise RuntimeError(f"{name}: expected one installed skill, found {len(skills)}")
+        if len(skills) != expected:
+            raise RuntimeError(f"{name}: expected {expected} installed skills, found {len(skills)}")
+    discovered = run_codex("list", "--marketplace", MARKETPLACE)
+    installed = {i["name"] for i in discovered["installed"] if i.get("installed")}
+    for old in sorted(installed & set(check_environment.RETIRED_PLUGINS)):
+        run_codex("remove", f"{old}@{MARKETPLACE}")
     discovered = run_codex("list", "--marketplace", MARKETPLACE)
     enabled = {i["name"] for i in discovered["installed"] if i.get("installed") and i.get("enabled")}
     missing = set(plugins) - enabled
@@ -159,15 +156,13 @@ def local_server_choice(choice, codex_home):
 
 def main():
     args = parse_args()
-    plugins = plugin_names(args.local_only)
+    plugins = [PLUGIN]
     config = args.codex_home / "config.toml"
     updated = planned_config(config, plugins)  # Validate before changing anything.
-    # Synchronize bundled runtime and shared UI styles before npm compiles the email UI.
-    subprocess.run([sys.executable, str(ROOT / "scripts/build_release.py")], check=True)
     if args.dependencies:
         install_dependencies(args.codex_home, args.local_only)
     if args.profile:
-        subprocess.run([sys.executable, str(ROOT / "accounting_core/accounting_store.py"),
+        subprocess.run([sys.executable, str(PLUGIN_DIR / "scripts/accounting_store.py"),
                         "--db", str(args.workspace / "db/accounting.db"),
                         "setup-accounting", "--request", str(args.profile)], check=True)
     register_workspace(args.codex_home, args.workspace)

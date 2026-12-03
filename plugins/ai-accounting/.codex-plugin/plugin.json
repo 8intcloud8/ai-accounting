@@ -1,0 +1,21 @@
+{
+  "name": "ai-accounting",
+  "version": "0.9.0",
+  "description": "Bookkeeping, BAS and tax return preparation for Australian small businesses and sole traders. Your files stay on your computer; nothing is lodged.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "AI Accounting",
+    "shortDescription": "Do your bookkeeping, BAS and tax return by chatting.",
+    "longDescription": "Reads your bank statements, receipts and Gmail invoices, sorts business from personal, prepares your BAS and tax return workpapers with ATO guidance, and can send the books to Xero. You or your accountant check and lodge.",
+    "developerName": "AI Accounting contributors",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Set up my accounting"
+    ]
+  }
+}

@@ -108,11 +108,11 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
 <header>
   <div class="eyebrow">ai-accounting · how the code works</div>
   <h1>AI Accounting code map</h1>
-  <p class="lede">A set of Codex plugins that take a business from bank statements and invoices to a reviewed Australian BAS draft. Everything runs on the user's computer; the accounting records live in one SQLite database per business.</p>
+  <p class="lede">One Codex plugin that takes a business from bank statements and invoices to a reviewed Australian BAS draft. Everything runs on the user's computer; the accounting records live in one SQLite database per business.</p>
   <ul class="facts">
-    <li>17 plugins, one skill each</li>
+    <li>1 plugin, 16 skills, one copy of the code</li>
     <li>Python 3.11 core, standard library</li>
-    <li>2 Node MCP servers for Gmail</li>
+    <li>2 MCP servers: BAS view (Python), Gmail (Node)</li>
     <li>Money in integer cents</li>
     <li>Never lodges with the ATO</li>
   </ul>
@@ -124,12 +124,12 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
   <div class="stack">
     <div class="layer"><div class="name">User</div><div>Asks in a Codex chat, e.g. “prepare my BAS for July to September”. Answers questions and approves proposals.</div></div>
     <div class="arrow">↓</div>
-    <div class="layer"><div class="name">Skills</div><div>One <code>SKILL.md</code> per plugin: when to run, what to ask, which script to call, what to say. <code>manage-accounting</code> coordinates the others.
-      <div class="chips"><span class="chip">plugins/&lt;name&gt;/skills/&lt;name&gt;/SKILL.md</span></div></div></div>
+    <div class="layer"><div class="name">Skills</div><div>One <code>SKILL.md</code> per skill: when to run, what to ask, which script to call, what to say. <code>manage-accounting</code> coordinates the others.
+      <div class="chips"><span class="chip">plugins/ai-accounting/skills/&lt;name&gt;/SKILL.md</span></div></div></div>
     <div class="arrow">↓</div>
-    <div class="layer"><div class="name">Scripts</div><div>Command-line entry points bundled inside each plugin. Most call <code>accounting_store.py</code> with a sub-command such as <code>import</code>, <code>save-proposals</code> or <code>prepare-bas</code>.</div></div>
+    <div class="layer"><div class="name">Scripts</div><div>Command-line entry points in the plugin's <code>scripts/</code>, shared by every skill (called as <code>../../scripts/</code>). Most call <code>accounting_store.py</code> with a sub-command such as <code>import</code>, <code>save-proposals</code> or <code>prepare-bas</code>.</div></div>
     <div class="arrow">↓</div>
-    <div class="layer"><div class="name">Core</div><div><code>accounting_core/</code>: the single maintained runtime. The release build copies it into every plugin that needs it.</div></div>
+    <div class="layer"><div class="name">Core</div><div>The same <code>scripts/</code> folder: one copy, edited directly.</div></div>
     <div class="arrow">↓</div>
     <div class="layer"><div class="name">Workspace</div><div>One folder per business: <code>db/accounting.db</code>, verified copies of source documents, reports and backups.</div></div>
     <div class="layer side"><div class="name">Alongside</div><div>
@@ -219,9 +219,9 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
 </section>
 
 <section aria-labelledby="plugins">
-  <h2 id="plugins">The plugins</h2>
+  <h2 id="plugins">The skills</h2>
   <div class="table-wrap"><table>
-    <thead><tr><th>Plugin</th><th>Role</th></tr></thead>
+    <thead><tr><th>Skill</th><th>Role</th></tr></thead>
     <tbody>
       <tr><td>setup-accounting</td><td>Computer check, workspace and business setup</td></tr>
       <tr><td>tax-intake</td><td>Intake questions for BAS and tax returns</td></tr>
@@ -274,20 +274,21 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
 
 <section aria-labelledby="ato">
   <h2 id="ato">The ATO library</h2>
-  <p>Guides in <code>ato-library/</code> are added with <code>ato-add</code>, which extracts each page's text into <code>library.json</code>. Searches split pages into passages at their headings and rank them with SQLite full-text search (BM25, word stemming). Results carry the guide, page, a link that opens the PDF at that page, and warnings for stale guides or guides cited outside the period they cover.</p>
+  <p>Guides in the plugin's <code>ato-library/</code> are added with <code>ato-add</code>, which extracts each page's text into <code>library.json</code>. Searches split pages into passages at their headings and rank them with SQLite full-text search (BM25, word stemming). Results carry the guide, page, a link that opens the PDF at that page, and warnings for stale guides or guides cited outside the period they cover.</p>
 </section>
 
 <section aria-labelledby="layout">
   <h2 id="layout">Where things live</h2>
   <div class="grid2">
     <pre class="tree">ai-accounting/  <span class="c"># the repository</span>
-├─ accounting_core/   <span class="c"># maintained runtime</span>
-├─ plugins/&lt;name&gt;/
+├─ plugins/ai-accounting/
 │  ├─ .codex-plugin/plugin.json
+│  ├─ .mcp.json          <span class="c"># bas + Gmail servers</span>
+│  ├─ scripts/           <span class="c"># the shared code</span>
+│  ├─ references/  assets/
+│  ├─ ato-library/       <span class="c"># guides + library.json</span>
 │  ├─ skills/&lt;name&gt;/SKILL.md
-│  ├─ skills/&lt;name&gt;/scripts/  <span class="c"># bundled copies</span>
-│  └─ mcp-server/        <span class="c"># Gmail plugins</span>
-├─ ato-library/       <span class="c"># guides + library.json</span>
+│  └─ mcp-server/        <span class="c"># Gmail server</span>
 ├─ scripts/           <span class="c"># build, install, simulate</span>
 ├─ tests/
 └─ .agents/plugins/marketplace.json</pre>
@@ -309,12 +310,12 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
       <li>Maintainers run <code>scripts/install.py</code> from a checkout.</li>
     </ul></div>
     <div class="note"><h3>Build</h3><ul>
-      <li><code>scripts/build_release.py</code> copies the core and <code>library.json</code> into each plugin and records file hashes.</li>
-      <li>Edit only <code>accounting_core/</code>; bundled copies are generated.</li>
+      <li><code>scripts/build_release.py</code> checks the plugin and writes the marketplace file.</li>
+      <li>Nothing is copied: edit <code>plugins/ai-accounting/scripts/</code> directly.</li>
     </ul></div>
     <div class="note"><h3>Test</h3><ul>
-      <li><code>python3 -m pytest</code>: 154 tests on temporary workspaces.</li>
-      <li><code>npm test</code> in each <code>mcp-server/</code>.</li>
+      <li><code>python3 -m unittest discover -s tests</code>: 330+ tests on temporary workspaces.</li>
+      <li><code>npm test</code> in <code>mcp-server/</code>.</li>
       <li><code>scripts/simulate_user.py</code> for a full BAS run with Codex.</li>
     </ul></div>
     <div class="note"><h3>Never committed</h3><ul>

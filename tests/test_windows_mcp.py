@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "accounting_core"))
+sys.path.insert(0, str(ROOT / "plugins/ai-accounting/scripts"))
 
 import windows_mcp  # noqa: E402
 
@@ -28,8 +28,8 @@ class WindowsMcpTests(unittest.TestCase):
         config = tomllib.loads(windows_mcp.planned_config("", r"C:\Py\python.exe", r"C:\x\windows_mcp.py"))
         self.assertEqual(config["mcp_servers"]["bas"]["command"], r"C:\Py\python.exe")
         self.assertEqual(config["mcp_servers"]["bas"]["args"], [r"C:\x\windows_mcp.py", "launch", "bas"])
-        for server, (plugin, _) in windows_mcp.SERVERS.items():
-            key = plugin + "@" + windows_mcp.MARKETPLACE
+        for server in windows_mcp.SERVERS:
+            key = windows_mcp.PLUGIN + "@" + windows_mcp.MARKETPLACE
             self.assertIs(config["plugins"][key]["mcp_servers"][server]["enabled"], False)
 
     def test_existing_config_is_kept_and_apply_runs_once(self):
@@ -44,16 +44,24 @@ class WindowsMcpTests(unittest.TestCase):
         self.assertFalse(windows_mcp.apply(str(self.home)))
         self.assertTrue((self.home / "accounting-mcp" / "windows_mcp.py").is_file())
 
+    def test_an_old_launcher_copy_is_refreshed(self):
+        windows_mcp.apply(str(self.home))
+        copy = self.home / "accounting-mcp" / "windows_mcp.py"
+        copy.write_text("# launcher from an older version\n")
+        self.assertFalse(windows_mcp.status(str(self.home)))
+        windows_mcp.apply(str(self.home))
+        self.assertTrue(windows_mcp.status(str(self.home)))
+
     def test_newest_installed_version_is_used(self):
-        cache = self.home / "plugins/cache/ai-accounting/manage-accounting"
+        cache = self.home / "plugins/cache/ai-accounting/ai-accounting"
         for version in ("0.2.9", "0.2.71", "0.2.10"):
             (cache / version).mkdir(parents=True)
-        self.assertTrue(windows_mcp.newest("manage-accounting", str(self.home)).endswith("0.2.71"))
+        self.assertTrue(windows_mcp.newest(home=str(self.home)).endswith("0.2.71"))
         self.assertIsNone(windows_mcp.newest("missing", str(self.home)))
 
     def test_launcher_starts_the_bas_server(self):
-        version = self.home / "plugins/cache/ai-accounting/manage-accounting/1.0.0"
-        shutil.copytree(ROOT / "plugins/manage-accounting/skills", version / "skills")
+        version = self.home / "plugins/cache/ai-accounting/ai-accounting/1.0.0"
+        shutil.copytree(ROOT / "plugins/ai-accounting/scripts", version / "scripts")
         windows_mcp.apply(str(self.home))
         launcher = self.home / "accounting-mcp" / "windows_mcp.py"
         reply = subprocess.run(

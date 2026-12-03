@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "bas": {
+      "command": "/bin/sh",
+      "args": [
+        "bas-mcp.sh"
+      ],
+      "cwd": "."
+    },
+    "bill-search-app": {
+      "command": "/bin/sh",
+      "args": [
+        "mcp-server/launch.sh",
+        "--stdio"
+      ],
+      "cwd": "."
+    }
+  }
+}
