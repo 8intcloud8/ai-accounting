@@ -5,11 +5,13 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
 - Your files stay on your computer.
 - It never lodges anything. You or your accountant check it and lodge.
 
-## Install (5 minutes)
+## Install in Codex Desktop
 
 **1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
 
-**2. Paste one line.** It checks what's already on your computer, installs only what's missing (Python, Git, and Node.js if you say yes), then adds AI Accounting to Codex.
+**2. Choose an install method.** If you already have Python 3.11+ and Git, use **Plugins → Add marketplace** in Codex. Paste `https://github.com/8intcloud8/ai-accounting.git` and click **Install** on **AI Accounting**.
+
+The installer below checks for missing programs and offers Node.js for Gmail and Xero.
 
 - **Mac:** press `⌘` + `Space`, type **Terminal**, press `Return`, paste this and press `Return`:
 
@@ -27,7 +29,7 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
 
   Click **Yes** if Windows asks for permission.
 
-Node.js is only needed to find invoices in Gmail or use Xero. The first Gmail search after installing takes about half a minute while it gets ready.
+Node.js 22.12+ is needed for Gmail and Xero. The Gmail server downloads and builds its dependencies on first launch, which may take a minute or longer.
 
 <details>
 <summary>Rather install the programs yourself?</summary>
@@ -84,7 +86,7 @@ Just say what you want:
 
 ## Update
 
-Paste the same line as the install again (Mac: Terminal; Windows: PowerShell). It skips programs you already have.
+Run the installer again to refresh the marketplace and reinstall AI Accounting. If the Windows installer directs you back to Codex, refresh the marketplace in Codex before installing.
 
 Then quit Codex completely and open it again.
 

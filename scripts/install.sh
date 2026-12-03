@@ -21,7 +21,8 @@ if [ -z "$codex" ]; then
 fi
 
 # Codex downloads the plugin with git, which comes with Apple's free developer tools.
-if ! xcode-select -p >/dev/null 2>&1 && ! command -v git >/dev/null 2>&1; then
+git_path=$(command -v git 2>/dev/null || true)
+if [ -z "$git_path" ] || { [ "$git_path" = /usr/bin/git ] && ! xcode-select -p >/dev/null 2>&1; }; then
   echo "First, Apple's developer tools are needed (free, about 5 minutes)."
   echo "A window will open: click Install and wait for it to finish, then run this command again."
   xcode-select --install >/dev/null 2>&1 || true
@@ -29,10 +30,11 @@ if ! xcode-select -p >/dev/null 2>&1 && ! command -v git >/dev/null 2>&1; then
 fi
 
 echo "Adding AI Accounting to Codex..."
-# "add" succeeds without fetching anything when the marketplace is already there,
-# so always refresh it afterwards; otherwise a re-run would reinstall the old copy.
-"$codex" plugin marketplace add "$REPO" >/dev/null 2>&1 || true
-"$codex" plugin marketplace upgrade "$MARKETPLACE" >/dev/null
+# A repeat add succeeds without fetching. Refresh only an existing marketplace.
+marketplace_result=$("$codex" plugin marketplace add "$REPO" --json)
+if printf '%s\n' "$marketplace_result" | grep -Eq '"alreadyAdded"[[:space:]]*:[[:space:]]*true'; then
+  "$codex" plugin marketplace upgrade "$MARKETPLACE" >/dev/null
+fi
 
 echo "Installing AI Accounting..."
 "$codex" plugin add "ai-accounting@$MARKETPLACE" >/dev/null
@@ -73,7 +75,7 @@ has_node() {
 
 # install_pkg <name> <url> <sha256> <team id>
 install_pkg() {
-  folder=$(mktemp -d)
+  folder=$(mktemp -d) || return 1
   file="$folder/installer.pkg"
   echo "Downloading $1..."
   if ! curl -fsSL "$2" -o "$file"; then
@@ -84,12 +86,15 @@ install_pkg() {
     echo "The $1 download did not match the official checksum, so it was not installed."
     rm -rf "$folder"; return 1
   fi
-  if ! /usr/sbin/pkgutil --check-signature "$file" | grep -q "($4)"; then
+  if ! signature=$(/usr/sbin/pkgutil --check-signature "$file") ||
+      ! printf '%s\n' "$signature" | grep -Fq "($4)"; then
     echo "The $1 download is not signed by its publisher, so it was not installed."
     rm -rf "$folder"; return 1
   fi
   echo "Installing $1. Your Mac may ask for the password you log in with."
-  sudo /usr/sbin/installer -pkg "$file" -target / >/dev/null
+  if ! sudo /usr/sbin/installer -pkg "$file" -target / >/dev/null; then
+    rm -rf "$folder"; return 1
+  fi
   rm -rf "$folder"
 }
 
@@ -103,19 +108,20 @@ ask_yes() {  # stdin is this script when piped from curl, so read the answer fro
 echo
 if has_python; then
   echo "Python: already installed."
-elif install_pkg "Python $PY_VERSION" "$PY_URL" "$PY_SHA" "$PY_TEAM"; then
+elif install_pkg "Python $PY_VERSION" "$PY_URL" "$PY_SHA" "$PY_TEAM" && has_python; then
   # python.org's Python needs its certificate step before it can open secure websites.
   certs="/Applications/Python ${PY_VERSION%.*}/Install Certificates.command"
   [ -x "$certs" ] && "$certs" >/dev/null 2>&1 || true
   echo "Python: installed."
 else
   echo "Python could not be installed. Get it from https://www.python.org/downloads/ instead."
+  exit 1
 fi
 
 if has_node; then
   echo "Node.js: already installed."
 elif ask_yes "Node.js is only needed to find invoices in Gmail or use Xero. Install it now?"; then
-  install_pkg "Node.js $NODE_VERSION" "$NODE_URL" "$NODE_SHA" "$NODE_TEAM" && echo "Node.js: installed." \
+  install_pkg "Node.js $NODE_VERSION" "$NODE_URL" "$NODE_SHA" "$NODE_TEAM" && has_node && echo "Node.js: installed." \
     || echo "Node.js could not be installed. Get the LTS version from https://nodejs.org/ instead."
 else
   echo "Node.js: skipped (only needed for Gmail or Xero; run this again to add it later)."

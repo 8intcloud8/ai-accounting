@@ -46,9 +46,10 @@ function Install-WithWinget([string]$Name, [string]$Id, [string[]]$Extra = @()) 
     }
     Write-Host "Installing $Name... Windows may ask for permission; click Yes."
     & winget install --exact --id $Id --source winget --silent `
-        --accept-package-agreements --accept-source-agreements @Extra
+        --accept-package-agreements --accept-source-agreements @Extra | Out-Host
+    $installed = $LASTEXITCODE -eq 0
     Update-Path
-    return $LASTEXITCODE -eq 0
+    return $installed
 }
 
 Write-Host ''
@@ -89,9 +90,13 @@ if (-not ((Test-Python) -and (Test-Git))) {
 $codex = Get-Command codex -ErrorAction SilentlyContinue
 if ($codex) {
     Write-Host 'Adding AI Accounting to Codex...'
-    # "add" succeeds without fetching when the marketplace is already there, so always refresh.
-    & codex plugin marketplace add $Repo *> $null
-    & codex plugin marketplace upgrade $Marketplace | Out-Null
+    # A repeat add succeeds without fetching. Refresh only an existing marketplace.
+    $marketplaceResult = & codex plugin marketplace add $Repo --json
+    if ($LASTEXITCODE -ne 0) { throw 'Codex could not add the AI Accounting marketplace.' }
+    if (($marketplaceResult | ConvertFrom-Json).alreadyAdded) {
+        & codex plugin marketplace upgrade $Marketplace | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Codex could not refresh the AI Accounting marketplace.' }
+    }
     & codex plugin add "ai-accounting@$Marketplace" | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Codex could not install AI Accounting.' }
     Write-Host 'Done. Quit Codex completely and open it again.'
