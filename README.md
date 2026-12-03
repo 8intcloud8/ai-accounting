@@ -84,6 +84,27 @@ Just say what you want:
 - "Do my BAS for July to September"
 - "Prepare my tax return"
 
+## Included skills
+
+| Skill | What it does |
+| --- | --- |
+| [`setup-accounting`](plugins/ai-accounting/skills/setup-accounting/SKILL.md) | Set up your accounting folder and business profile. |
+| [`manage-accounting`](plugins/ai-accounting/skills/manage-accounting/SKILL.md) | Guide you through bookkeeping and review for a BAS or tax period. |
+| [`tax-intake`](plugins/ai-accounting/skills/tax-intake/SKILL.md) | Ask for missing details and records needed for BAS or income tax. |
+| [`extract-bankstatements`](plugins/ai-accounting/skills/extract-bankstatements/SKILL.md) | Combine bank statements into a standard CSV and an Excel review workbook. |
+| [`search-email-invoices`](plugins/ai-accounting/skills/search-email-invoices/SKILL.md) | Find bills and receipts in Gmail and save the documents you select. |
+| [`review-invoices`](plugins/ai-accounting/skills/review-invoices/SKILL.md) | Review invoice folders for duplicates and suggest which evidence to keep. |
+| [`extract-invoices`](plugins/ai-accounting/skills/extract-invoices/SKILL.md) | Import invoice and receipt details, including GST, into your local books. |
+| [`match-payments`](plugins/ai-accounting/skills/match-payments/SKILL.md) | Suggest invoice matches for bank payments and save the matches you confirm. |
+| [`classify-transactions`](plugins/ai-accounting/skills/classify-transactions/SKILL.md) | Review transaction categories and record balanced entries with GST evidence. |
+| [`allocate-running-costs`](plugins/ai-accounting/skills/allocate-running-costs/SKILL.md) | Work out the business share of electricity, internet and phone costs. |
+| [`reconcile-accounts`](plugins/ai-accounting/skills/reconcile-accounts/SKILL.md) | Check imported transactions against statement opening and closing balances. |
+| [`prepare-bas`](plugins/ai-accounting/skills/prepare-bas/SKILL.md) | Prepare a Simpler BAS GST workpaper and flag missing evidence. |
+| [`prepare-tax-report`](plugins/ai-accounting/skills/prepare-tax-report/SKILL.md) | Prepare a trial balance and income and expense workpaper for annual tax review. |
+| [`ato-docs`](plugins/ai-accounting/skills/ato-docs/SKILL.md) | Find official ATO guidance for BAS, GST, deductions and income tax. |
+| [`upload-invoices-drive`](plugins/ai-accounting/skills/upload-invoices-drive/SKILL.md) | Upload invoices and receipts to Google Drive and organise them by month. |
+| [`setup-xero-mcp`](plugins/ai-accounting/skills/setup-xero-mcp/SKILL.md) | Set up or repair the connection to Xero. |
+
 ## Update
 
 Paste the same line you used to install (Mac: Terminal, Windows: PowerShell). It gets the latest version and skips programs you already have. If it tells you to finish in Codex, follow the steps it shows.
