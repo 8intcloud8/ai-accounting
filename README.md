@@ -86,7 +86,7 @@ Just say what you want:
 
 ## Update
 
-Run the installer again to refresh the marketplace and reinstall AI Accounting. If the Windows installer directs you back to Codex, refresh the marketplace in Codex before installing.
+Paste the same line you used to install (Mac: Terminal, Windows: PowerShell). It gets the latest version and skips programs you already have. If it tells you to finish in Codex, follow the steps it shows.
 
 Then quit Codex completely and open it again.
 
