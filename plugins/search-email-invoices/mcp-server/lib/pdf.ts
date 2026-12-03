@@ -41,10 +41,15 @@ export async function renderHtmlToPdf(html: string, outPath: string): Promise<vo
   let page: Awaited<ReturnType<Browser["newPage"]>> | undefined;
   try {
     page = await browser.newPage();
-    // Email bodies are attacker-controlled HTML. Disabling JS blocks any
-    // <script>/fetch()-driven requests (SSRF-adjacent risk) while still
-    // letting normal <img>/<link> resources load for a faithful render.
+    // Email bodies are attacker-controlled HTML: no JavaScript, and no network
+    // or file loads (blocks requests to local/internal hosts and tracking
+    // pixels). Remote images such as logos are left out; the text still renders.
     await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on("request", (request) => {
+      const allowed = /^(data|about|blob):/i.test(request.url());
+      (allowed ? request.continue() : request.abort("blockedbyclient")).catch(() => {});
+    });
     // setContent only supports load/domcontentloaded (not networkidle*) —
     // "load" fires once all referenced resources (images, etc.) finish.
     await page.setContent(html, { waitUntil: "load", timeout: 15_000 });
@@ -71,12 +76,17 @@ export async function renderHtmlToPdf(html: string, outPath: string): Promise<vo
   }
 }
 
-export function wrapPlainTextAsHtml(text: string, subject: string): string {
-  const escaped = text
+function escapeHtml(value: string): string {
+  return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${subject}</title></head><body><pre style="font-family: sans-serif; white-space: pre-wrap; font-size: 12px;">${escaped}</pre></body></html>`;
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function wrapPlainTextAsHtml(text: string, subject: string): string {
+  const escaped = escapeHtml(text);
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head><body><pre style="font-family: sans-serif; white-space: pre-wrap; font-size: 12px;">${escaped}</pre></body></html>`;
 }
 
 /** Call once at process shutdown to release the shared headless browser. */
