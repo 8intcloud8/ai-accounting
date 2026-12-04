@@ -25,7 +25,7 @@ Read `../../references/proactive-tax-review.md` during every transaction-use/cla
 
 Combine bank statement files (CSV, Excel, PDF) into a standardised CSV with columns: `date, description, debit, credit, file`, plus an editable `.xlsx` review workbook. Excel is the default user-facing review; retain CSV and local storage for source integrity.
 
-This skill orchestrates three subagents per file — `bank-mapper`, `bank-extractor`, `bank-validator` — in a review loop so each statement's quirks are handled correctly before being added to the combined output.
+Each file goes through three steps — map, extract, validate — in a review loop so each statement's quirks are handled correctly before being added to the combined output. Follow `references/bank-mapper.md`, `references/bank-extractor.md` and `references/bank-validator.md` for each step.
 
 ## Steps
 
@@ -41,11 +41,11 @@ This skill orchestrates three subagents per file — `bank-mapper`, `bank-extrac
 
 **5. Run the mapper → extractor → validator loop for each statement file:**
 
-- Call `bank-mapper` on the file → get a column mapping.
-- Call `bank-extractor` with the file + mapping → get extracted rows.
-- Call `bank-validator` with the file + mapping + rows → get a decision: `approved`, `remap`, or `re-extract`.
-- If `remap`: go back to `bank-mapper` with the validator's feedback.
-- If `re-extract`: go back to `bank-extractor` with the validator's feedback.
+- Map: follow `references/bank-mapper.md` for the file → get a column mapping.
+- Extract: follow `references/bank-extractor.md` with the file + mapping → get extracted rows.
+- Validate: follow `references/bank-validator.md` with the file + mapping + rows → get a decision: `approved`, `remap`, or `re-extract`.
+- If `remap`: map again using the validation feedback.
+- If `re-extract`: extract again using the validation feedback.
 - If `approved`: keep the rows for the combined output.
 - **Cap at 3 rounds total per file.** If still not approved after 3 rounds, skip the file and warn the user which file failed and why.
 
@@ -102,7 +102,7 @@ Whenever you show the user bank transactions (any list: "show me these", a payee
 
 ## Keep working; stop only when you need the user
 
-Work like Claude Code: do the work, keep going, and stop only when you need the user.
+Work autonomously: do the work, keep going, and stop only when you need the user.
 
 1. Commands that change the books return `next_step`. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask everything you need in that one message (numbered, each with your best answer from the records), and make `end_your_reply_with` the last line, word for word. If a command returned none, run `workflow-status --start --end` and decide the same way.
 2. Never show step numbers, step lists or progress summaries. The chat is the one place the user looks: results and decisions go there.

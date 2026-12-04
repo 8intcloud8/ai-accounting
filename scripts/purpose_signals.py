@@ -34,7 +34,7 @@ REVIEW_ABOVE_CENTS = 30000                        # personal-looking charges abo
 MERCHANT_TYPES = {
     "Business": (
         "aws", "amazon web services", "google cloud", "google workspace", "gsuite", "microsoft", "office 365",
-        "xero", "myob", "quickbooks", "adobe", "github", "atlassian", "openai", "anthropic", "claude",
+        "xero", "myob", "quickbooks", "adobe", "github", "atlassian", "openai",
         "canva", "figma", "notion", "slack", "zoom", "dropbox", "digitalocean", "heroku", "vercel",
         "cloudflare", "godaddy", "crazy domains", "ventraip", "namecheap", "squarespace", "wix", "shopify",
         "mailchimp", "linkedin", "asic", "ato", "australian taxation", "officeworks", "upwork", "fiverr",

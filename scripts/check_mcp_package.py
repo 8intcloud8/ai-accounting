@@ -71,7 +71,6 @@ def smoke(plugin: Path, expected_tools: list[str]) -> None:
         if 'command' not in server:
             raise ValueError(f'{name}: local smoke test requires stdio')
         env = dict(os.environ)
-        env.pop('CLAUDE_PLUGIN_ROOT', None)
         env.pop('CODEX_PLUGIN_ROOT', None)
         with tempfile.TemporaryFile(mode='w+') as errors:
             process = subprocess.Popen(
@@ -123,8 +122,6 @@ def package(plugin: Path, output: Path, expected_tools: list[str]) -> None:
             for source in sorted(files):
                 relative = source.relative_to(plugin)
                 if not source.is_file() or source.is_symlink() or not source.resolve().is_relative_to(plugin.resolve()):
-                    continue
-                if relative.parts[0] == '.claude-plugin':
                     continue
                 if any(part in {'node_modules', '.git', '__pycache__', '.build.lock'} for part in relative.parts):
                     continue

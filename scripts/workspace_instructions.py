@@ -13,7 +13,7 @@ END = "<!-- ai-accounting:end -->"
 BLOCK = f"""{START}
 ## Accounting: keep working; stop only when you need the user
 
-Work like Claude Code: do all the work the records support without asking permission, and stop only for a fact only the user knows, a missing document, or their OK to post.
+Work autonomously: do all the work the records support without asking permission, and stop only for a fact only the user knows, a missing document, or their OK to post.
 
 - Commands that change the books return `next_step`: when `keep_going` is true, do `do_next` now; when false, ask everything you need in one message and end with `end_your_reply_with`.
 - Never show step numbers, step lists or progress summaries. Results and decisions go in the chat.

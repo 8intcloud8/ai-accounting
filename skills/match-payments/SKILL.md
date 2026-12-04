@@ -89,7 +89,7 @@ Whenever you show the user bank transactions (any list: "show me these", a payee
 
 ## Keep working; stop only when you need the user
 
-Work like Claude Code: do the work, keep going, and stop only when you need the user.
+Work autonomously: do the work, keep going, and stop only when you need the user.
 
 1. Commands that change the books return `next_step`. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask everything you need in that one message (numbered, each with your best answer from the records), and make `end_your_reply_with` the last line, word for word. If a command returned none, run `workflow-status --start --end` and decide the same way.
 2. Never show step numbers, step lists or progress summaries. The chat is the one place the user looks: results and decisions go there.

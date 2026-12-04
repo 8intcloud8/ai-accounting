@@ -1,6 +1,6 @@
 #!/bin/sh
 # Resolve node without depending on the caller's PATH.
-# GUI-spawned hosts (Claude Desktop/Cowork) inherit a minimal PATH that omits
+# GUI-spawned hosts (e.g. Codex Desktop) inherit a minimal PATH that omits
 # /usr/local/bin and /opt/homebrew/bin, so a bare "node" command fails there
 # with "Unable to reach". Probe PATH first, then the usual install locations.
 

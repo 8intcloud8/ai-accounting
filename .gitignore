@@ -88,7 +88,6 @@ client_secret*.json
 *.sqlite
 *.sqlite3
 # Local tool state
-.claude/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

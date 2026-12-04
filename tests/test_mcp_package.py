@@ -16,10 +16,9 @@ class McpPackageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             plugin = root / "ai-accounting"
-            for host in (".codex-plugin", ".claude-plugin"):
-                metadata = plugin / host / "plugin.json"
-                metadata.parent.mkdir(parents=True)
-                metadata.write_text(json.dumps({"author": {"name": "Test publisher"}}))
+            metadata = plugin / ".codex-plugin" / "plugin.json"
+            metadata.parent.mkdir(parents=True)
+            metadata.write_text(json.dumps({"author": {"name": "Test publisher"}}))
             bundle = plugin / "mcp-server/dist/server.mjs"
             bundle.parent.mkdir(parents=True)
             bundle.touch()
@@ -56,7 +55,7 @@ class McpPackageTests(unittest.TestCase):
             }))
             (root / 'mcp-server').mkdir()
             (root / 'mcp-server/launch.sh').write_text('exit 0\n')
-            for path in ('${CLAUDE_PLUGIN_ROOT}/mcp-server/launch.sh', '/tmp/launch.sh', '../launch.sh', 'missing.sh'):
+            for path in ('${CODEX_PLUGIN_ROOT}/mcp-server/launch.sh', '/tmp/launch.sh', '../launch.sh', 'missing.sh'):
                 with self.subTest(path=path):
                     (root / '.mcp.json').write_text(json.dumps({'mcpServers': {'test': {'command': '/bin/sh', 'args': [path, '--stdio'], 'cwd': '.'}}}))
                     with self.assertRaises(ValueError):
