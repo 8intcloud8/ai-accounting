@@ -20,8 +20,11 @@ Xero without the user's OK for the batch, because it is their live ledger.
    - `unconfirmed`: a send that started but was never recorded. Before anything else, look
      each one up in Xero (`list-bank-transactions` for its bank account; match the
      `reference`, which starts `AIA-<transaction_id>`). Found: record it with
-     `xero-mark-pushed` using that BankTransactionID and the item's `claim`. Not found: send
-     it like a `ready` item, passing its `claim` in `retry_claims` at step 4.1.
+     `xero-mark-pushed` using that BankTransactionID, the item's `claim` and its
+     `sent_journal_id` as `journal_id` (if the line was recoded since, the next plan lists it
+     as an update). Not found: send it like a `ready` item, passing its `claim` in
+     `retry_claims` at step 4.1. A claim younger than 15 minutes is refused, because that send
+     may still be in flight: skip it and plan again later.
    - `update`: lines already in Xero whose coding changed here since. They go to the same
      Xero record with `update-bank-transaction` (`bankTransactionId` as planned), never a new one.
    - `in_xero_not_coded`: in Xero but no longer coded here. Tell the user; they decide
@@ -32,8 +35,9 @@ Xero without the user's OK for the batch, because it is their live ledger.
 4. Send, one item at a time:
    1. `xero-mark-sending --request '{"transaction_ids": [<transaction_id>]}'` (for an item
       that carries a `claim`, add `"retry_claims": {"<transaction_id>": "<claim>"}`). It returns
-      `claims`. If it refuses because the line is already being sent, another run has it:
-      skip that item and plan again later. Never send without a claim.
+      `claims` and `journals`. If a returned journal is not the item's `journal_id`, the line was
+      recoded: plan again before sending. If it refuses because the line is already being
+      sent, another run has it: skip that item and plan again later. Never send without a claim.
    2. `ready`: find the contact by payee (`list-contacts` with `searchTerm`; create it with
       `create-contact` when none matches), then `create-bank-transaction` with `type`,
       `bankAccountId`, `contactId`, `date`, `reference` and `lineItems` exactly as planned

@@ -108,10 +108,50 @@ class XeroPushTests(unittest.TestCase):
             xero_push.mark_sending(self.db, {"transaction_ids": [1]}, connect)
         old = self.plan()["unconfirmed"][0]["claim"]
         retry = {"transaction_ids": [1], "retry_claims": {"1": old}}
+        with self.assertRaisesRegex(ValueError, "minutes old"):
+            xero_push.mark_sending(self.db, retry, connect)  # the first send may still be in flight
+        self.age_claims()
         new = xero_push.mark_sending(self.db, retry, connect)["claims"]["1"]
         self.assertNotEqual(new, old)
         with self.assertRaisesRegex(ValueError, "already being sent"):
             xero_push.mark_sending(self.db, retry, connect)  # a second run holding the same old claim loses
+
+    def age_claims(self):
+        with closing(connect(self.db)) as db, db:
+            db.execute("UPDATE xero_sync SET updated_at=datetime('now','-1 hour')")
+
+    def add_line(self, day, text, credit, journal_lines, label, gross, gst):
+        source = Path(self.temp.name) / f"{text}.csv"
+        source.write_text(text)
+        import_approved(self.db, source, "business", {"decision": "approved", "rows": [
+            {"date": day, "description": text, "credit": credit}]})
+        with closing(connect(self.db)) as db:
+            tid = db.execute("SELECT id FROM transactions WHERE description=?", (text,)).fetchone()[0]
+        iso = "-".join(reversed(day.split("/")))
+        post_journal(self.db, journal(tid, iso, journal_lines, label, gross, gst), connect)
+        return tid
+
+    def test_gst_free_sale_keeps_its_gst_free_code(self):
+        tid = self.add_line("06/07/2026", "EXPORT CLIENT", "300.00", [
+            {"account": "090", "debit_cents": 30000}, {"account": "200", "credit_cents": 30000}], "sale", 30000, 0)
+        sale = next(i for i in self.plan()["ready"] if i["transaction_id"] == tid)
+        self.assertEqual(sale["lineItems"][0]["taxType"], "EXEMPTOUTPUT")
+
+    def test_recovered_send_is_recorded_as_the_coding_sent_so_a_recode_still_updates(self):
+        first = next(i for i in self.plan()["ready"] if i["transaction_id"] == 1)
+        sent = xero_push.mark_sending(self.db, {"transaction_ids": [1]}, connect)
+        self.assertEqual(sent["journals"]["1"], first["journal_id"])
+        # Xero created it, the acknowledgement was lost, then the user recoded the line.
+        transaction_edits.apply(self.db, [{"transaction_id": 1, "account": "429"}], connect, audit, post_journal)
+        lost = next(i for i in self.plan()["update"] + self.plan()["unconfirmed"] if i["transaction_id"] == 1)
+        self.assertEqual(lost["sent_journal_id"], first["journal_id"])
+        with self.assertRaisesRegex(ValueError, "record that journal"):
+            xero_push.mark_pushed(self.db, {"pushed": [{"transaction_id": 1, "journal_id": lost["journal_id"],
+                                                        "xero_id": "found", "claim": lost["claim"]}]}, connect)
+        xero_push.mark_pushed(self.db, {"pushed": [{"transaction_id": 1, "journal_id": lost["sent_journal_id"],
+                                                    "xero_id": "found", "claim": lost["claim"]}]}, connect)
+        update = next(i for i in self.plan()["update"] if i["transaction_id"] == 1)
+        self.assertEqual((update["bankTransactionId"], update["lineItems"][0]["accountCode"]), ("found", "429"))
 
     def test_only_the_claim_holder_can_record_the_send(self):
         first = next(i for i in self.plan()["ready"] if i["transaction_id"] == 1)

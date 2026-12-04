@@ -59,8 +59,8 @@ const searchEmailInvoicesInput = {
     .describe(
       "Every candidate occurrence found by your own multi-pass Gmail search (one entry per " +
         "matching thread per pass — the same thread can appear more than once with a " +
-        "different found_via). This tool dedupes by thread, merges attachment filenames and " +
-        "found-via tags, and (on a business run) applies the personal-vendor exclusion filter.",
+        "different found_via). This tool dedupes by message, gives each message with attachments " +
+        "its own row, merges found-via tags, and (on a business run) applies the personal-vendor exclusion filter.",
     ),
   accounts: z
     .array(z.string())

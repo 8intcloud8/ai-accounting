@@ -23,6 +23,17 @@ test('saves the invoice message, not the earlier booking confirmation', () => {
   assert.deepEqual(r.bills[0].attachments, ['tax-invoice.pdf']);
 });
 
+test('each message with files gets its own row, so Save covers every file shown', () => {
+  const r = consolidateBills([
+    entry('july', '2026-07-03', ['july.pdf']),
+    entry('july', '2026-07-03', ['july.pdf'], 'sender:harbour.example'),
+    entry('note', '2026-07-20', []),
+    entry('august', '2026-08-03', ['august.pdf']),
+  ], 'bills', '2026-07-01', '2026-09-30');
+  assert.deepEqual(r.bills.map(b => [b.messageId, b.attachments]), [['july', ['july.pdf']], ['august', ['august.pdf']]]);
+  assert.deepEqual(r.bills[0].foundVia, ['keyword', 'sender:harbour.example']);
+});
+
 test('inline thread saves its latest message', () => {
   const r = consolidateBills([entry('a', '2026-07-02', []), entry('b', '2026-07-05', [])],
     'bills', '2026-07-01', '2026-09-30');

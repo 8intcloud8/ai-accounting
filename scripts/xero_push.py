@@ -5,7 +5,10 @@ back. Sync is tracked per bank line (transaction), not per journal: a line recod
 was pushed comes back as an update to the same Xero record, never as a second one. Before
 each send the line is marked 'sending'; if the run stops before Xero's id is recorded, the
 next plan lists it as unconfirmed so the skill checks Xero (by its AIA-<id> reference)
-before sending again. Only bank accounts the user linked to a Xero bank account are pushed
+before sending again. A retry can take over a send only once its claim is RETRY_AFTER_MINUTES
+old, so a send still in flight is never doubled by a second run whose lookup came too early.
+The claim records the journal version being sent; a recovered send is acknowledged as that
+version, so a recode made meanwhile still comes back as an update. Only bank accounts the user linked to a Xero bank account are pushed
 (a personal card stays out). Xero works out GST from amounts excluding GST, so an item
 is only planned when Xero's 10% gives exactly the GST in the books and the lines add up to
 the bank amount; anything else is listed with the reason instead of being sent wrong.
@@ -32,9 +35,12 @@ CREATE TABLE IF NOT EXISTS xero_sync (
  transaction_id INTEGER PRIMARY KEY REFERENCES transactions(id),
  status TEXT NOT NULL CHECK(status IN ('sending','pushed')),
  journal_id INTEGER REFERENCES journals(id), xero_id TEXT, claim TEXT,
+ sent_journal_id INTEGER REFERENCES journals(id),
  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 """
 # xero_pushes is the old per-journal record; it is read once into xero_sync and no longer written.
+# journal_id is the coding Xero holds; sent_journal_id the coding a 'sending' claim is sending.
+RETRY_AFTER_MINUTES = 15  # longer than any one create or update call can take
 
 
 def _pushed_transaction(db, journal_id):
@@ -57,8 +63,11 @@ def _pushed_transaction(db, journal_id):
 
 def _ready_schema(db):
     db.executescript(SCHEMA)
-    if "claim" not in [c[1] for c in db.execute("PRAGMA table_info(xero_sync)")]:
+    columns = [c[1] for c in db.execute("PRAGMA table_info(xero_sync)")]
+    if "claim" not in columns:
         db.execute("ALTER TABLE xero_sync ADD COLUMN claim TEXT")
+    if "sent_journal_id" not in columns:
+        db.execute("ALTER TABLE xero_sync ADD COLUMN sent_journal_id INTEGER REFERENCES journals(id)")
     for journal_id, xero_id in db.execute(
             "SELECT p.journal_id,p.xero_id FROM xero_pushes p WHERE NOT EXISTS("
             "SELECT 1 FROM xero_sync s WHERE s.journal_id=p.journal_id)").fetchall():
@@ -89,46 +98,64 @@ def _ids(values, name):
     return values
 
 
-def _claim(db, tid, retry):
+def _current_journal(db, tid):
+    row = db.execute("SELECT j.id FROM journals j WHERE j.transaction_id=? AND j.reverses_id IS NULL AND NOT "
+                     "EXISTS(SELECT 1 FROM journals r WHERE r.reverses_id=j.id) ORDER BY j.id DESC", (tid,)).fetchone()
+    return row[0] if row else None
+
+
+def _claim(db, tid, retry, jid):
     """Take the line for this run, or raise. Each step is one conditional write, so of two
-    runs racing for the same line exactly one wins."""
+    runs racing for the same line exactly one wins. A retry takes over an unconfirmed send
+    only after RETRY_AFTER_MINUTES, so it never races a send that is still in flight."""
     token = uuid.uuid4().hex
-    if db.execute("INSERT OR IGNORE INTO xero_sync(transaction_id,status,claim) VALUES(?,'sending',?)",
-                  (tid, token)).rowcount:
+    if db.execute("INSERT OR IGNORE INTO xero_sync(transaction_id,status,claim,sent_journal_id) "
+                  "VALUES(?,'sending',?,?)", (tid, token, jid)).rowcount:
         return token
     if retry is None:
-        changed = db.execute("UPDATE xero_sync SET status='sending',claim=?,updated_at=CURRENT_TIMESTAMP "
-                             "WHERE transaction_id=? AND status='pushed'", (token, tid)).rowcount
+        changed = db.execute("UPDATE xero_sync SET status='sending',claim=?,sent_journal_id=?,"
+                             "updated_at=CURRENT_TIMESTAMP WHERE transaction_id=? AND status='pushed'",
+                             (token, jid, tid)).rowcount
     else:
-        changed = db.execute("UPDATE xero_sync SET claim=?,updated_at=CURRENT_TIMESTAMP "
-                             "WHERE transaction_id=? AND status='sending' AND claim IS ?", (token, tid, retry)).rowcount
+        changed = db.execute("UPDATE xero_sync SET claim=?,sent_journal_id=?,updated_at=CURRENT_TIMESTAMP "
+                             "WHERE transaction_id=? AND status='sending' AND claim IS ? "
+                             "AND updated_at <= datetime('now', ?)",
+                             (token, jid, tid, retry, f"-{RETRY_AFTER_MINUTES} minutes")).rowcount
     if not changed:
         raise ValueError(f"Transaction {tid} is already being sent by another run, or its earlier send is "
-                         "unconfirmed: plan again, check Xero for its AIA reference, and retry with its claim")
+                         f"unconfirmed: wait until its claim is {RETRY_AFTER_MINUTES} minutes old, plan again, "
+                         "check Xero for its AIA reference, and retry with its claim")
     return token
 
 
 def mark_sending(path, request, connect):
     """Request: transaction_ids about to be sent, and for an unconfirmed line the plan's claim
     in retry_claims {transaction_id: claim} after checking Xero. Returns claims to give back
-    to xero-mark-pushed. All or nothing: if one line cannot be claimed, none is."""
+    to xero-mark-pushed, and the journal each claim sends: send only an item whose journal_id
+    matches, else plan again. All or nothing: if one line cannot be claimed, none is."""
     ids = _ids(request.get("transaction_ids"), "transaction_ids")
     retry = request.get("retry_claims") or {}
     if not isinstance(retry, dict):
         raise ValueError("retry_claims must map transaction ids to claims")
-    claims = {}
+    claims, journals = {}, {}
     with closing(connect(path)) as db, db:
         _ready_schema(db)
         for tid in ids:
             if not db.execute("SELECT 1 FROM transactions WHERE id=?", (tid,)).fetchone():
                 raise ValueError(f"Unknown transaction {tid}")
+            jid = _current_journal(db, tid)
+            if jid is None:
+                raise ValueError(f"Transaction {tid} is not coded")
             key = str(tid)
-            claims[key] = _claim(db, tid, retry[key] if key in retry else None)
-    return {"sending": len(ids), "claims": claims}
+            claims[key] = _claim(db, tid, retry[key] if key in retry else None, jid)
+            journals[key] = jid
+    return {"sending": len(ids), "claims": claims, "journals": journals}
 
 
 def mark_pushed(path, request, connect):
-    """Request: pushed = [{transaction_id, journal_id, xero_id}] for items Xero accepted (created or updated)."""
+    """Request: pushed = [{transaction_id, journal_id, xero_id, claim}] for items Xero accepted
+    (created or updated). For a claimed send, journal_id must be the journal that claim sent,
+    even if the line was recoded since; the next plan then lists the recode as an update."""
     items = request.get("pushed")
     if not isinstance(items, list) or not items:
         raise ValueError("pushed must be a non-empty list")
@@ -140,15 +167,19 @@ def mark_pushed(path, request, connect):
                 raise ValueError("Each pushed item needs transaction_id, journal_id and xero_id")
             row = db.execute("SELECT transaction_id FROM journals WHERE id=?", (jid,)).fetchone()
             tid = item.get("transaction_id", row[0] if row else None)
-            if not row or row[0] is None or row[0] != tid:
-                raise ValueError(f"Journal {jid} is not the current coding of transaction {tid}")
-            known = db.execute("SELECT xero_id,status,claim FROM xero_sync WHERE transaction_id=?", (tid,)).fetchone()
+            known = db.execute("SELECT xero_id,status,claim,sent_journal_id FROM xero_sync WHERE transaction_id=?",
+                               (tid,)).fetchone()
             if known and known[1] == "sending" and known[2] != item.get("claim"):
                 raise ValueError(f"Transaction {tid} is claimed by another send; give the claim from xero-mark-sending")
+            if known and known[1] == "sending" and known[3] is not None:
+                if jid != known[3] or _pushed_transaction(db, jid) != tid:
+                    raise ValueError(f"This send of transaction {tid} was journal {known[3]}; record that journal")
+            elif not row or row[0] is None or row[0] != tid or _current_journal(db, tid) != jid:
+                raise ValueError(f"Journal {jid} is not the current coding of transaction {tid}")
             if known and known[0] and known[0] != str(xero_id):
                 raise ValueError(f"Transaction {tid} is already in Xero as {known[0]}; update that record")
             db.execute("INSERT INTO xero_sync(transaction_id,status,journal_id,xero_id) VALUES(?,'pushed',?,?) "
-                       "ON CONFLICT(transaction_id) DO UPDATE SET status='pushed',claim=NULL,journal_id=excluded.journal_id,"
+                       "ON CONFLICT(transaction_id) DO UPDATE SET status='pushed',claim=NULL,sent_journal_id=NULL,journal_id=excluded.journal_id,"
                        "xero_id=excluded.xero_id,updated_at=CURRENT_TIMESTAMP", (tid, jid, str(xero_id)))
     return {"recorded": len(items)}
 
@@ -174,7 +205,7 @@ def item(db, journal_id, description, money_out, bank_cents):
         if code in chart.CONTROL_ACCOUNTS:
             continue
         net = (debit - credit) if money_out else (credit - debit)
-        rate = "BASEXCLUDED" if code in chart.OWNER_ACCOUNTS or not gst_cents else business_rate
+        rate = "BASEXCLUDED" if code in chart.OWNER_ACCOUNTS else business_rate  # GST-free stays on the BAS
         if rate in ("INPUT", "OUTPUT"):
             total_gst += tenth(net)
         total_net += net
@@ -198,7 +229,7 @@ def plan(path, start, end, connect):
         links = dict(db.execute("SELECT account_id,xero_account_id FROM xero_bank_links"))
         rows = db.execute(
             "SELECT j.id,j.date,j.reference,t.id,t.description,t.account_id,t.debit_cents,t.credit_cents,"
-            "s.status,s.journal_id,s.xero_id,s.claim FROM journals j JOIN transactions t ON t.id=j.transaction_id "
+            "s.status,s.journal_id,s.xero_id,s.claim,s.sent_journal_id FROM journals j JOIN transactions t ON t.id=j.transaction_id "
             "LEFT JOIN xero_sync s ON s.transaction_id=t.id WHERE j.date BETWEEN ? AND ? AND j.reverses_id IS NULL "
             "AND NOT EXISTS(SELECT 1 FROM journals r WHERE r.reverses_id=j.id) ORDER BY j.date,j.id",
             (start, end)).fetchall()
@@ -211,7 +242,7 @@ def plan(path, start, end, connect):
         accounts = dict(db.execute("SELECT code,name FROM ledger_accounts"))
     ready, update, unconfirmed, held, unlinked, used = [], [], [], [], set(), {}
     with closing(connect(path)) as db:
-        for jid, day, reference, tid, text, account, out, into, status, synced_jid, xero_id, claim in rows:
+        for jid, day, reference, tid, text, account, out, into, status, synced_jid, xero_id, claim, sent in rows:
             if status == "pushed" and synced_jid == jid:
                 continue
             if account not in links:
@@ -229,6 +260,7 @@ def plan(path, start, end, connect):
                      "bankAccountId": links[account], "lineItems": lines}
             if status == "sending":  # an earlier send was never confirmed; retrying needs this claim
                 entry["claim"] = claim
+                entry["sent_journal_id"] = sent or jid  # record this journal if Xero has the send
             if xero_id:
                 update.append(dict(entry, bankTransactionId=xero_id))
             elif status == "sending":
@@ -241,6 +273,7 @@ def plan(path, start, end, connect):
             "unlinked_bank_accounts": sorted(unlinked),
             "accounts_used": [{"code": c, "name": n} for c, n in sorted(used.items())],
             "next": "Check accounts_used exist in Xero (list-accounts); link unlinked accounts with xero-link-bank; "
-                    "look up each unconfirmed item in Xero by its reference first; for every item to send, "
+                    "look up each unconfirmed item in Xero by its reference first (found: xero-mark-pushed with its "
+                    "sent_journal_id); for every item to send, "
                     "xero-mark-sending (with retry_claims for an item that carries a claim), then create-bank-transaction (ready) or update-bank-transaction (update), "
                     "then xero-mark-pushed straight away with the claim it returned"}

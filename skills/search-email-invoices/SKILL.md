@@ -86,7 +86,7 @@ Round 2 onward, once each: synonyms `{"tax receipt" "order summary" "payment con
 
 Sender expansion, every round: `from:<domain>` for each sender domain kept as a bill (not every domain seen) and not yet searched. Skip personal mail providers: gmail.com, googlemail.com, outlook.com, hotmail.com, live.com, yahoo.com, icloud.com, me.com, bigpond.com, optusnet.com.au. Stop when a round adds no new bill, or after 3 expansion rounds.
 
-For each message record `threadId`, `messageId`, `date`, `sender {name,email}`, `subject`, `attachmentFilenames` (empty if none or not listed) and `foundVia` (this pass, e.g. `"keyword"`, `"sender:aws.amazon.com"`). Repeats across passes are fine: `search_email_invoices` merges them, picks the message to save (latest with attachments) and drops dates outside the period. Read a full body only for a genuinely borderline item; never read metadata headers in bulk.
+For each message record `threadId`, `messageId`, `date`, `sender {name,email}`, `subject`, `attachmentFilenames` (empty if none or not listed) and `foundVia` (this pass, e.g. `"keyword"`, `"sender:aws.amazon.com"`). Repeats across passes are fine: `search_email_invoices` merges them, gives each message with attachments its own row (a thread with no attachments saves its latest message) and drops dates outside the period. Read a full body only for a genuinely borderline item; never read metadata headers in bulk.
 
 ### Keep only real bills
 
@@ -109,7 +109,7 @@ Keep kept/dropped counts and reasons in the run file. If the user disputes the f
 
 ## 5. Save the selection
 
-The selection arrives as a chat message, sent by **Save selected** in the inline checklist (or pasted by the user): `Save these N bill(s) to root folder "<folder>" (category: …, date range: … to …, thread ids: …, message ids: …)`. The message IDs line up with the thread IDs and name the message to save. Save only those threads; a plain-text request ("save the Example Hosting ones") means the matching rows of the current checklist. If there is no folder and no workspace was chosen, ask which workspace before saving, keeping the selection.
+The selection arrives as a chat message, sent by **Save selected** in the inline checklist (or pasted by the user): `Save these N bill(s) to root folder "<folder>" (category: …, date range: … to …, thread ids: …, message ids: …)`. The message IDs line up with the thread IDs and name the message to save; a thread can appear more than once, one per message. Save only those messages; a plain-text request ("save the Example Hosting ones") means the matching rows of the current checklist. If there is no folder and no workspace was chosen, ask which workspace before saving, keeping the selection.
 
 - Call `save_invoices` in batches of at most 5 threads with `root_folder` = the request's folder. Fetch each batch's links just before its call: signed download links expire.
 - Attachments: for each file on the request's message, call the Gmail attachment tool (Codex: `gmail_read_attachment`) with that message ID and the attachment ID or exact filename; pass only `structuredContent.file_uri.download_url` and the filename.
