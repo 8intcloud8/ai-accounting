@@ -9,16 +9,7 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
 
 **1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
 
-**2. Add the plugin.** In Codex, go to **Plugins → Add marketplace**, paste `https://github.com/8intcloud8/ai-accounting.git` and click **Install** on **AI Accounting**. It updates itself when Codex starts.
-
-Or, if you use the Codex command line:
-
-```sh
-codex plugin marketplace add 8intcloud8/ai-accounting
-codex plugin add ai-accounting@ai-accounting
-```
-
-Python 3.11 or newer is required, and Windows needs Git. The scripts below install whatever is missing (and add the plugin if the Codex command line is there). They also offer Node.js for Gmail and Xero.
+**2. Install the programs it needs.** Python 3.11+, and Git on Windows (Codex can't download plugins without it). The line below installs only what's missing, and offers Node.js for Gmail and Xero.
 
 - **Mac:** press `⌘` + `Space`, type **Terminal**, press `Return`, paste this and press `Return`:
 
@@ -58,15 +49,17 @@ Node.js 22.12 or newer (optional, for Gmail or Xero):
 1. Go to [nodejs.org](https://nodejs.org/) and download the **LTS** version.
 2. Open the downloaded file and click through (Mac: **Continue**, **Agree**, **Install**; Windows: **Next** until **Finish**).
 
-Then quit Codex completely, open it again, go to **Plugins** → **Add marketplace**, paste this link and click **Install** on **AI Accounting**:
+</details>
+
+**3. Restart Codex and add the plugin.** Quit Codex completely (Mac: `⌘` + `Q`; Windows: also close its icon near the clock) so it sees the new programs. Open it again, go to **Plugins → Add marketplace**, paste this link and click **Install** on **AI Accounting**:
 
 ```
 https://github.com/8intcloud8/ai-accounting.git
 ```
 
-</details>
+It updates itself when Codex starts. Command line users can instead run `codex plugin marketplace add 8intcloud8/ai-accounting` and `codex plugin add ai-accounting@ai-accounting`.
 
-**3. Restart Codex.** Quit it completely (Mac: `⌘` + `Q`), open it again, start a new chat and type:
+**4. Start.** Open a new chat and type:
 
 > **Set up my accounting**
 
@@ -120,8 +113,8 @@ Nothing to do: it updates itself when Codex starts. To get a new version right a
 
 - **Codex doesn't know about accounting:** restart Codex completely and start a new chat.
 - **Skills show up twice:** an older version is still installed. Type **Set up my accounting** and say yes when it offers to remove it.
-- **"Python was not found" or "too old":** paste the install line again (step 2), then restart Codex.
-- **"failed to run git clone … program not found" (Windows):** Git for Windows is missing. Paste the install line again (step 2), then restart Codex.
+- **"Python was not found" or "too old":** paste the install line again (step 2), then quit Codex completely and open it again.
+- **"failed to run git clone … program not found" (Windows):** Git for Windows is missing, or Codex was open when it was installed. Paste the install line again (step 2), then quit Codex completely (including its icon near the clock) and open it again.
 - **Anything else:** ask Codex in the chat, or [open an issue](https://github.com/8intcloud8/ai-accounting/issues). Never post your bank statements, invoices or tax details there.
 
 Developers: see [DEVELOPERS.md](DEVELOPERS.md).
