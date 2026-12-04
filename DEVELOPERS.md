@@ -17,7 +17,7 @@ The plugin includes the `bas` MCP server (`scripts/bas_mcp.py`, standard library
 
 ## Layout
 
-The repository root is the Codex plugin. This makes GitHub's **Code → Download ZIP** archive contain one plugin at its top level.
+The repository root is the Codex plugin, so `codex plugin marketplace add 8intcloud8/ai-accounting` (or **Plugins → Add marketplace** in Codex Desktop) installs it straight from GitHub and keeps it updated.
 
 ```text
 ai-accounting/

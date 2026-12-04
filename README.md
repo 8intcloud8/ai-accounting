@@ -9,9 +9,16 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
 
 **1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
 
-**2. Download and add the plugin.** On GitHub, click **Code → Download ZIP**. In Codex, open **New Plugin**, choose the downloaded ZIP, and click **Add plugin**. You can also use **Plugins → Add marketplace** with `https://github.com/8intcloud8/ai-accounting.git` if Git is installed.
+**2. Add the plugin.** In Codex, go to **Plugins → Add marketplace**, paste `https://github.com/8intcloud8/ai-accounting.git` and click **Install** on **AI Accounting**. It updates itself when Codex starts.
 
-Python 3.11 or newer is required. The scripts below can install missing programs and offer Node.js for Gmail and Xero.
+Or, if you use the Codex command line:
+
+```sh
+codex plugin marketplace add 8intcloud8/ai-accounting
+codex plugin add ai-accounting@ai-accounting
+```
+
+Python 3.11 or newer is required, and Windows needs Git. The scripts below install whatever is missing (and add the plugin if the Codex command line is there). They also offer Node.js for Gmail and Xero.
 
 - **Mac:** press `⌘` + `Space`, type **Terminal**, press `Return`, paste this and press `Return`:
 
@@ -107,9 +114,7 @@ Just say what you want:
 
 ## Update
 
-Paste the same line you used to install (Mac: Terminal, Windows: PowerShell). It gets the latest version and skips programs you already have. If it tells you to finish in Codex, follow the steps it shows.
-
-Then quit Codex completely and open it again.
+Nothing to do: it updates itself when Codex starts. To get a new version right away, quit Codex completely and open it again.
 
 ## Problems?
 
