@@ -11,10 +11,10 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "plugins/ai-accounting/scripts"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import check_environment as check  # noqa: E402
 
-SOURCE = ROOT / "plugins/ai-accounting/scripts/check_environment.py"
+SOURCE = ROOT / "scripts/check_environment.py"
 
 
 class CheckEnvironmentTests(unittest.TestCase):

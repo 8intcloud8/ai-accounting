@@ -9,7 +9,7 @@
       "category": "Productivity",
       "source": {
         "source": "local",
-        "path": "./plugins/ai-accounting"
+        "path": "./"
       },
       "policy": {
         "installation": "INSTALLED_BY_DEFAULT",

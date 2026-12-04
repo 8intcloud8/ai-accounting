@@ -9,9 +9,9 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
 
 **1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
 
-**2. Choose an install method.** If you already have Python 3.11+ and Git, use **Plugins → Add marketplace** in Codex. Paste `https://github.com/8intcloud8/ai-accounting.git` and click **Install** on **AI Accounting**.
+**2. Download and add the plugin.** On GitHub, click **Code → Download ZIP**. In Codex, open **New Plugin**, choose the downloaded ZIP, and click **Add plugin**. You can also use **Plugins → Add marketplace** with `https://github.com/8intcloud8/ai-accounting.git` if Git is installed.
 
-The installer below checks for missing programs and offers Node.js for Gmail and Xero.
+Python 3.11 or newer is required. The scripts below can install missing programs and offer Node.js for Gmail and Xero.
 
 - **Mac:** press `⌘` + `Space`, type **Terminal**, press `Return`, paste this and press `Return`:
 
@@ -88,22 +88,22 @@ Just say what you want:
 
 | Skill | What it does |
 | --- | --- |
-| [`setup-accounting`](plugins/ai-accounting/skills/setup-accounting/SKILL.md) | Set up your accounting folder and business profile. |
-| [`manage-accounting`](plugins/ai-accounting/skills/manage-accounting/SKILL.md) | Guide you through bookkeeping and review for a BAS or tax period. |
-| [`tax-intake`](plugins/ai-accounting/skills/tax-intake/SKILL.md) | Ask for missing details and records needed for BAS or income tax. |
-| [`extract-bankstatements`](plugins/ai-accounting/skills/extract-bankstatements/SKILL.md) | Combine bank statements into a standard CSV and an Excel review workbook. |
-| [`search-email-invoices`](plugins/ai-accounting/skills/search-email-invoices/SKILL.md) | Find bills and receipts in Gmail and save the documents you select. |
-| [`review-invoices`](plugins/ai-accounting/skills/review-invoices/SKILL.md) | Review invoice folders for duplicates and suggest which evidence to keep. |
-| [`extract-invoices`](plugins/ai-accounting/skills/extract-invoices/SKILL.md) | Import invoice and receipt details, including GST, into your local books. |
-| [`match-payments`](plugins/ai-accounting/skills/match-payments/SKILL.md) | Suggest invoice matches for bank payments and save the matches you confirm. |
-| [`classify-transactions`](plugins/ai-accounting/skills/classify-transactions/SKILL.md) | Review transaction categories and record balanced entries with GST evidence. |
-| [`allocate-running-costs`](plugins/ai-accounting/skills/allocate-running-costs/SKILL.md) | Work out the business share of electricity, internet and phone costs. |
-| [`reconcile-accounts`](plugins/ai-accounting/skills/reconcile-accounts/SKILL.md) | Check imported transactions against statement opening and closing balances. |
-| [`prepare-bas`](plugins/ai-accounting/skills/prepare-bas/SKILL.md) | Prepare a Simpler BAS GST workpaper and flag missing evidence. |
-| [`prepare-tax-report`](plugins/ai-accounting/skills/prepare-tax-report/SKILL.md) | Prepare a trial balance and income and expense workpaper for annual tax review. |
-| [`ato-docs`](plugins/ai-accounting/skills/ato-docs/SKILL.md) | Find official ATO guidance for BAS, GST, deductions and income tax. |
-| [`upload-invoices-drive`](plugins/ai-accounting/skills/upload-invoices-drive/SKILL.md) | Upload invoices and receipts to Google Drive and organise them by month. |
-| [`setup-xero-mcp`](plugins/ai-accounting/skills/setup-xero-mcp/SKILL.md) | Set up or repair the connection to Xero. |
+| [`setup-accounting`](skills/setup-accounting/SKILL.md) | Set up your accounting folder and business profile. |
+| [`manage-accounting`](skills/manage-accounting/SKILL.md) | Guide you through bookkeeping and review for a BAS or tax period. |
+| [`tax-intake`](skills/tax-intake/SKILL.md) | Ask for missing details and records needed for BAS or income tax. |
+| [`extract-bankstatements`](skills/extract-bankstatements/SKILL.md) | Combine bank statements into a standard CSV and an Excel review workbook. |
+| [`search-email-invoices`](skills/search-email-invoices/SKILL.md) | Find bills and receipts in Gmail and save the documents you select. |
+| [`review-invoices`](skills/review-invoices/SKILL.md) | Review invoice folders for duplicates and suggest which evidence to keep. |
+| [`extract-invoices`](skills/extract-invoices/SKILL.md) | Import invoice and receipt details, including GST, into your local books. |
+| [`match-payments`](skills/match-payments/SKILL.md) | Suggest invoice matches for bank payments and save the matches you confirm. |
+| [`classify-transactions`](skills/classify-transactions/SKILL.md) | Review transaction categories and record balanced entries with GST evidence. |
+| [`allocate-running-costs`](skills/allocate-running-costs/SKILL.md) | Work out the business share of electricity, internet and phone costs. |
+| [`reconcile-accounts`](skills/reconcile-accounts/SKILL.md) | Check imported transactions against statement opening and closing balances. |
+| [`prepare-bas`](skills/prepare-bas/SKILL.md) | Prepare a Simpler BAS GST workpaper and flag missing evidence. |
+| [`prepare-tax-report`](skills/prepare-tax-report/SKILL.md) | Prepare a trial balance and income and expense workpaper for annual tax review. |
+| [`ato-docs`](skills/ato-docs/SKILL.md) | Find official ATO guidance for BAS, GST, deductions and income tax. |
+| [`upload-invoices-drive`](skills/upload-invoices-drive/SKILL.md) | Upload invoices and receipts to Google Drive and organise them by month. |
+| [`setup-xero-mcp`](skills/setup-xero-mcp/SKILL.md) | Set up or repair the connection to Xero. |
 
 ## Update
 

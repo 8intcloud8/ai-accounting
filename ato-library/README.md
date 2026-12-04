@@ -5,7 +5,7 @@ cite a guide, page and exact quote, which the code checks word for word.
 
 Add a guide (PDF, saved HTML page, .md or .txt):
 
-    python3 plugins/ai-accounting/scripts/accounting_store.py ato-add --file <guide.pdf> \
+    python3 scripts/accounting_store.py ato-add --file <guide.pdf> \
       --title "GST for small business" --url https://www.ato.gov.au/... \
       --issued 2026-07-01 [--applies-from 2026-07-01 --applies-to 2027-06-30]
 

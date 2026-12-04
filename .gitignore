@@ -7,7 +7,7 @@ dist/
 *.log
 *.pdf
 # ATO guides ship with the code.
-!plugins/ai-accounting/ato-library/*.pdf
+!ato-library/*.pdf
 manifest.csv
 Bills/
 *token*.json

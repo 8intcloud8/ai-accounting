@@ -10,7 +10,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     defaults:
       run:
-        working-directory: plugins/ai-accounting/mcp-server
+        working-directory: mcp-server
     env:
       PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: plugins/ai-accounting/mcp-server/package-lock.json
+          cache-dependency-path: mcp-server/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -29,7 +29,7 @@ jobs:
       - run: npm run build
       - name: Validate extracted plugin package (both servers)
         run: >-
-          python ../../../scripts/check_mcp_package.py .. --output /tmp/ai-accounting.zip
+          python ../scripts/check_mcp_package.py .. --output /tmp/ai-accounting.zip
           --expected-tool search_email_invoices --expected-tool save_invoices --expected-tool show_bas
 
   accounting:
@@ -48,7 +48,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
         env:
-          PYTHONPATH: plugins/ai-accounting/scripts
+          PYTHONPATH: scripts
       - run: node --test tests/test_xero_token_manager.mjs
       - run: python scripts/build_release.py --output /tmp/accounting-release
       - run: git diff --exit-code -- .agents

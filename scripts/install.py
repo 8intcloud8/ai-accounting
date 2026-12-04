@@ -12,15 +12,16 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN_DIR = ROOT / "plugins/ai-accounting"
-sys.path.insert(0, str(PLUGIN_DIR / "scripts"))
+PLUGIN_DIR = ROOT
 import check_environment  # noqa: E402
 import enable_local_server  # noqa: E402
 import workspace_instructions  # noqa: E402
+from build_release import release_files
 
 
 MARKETPLACE = "ai-accounting"
@@ -59,15 +60,15 @@ def parse_args():
     return args
 
 
-def planned_config(config, plugins):
+def planned_config(config, plugins, marketplace):
     """Codex config with the marketplace and plugins added. Refuses conflicting installs."""
     old = config.read_text(encoding="utf-8") if config.exists() else ""
     existing = tomllib.loads(old)
     updated = old
     source = existing.get("marketplaces", {}).get(MARKETPLACE, {}).get("source")
     if source is None:
-        updated += f'\n[marketplaces.{MARKETPLACE}]\nsource_type = "local"\nsource = {json.dumps(str(ROOT))}\n'
-    elif source != str(ROOT):
+        updated += f'\n[marketplaces.{MARKETPLACE}]\nsource_type = "local"\nsource = {json.dumps(str(marketplace))}\n'
+    elif source != str(marketplace):
         raise ValueError(f"Existing {MARKETPLACE} marketplace points elsewhere; update that install in place")
     for name in plugins:
         key = f"{name}@{MARKETPLACE}"
@@ -115,7 +116,28 @@ def register_workspace(codex_home, workspace):
         write_json(registry, known)
 
 
-def install_plugins(codex, codex_home, plugins):
+def stage_marketplace(destination):
+    """Keep workspace files outside the plugin root that Codex copies."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent, prefix="accounting-stage-") as temporary:
+        temporary = Path(temporary)
+        staged = temporary / "source"
+        for relative in release_files(ROOT):
+            target = staged / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / relative, target)
+        previous = temporary / "previous"
+        if destination.exists():
+            destination.replace(previous)
+        try:
+            staged.replace(destination)
+        except OSError:
+            if previous.exists():
+                previous.replace(destination)
+            raise
+
+
+def install_plugins(codex, codex_home, plugins, marketplace):
     environment = dict(os.environ, CODEX_HOME=str(codex_home))
 
     def run_codex(*arguments):
@@ -123,7 +145,7 @@ def install_plugins(codex, codex_home, plugins):
                                 check=True, capture_output=True, text=True)
         return json.loads(result.stdout)
 
-    run_codex("marketplace", "add", str(ROOT))
+    run_codex("marketplace", "add", str(marketplace))
     expected = len(list((PLUGIN_DIR / "skills").glob("*/SKILL.md")))
     for name in plugins:
         location = Path(run_codex("add", f"{name}@{MARKETPLACE}")["installedPath"])
@@ -158,9 +180,11 @@ def main():
     args = parse_args()
     plugins = [PLUGIN]
     config = args.codex_home / "config.toml"
-    updated = planned_config(config, plugins)  # Validate before changing anything.
+    marketplace = args.codex_home / "accounting-marketplace"
+    updated = planned_config(config, plugins, marketplace)
     if args.dependencies:
         install_dependencies(args.codex_home, args.local_only)
+    stage_marketplace(marketplace)
     if args.profile:
         subprocess.run([sys.executable, str(PLUGIN_DIR / "scripts/accounting_store.py"),
                         "--db", str(args.workspace / "db/accounting.db"),
@@ -171,7 +195,7 @@ def main():
         temp.write_text(updated, encoding="utf-8")
         temp.replace(config)
     else:
-        install_plugins(args.codex, args.codex_home, plugins)
+        install_plugins(args.codex, args.codex_home, plugins, marketplace)
     buttons = local_server_choice(args.local_server, args.codex_home)
     if args.register_only:
         next_step = "Configuration written only; rerun without --register-only to install."

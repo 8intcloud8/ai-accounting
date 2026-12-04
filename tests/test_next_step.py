@@ -9,7 +9,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-CORE = Path(__file__).resolve().parents[1] / "plugins/ai-accounting/scripts"
+CORE = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(CORE))
 
 from accounting_store import connect, import_approved

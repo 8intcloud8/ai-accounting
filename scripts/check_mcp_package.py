@@ -104,27 +104,37 @@ def smoke(plugin: Path, expected_tools: list[str]) -> None:
 
 
 def package(plugin: Path, output: Path, expected_tools: list[str]) -> None:
-    """Publish the archive only after its extracted payload passes discovery."""
+    """Build a single-plugin Codex archive and smoke-test its extracted payload."""
     validate(plugin)
     if not (plugin / 'mcp-server/dist/server.mjs').is_file():
         raise ValueError('Build the MCP server before packaging')
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
         staged = Path(temporary) / 'plugin.zip'
+        archive_root = Path(plugin.name)
+        if (plugin / '.git').exists():
+            tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=plugin)
+            files = {plugin / os.fsdecode(name) for name in tracked.split(b'\0') if name}
+            files.add(plugin / 'mcp-server/dist/server.mjs')
+        else:
+            files = plugin.rglob('*')
         with zipfile.ZipFile(staged, 'w', zipfile.ZIP_DEFLATED) as archive:
-            for source in plugin.rglob('*'):
+            archive.mkdir(archive_root.as_posix())
+            for source in sorted(files):
                 relative = source.relative_to(plugin)
-                if not source.is_file() or source.is_symlink():
+                if not source.is_file() or source.is_symlink() or not source.resolve().is_relative_to(plugin.resolve()):
+                    continue
+                if relative.parts[0] == '.claude-plugin':
                     continue
                 if any(part in {'node_modules', '.git', '__pycache__', '.build.lock'} for part in relative.parts):
                     continue
                 if source.name.startswith('.env') or source.suffix in {'.log', '.zip', '.plugin'}:
                     continue
-                archive.write(source, relative)
+                archive.write(source, archive_root / relative)
         extracted = Path(temporary) / 'extracted'
         with zipfile.ZipFile(staged) as archive:
             archive.extractall(extracted)
-        smoke(extracted, expected_tools)
+        smoke(extracted / archive_root, expected_tools)
         output.write_bytes(staged.read_bytes())
     print(f'PASS: extracted package exposes {", ".join(expected_tools)}: {output}')
 

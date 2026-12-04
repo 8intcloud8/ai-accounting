@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'plugins/ai-accounting/scripts'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from accounting_store import connect, import_approved
 from product_store import setup, audit, status_report
 import supplier_links

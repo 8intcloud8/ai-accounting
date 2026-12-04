@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 import urllib.parse
 
-spec = importlib.util.spec_from_file_location('auth', Path(__file__).parents[1] / 'plugins/ai-accounting/scripts/xero_auth.py')
+spec = importlib.util.spec_from_file_location('auth', Path(__file__).parents[1] / 'scripts/xero_auth.py')
 auth = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(auth)
 

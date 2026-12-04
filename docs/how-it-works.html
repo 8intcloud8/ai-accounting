@@ -125,7 +125,7 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
     <div class="layer"><div class="name">User</div><div>Asks in a Codex chat, e.g. “prepare my BAS for July to September”. Answers questions and approves proposals.</div></div>
     <div class="arrow">↓</div>
     <div class="layer"><div class="name">Skills</div><div>One <code>SKILL.md</code> per skill: when to run, what to ask, which script to call, what to say. <code>manage-accounting</code> coordinates the others.
-      <div class="chips"><span class="chip">plugins/ai-accounting/skills/&lt;name&gt;/SKILL.md</span></div></div></div>
+      <div class="chips"><span class="chip">skills/&lt;name&gt;/SKILL.md</span></div></div></div>
     <div class="arrow">↓</div>
     <div class="layer"><div class="name">Scripts</div><div>Command-line entry points in the plugin's <code>scripts/</code>, shared by every skill (called as <code>../../scripts/</code>). Most call <code>accounting_store.py</code> with a sub-command such as <code>import</code>, <code>save-proposals</code> or <code>prepare-bas</code>.</div></div>
     <div class="arrow">↓</div>
@@ -281,15 +281,13 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
   <h2 id="layout">Where things live</h2>
   <div class="grid2">
     <pre class="tree">ai-accounting/  <span class="c"># the repository</span>
-├─ plugins/ai-accounting/
-│  ├─ .codex-plugin/plugin.json
-│  ├─ .mcp.json          <span class="c"># bas + Gmail servers</span>
-│  ├─ scripts/           <span class="c"># the shared code</span>
-│  ├─ references/  assets/
-│  ├─ ato-library/       <span class="c"># guides + library.json</span>
-│  ├─ skills/&lt;name&gt;/SKILL.md
-│  └─ mcp-server/        <span class="c"># Gmail server</span>
-├─ scripts/           <span class="c"># build, install, simulate</span>
+├─ .codex-plugin/plugin.json
+├─ .mcp.json          <span class="c"># bas + Gmail servers</span>
+├─ scripts/           <span class="c"># shared code and developer tools</span>
+├─ references/  assets/
+├─ ato-library/       <span class="c"># guides + library.json</span>
+├─ skills/&lt;name&gt;/SKILL.md
+├─ mcp-server/        <span class="c"># Gmail server</span>
 ├─ tests/
 └─ .agents/plugins/marketplace.json</pre>
     <pre class="tree">&lt;workspace&gt;/  <span class="c"># one per business</span>
@@ -311,7 +309,7 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
     </ul></div>
     <div class="note"><h3>Build</h3><ul>
       <li><code>scripts/build_release.py</code> checks the plugin and writes the marketplace file.</li>
-      <li>Nothing is copied: edit <code>plugins/ai-accounting/scripts/</code> directly.</li>
+      <li>Nothing is copied: edit <code>scripts/</code> directly.</li>
     </ul></div>
     <div class="note"><h3>Test</h3><ul>
       <li><code>python3 -m unittest discover -s tests</code>: 330+ tests on temporary workspaces.</li>

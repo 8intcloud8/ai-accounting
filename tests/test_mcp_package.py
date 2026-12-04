@@ -3,13 +3,38 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from check_mcp_package import validate, smoke
+from check_mcp_package import package, validate, smoke
 
 
 class McpPackageTests(unittest.TestCase):
+    def test_codex_archive_has_one_root_and_one_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            plugin = root / "ai-accounting"
+            for host in (".codex-plugin", ".claude-plugin"):
+                metadata = plugin / host / "plugin.json"
+                metadata.parent.mkdir(parents=True)
+                metadata.write_text(json.dumps({"author": {"name": "Test publisher"}}))
+            bundle = plugin / "mcp-server/dist/server.mjs"
+            bundle.parent.mkdir(parents=True)
+            bundle.touch()
+            output = root / "upload.zip"
+            with patch("check_mcp_package.smoke") as smoke_check:
+                package(plugin, output, ["show_bas"])
+            self.assertEqual(smoke_check.call_args.args[0].name, "ai-accounting")
+            with ZipFile(output) as archive:
+                names = archive.namelist()
+                self.assertEqual({name.split("/")[0] for name in names}, {"ai-accounting"})
+                self.assertEqual(
+                    [name for name in names if name.endswith("/plugin.json")],
+                    ["ai-accounting/.codex-plugin/plugin.json"],
+                )
+
     def test_rejects_manifest_without_valid_author_name(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -52,13 +77,13 @@ class McpPackageTests(unittest.TestCase):
 
     def test_current_plugins_use_portable_launchers(self):
         root = Path(__file__).resolve().parents[1]
-        servers = validate(root / 'plugins/ai-accounting')
+        servers = validate(root)
         self.assertEqual({'bas', 'bill-search-app'}, set(servers))
 
 
 class WindowsRetiredServerTests(unittest.TestCase):
     def test_old_save_invoices_server_is_removed(self):
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'plugins/ai-accounting/scripts'))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
         import windows_mcp
         old = (
             'model = "x"\n\n[mcp_servers."save-invoices"]\ncommand = "py"\n'
@@ -71,7 +96,7 @@ class WindowsRetiredServerTests(unittest.TestCase):
         self.assertIn('model = "x"', updated)
 
     def test_old_per_skill_plugin_switches_are_removed(self):
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'plugins/ai-accounting/scripts'))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
         import windows_mcp
         old = (
             '[mcp_servers."bas"]\ncommand = "py"\nargs = ["l", "launch", "bas"]\n\n'

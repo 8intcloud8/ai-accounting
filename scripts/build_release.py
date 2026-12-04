@@ -10,21 +10,23 @@ from pathlib import Path
 
 from check_mcp_package import validate
 
-PLUGIN = "plugins/ai-accounting"
 # Release ZIPs carry only what git tracks, plus the built Gmail server. Private
 # workspace files in the checkout can never end up in a release.
-BUILT = (PLUGIN + "/mcp-server/dist",)
+BUILT = "mcp-server/dist/server.mjs"
 
 
 def release_files(root):
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True,
                              capture_output=True).stdout.decode().split("\0")
-    built = [str(f.relative_to(root)) for d in BUILT for f in (root / d).rglob("*") if f.is_file()]
-    return sorted(f for f in tracked + built if f and (root / f).is_file())
+    return sorted(
+        f for f in {*tracked, BUILT}
+        if f and (root / f).is_file() and not (root / f).is_symlink()
+        and (root / f).resolve().is_relative_to(root.resolve())
+    )
 
 
 def build(root, output):
-    plugin = root / PLUGIN
+    plugin = root
     validate(plugin)
     metadata = json.loads((plugin / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
     skills = sorted(p.parent.name for p in (plugin / "skills").glob("*/SKILL.md"))
@@ -33,7 +35,7 @@ def build(root, output):
     entry = {
         "name": metadata["name"],
         "category": metadata.get("interface", {}).get("category", "Productivity"),
-        "source": {"source": "local", "path": "./" + PLUGIN},
+        "source": {"source": "local", "path": "./"},
         # Codex only recognizes ON_INSTALL/ON_USE; Gmail connects when first used.
         "policy": {"installation": "INSTALLED_BY_DEFAULT", "authentication": "ON_USE"},
     }

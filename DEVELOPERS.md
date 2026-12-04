@@ -13,14 +13,14 @@ Finds Codex on `PATH` or inside the Codex app. `--dependencies` installs the Pyt
 
 ## BAS view in the chat
 
-The plugin includes the `bas` MCP server (`plugins/ai-accounting/scripts/bas_mcp.py`, standard library only). Its `show_bas` tool renders `bas_view.html` inline in the Codex chat as an MCP App. `save_transaction_edits` saves category changes from its table: same-kind account swaps reverse and repost the journal; anything that can affect GST is sent to Codex in the chat. The live `Dashboard.html` and `BAS workbook.xlsx` are rewritten after every change in `<workspace>/output/BAS live/<start> to <end>/`.
+The plugin includes the `bas` MCP server (`scripts/bas_mcp.py`, standard library only). Its `show_bas` tool renders `bas_view.html` inline in the Codex chat as an MCP App. `save_transaction_edits` saves category changes from its table: same-kind account swaps reverse and repost the journal; anything that can affect GST is sent to Codex in the chat. The live `Dashboard.html` and `BAS workbook.xlsx` are rewritten after every change in `<workspace>/output/BAS live/<start> to <end>/`.
 
 ## Layout
 
-One Codex plugin, `plugins/ai-accounting/`, holds every skill (the same pattern as OpenAI's own multi-skill plugins):
+The repository root is the Codex plugin. This makes GitHub's **Code → Download ZIP** archive contain one plugin at its top level.
 
 ```text
-plugins/ai-accounting/
+ai-accounting/
   .codex-plugin/plugin.json   manifest
   .mcp.json                   bas (Python) and bill-search-app (Gmail, Node) servers
   scripts/                    shared code, one copy; skills call ../../scripts/...
@@ -79,10 +79,10 @@ This is a beta accounting workpaper product. It does not lodge BAS or income-tax
 
 ## Development and release
 
-`plugins/ai-accounting/scripts/` is the only copy of the code; edit it directly. `scripts/build_release.py` checks the plugin, writes the local marketplace and, with `--output`, a release ZIP.
+`scripts/` is the only copy of the code; edit it directly. `scripts/build_release.py` checks the plugin, writes the local marketplace and, with `--output`, a release ZIP.
 
 ```sh
-PYTHONPATH=plugins/ai-accounting/scripts python3 -m unittest discover -s tests -v
+PYTHONPATH=scripts python3 -m unittest discover -s tests -v
 node --test tests/test_xero_token_manager.mjs
 python3 scripts/build_release.py --output /tmp/ai-accounting-release
 ```
@@ -96,7 +96,7 @@ MIT licensed. Never commit private statements, invoices, credentials or database
 Accounting skills show review CSVs as a local table beside the chat: search, sort, filter issues, read formatted amounts, open managed source documents and save check/correction requests. CSV exports remain available. The view runs only on this computer and needs no cloud service or additional Python package.
 
 ```sh
-python3 plugins/ai-accounting/scripts/accounting_store.py --db /path/to/accounting/db/accounting.db review-table --csv /path/to/accounting/output/YYYY-MM-DD/reports/invoice-review.csv --title "Invoice review"
+python3 scripts/accounting_store.py --db /path/to/accounting/db/accounting.db review-table --csv /path/to/accounting/output/YYYY-MM-DD/reports/invoice-review.csv --title "Invoice review"
 ```
 
 Open the returned review_url in Codex's browser panel. Keep the command running while reviewing; stop it with Ctrl-C afterwards. Requests are saved as dated JSON workpapers with original row values and the CSV hash. Ask Codex to review and apply them through audited accounting commands. The table itself never edits SQLite or silently approves tax treatment. Source links serve only existing managed files under that workspace's documents folder.

@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "plugins/ai-accounting/scripts"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import enable_local_server  # noqa: E402
 
 EXISTING = 'model = "x"\n\n[plugins."a@b"]\nenabled = true\n'

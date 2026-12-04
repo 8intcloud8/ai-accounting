@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 state_path = Path(os.environ["FAKE_CODEX_STATE"])
-plugins_root = Path(os.environ["FAKE_CODEX_PLUGINS_ROOT"])
+marketplace = Path(os.environ["CODEX_HOME"]) / "accounting-marketplace"
 fail_plugin = os.environ.get("FAKE_CODEX_FAIL_PLUGIN")
 
 args = sys.argv[1:]
@@ -41,7 +41,7 @@ elif sub == "add":
     if name not in added:
         added.append(name)
     state_path.write_text(json.dumps(added))
-    print(json.dumps({"installedPath": str(plugins_root / name)}))
+    print(json.dumps({"installedPath": str(marketplace)}))
 elif sub == "remove":
     name = args[2].split("@", 1)[0]
     added = json.loads(state_path.read_text()) if state_path.exists() else []
@@ -68,11 +68,14 @@ def build_suite(root):
     """Copy the suite (minus Node build output) into a disposable temp root."""
     suite = root / "suite"
     suite.mkdir()
-    for folder in ("scripts", "plugins"):
+    for folder in ("scripts", "skills", ".codex-plugin", ".agents/plugins"):
         shutil.copytree(
             ROOT / folder, suite / folder,
             ignore=shutil.ignore_patterns("node_modules", "dist", "__pycache__"),
         )
+    subprocess.run(["git", "init", "-q", str(suite)], check=True)
+    subprocess.run(["git", "-C", str(suite), "add", "-f", "."], check=True)
+    (suite / "private.db").write_text("disposable fixture")
     return suite
 
 
@@ -92,7 +95,7 @@ def write_profile(root):
     return profile
 
 
-def write_fake_codex(root, plugins_root, state_path, fail_plugin=None):
+def write_fake_codex(root, state_path, fail_plugin=None):
     """Install a fake `codex` executable on a PATH-prefix dir; return that dir's env."""
     bin_dir = root / "bin"
     bin_dir.mkdir(exist_ok=True)
@@ -102,7 +105,6 @@ def write_fake_codex(root, plugins_root, state_path, fail_plugin=None):
     env = dict(os.environ)
     env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
     env["FAKE_CODEX_STATE"] = str(state_path)
-    env["FAKE_CODEX_PLUGINS_ROOT"] = str(plugins_root)
     if fail_plugin:
         env["FAKE_CODEX_FAIL_PLUGIN"] = fail_plugin
     else:
@@ -112,8 +114,9 @@ def write_fake_codex(root, plugins_root, state_path, fail_plugin=None):
 
 class ReleaseTests(unittest.TestCase):
     def test_one_plugin_holds_every_skill_and_one_copy_of_the_code(self):
-        self.assertEqual(["ai-accounting"], [p.name for p in (ROOT / "plugins").iterdir() if p.is_dir()])
-        plugin = ROOT / "plugins/ai-accounting"
+        plugin = ROOT
+        self.assertTrue((plugin / ".codex-plugin/plugin.json").is_file())
+        self.assertFalse((plugin / "plugins/ai-accounting/.codex-plugin/plugin.json").exists())
         skills = sorted(p.parent.name for p in (plugin / "skills").glob("*/SKILL.md"))
         self.assertIn("manage-accounting", skills)
         self.assertIn("search-email-invoices", skills)
@@ -122,7 +125,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue((plugin / "scripts/accounting_store.py").is_file())
 
     def test_skill_docs_point_at_files_that_exist(self):
-        plugin = ROOT / "plugins/ai-accounting"
+        plugin = ROOT
         pattern = re.compile(r"`(\.\./\.\./(?:scripts|references|assets|ato-library)/[\w./-]+?)[`\s]")
         checked = 0
         for doc in (plugin / "skills").glob("*/SKILL.md"):
@@ -155,6 +158,9 @@ class ReleaseTests(unittest.TestCase):
             subprocess.run(command, check=True, capture_output=True, text=True)
             config = tomllib.loads((codex / "config.toml").read_text())
             self.assertEqual(list(config["plugins"]), ["ai-accounting@ai-accounting"])
+            marketplace = Path(config["marketplaces"]["ai-accounting"]["source"])
+            self.assertTrue((marketplace / ".codex-plugin/plugin.json").is_file())
+            self.assertFalse((marketplace / "private.db").exists())
             self.assertTrue((workspace / "db/accounting.db").exists())
             selector = json.loads((codex / "accounting-workspace.json").read_text())
             self.assertEqual(selector["workspace"], str(workspace.resolve()))
@@ -163,7 +169,7 @@ class ReleaseTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    str(suite / "plugins/ai-accounting/scripts/accounting_store.py"),
+                    str(suite / "scripts/accounting_store.py"),
                     "workflow-status",
                     "--start",
                     "2026-07-01",
@@ -180,7 +186,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("No workspace chosen", refused["error"])
             self.assertIn(str(workspace.resolve()), [w["workspace"] for w in refused["workspaces"]])
             result = subprocess.run(
-                [sys.executable, str(suite / "plugins/ai-accounting/scripts/accounting_store.py"),
+                [sys.executable, str(suite / "scripts/accounting_store.py"),
                  "--db", str(workspace / "db/accounting.db"),
                  "workflow-status", "--start", "2026-07-01", "--end", "2026-09-30"],
                 env=env, check=True, capture_output=True, text=True,
@@ -198,7 +204,7 @@ class ReleaseTests(unittest.TestCase):
             codex_home = root / "codex"
             workspace = root / "accounting"
             state = root / "fake-codex-state.json"
-            env = write_fake_codex(root, suite / "plugins", state)
+            env = write_fake_codex(root, state)
             command = [
                 sys.executable,
                 str(suite / "scripts/install.py"),
@@ -229,9 +235,7 @@ class ReleaseTests(unittest.TestCase):
             codex_home = root / "codex"
             workspace = root / "accounting"
             state = root / "fake-codex-state.json"
-            env = write_fake_codex(
-                root, suite / "plugins", state, fail_plugin="ai-accounting"
-            )
+            env = write_fake_codex(root, state, fail_plugin="ai-accounting")
             command = [
                 sys.executable,
                 str(suite / "scripts/install.py"),
@@ -264,7 +268,7 @@ class RetiredPluginTests(unittest.TestCase):
             profile = write_profile(root)
             state = root / "fake-codex-state.json"
             state.write_text(json.dumps(["manage-accounting", "prepare-bas"]))
-            env = write_fake_codex(root, suite / "plugins", state)
+            env = write_fake_codex(root, state)
             subprocess.run(
                 [sys.executable, str(suite / "scripts/install.py"), "--workspace", str(root / "accounting"),
                  "--profile", str(profile), "--codex-home", str(root / "codex"), "--local-only"],

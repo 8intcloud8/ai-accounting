@@ -23,7 +23,7 @@ sys.path.insert(
     0,
     str(
         Path(__file__).resolve().parents[1]
-        / "plugins/ai-accounting/scripts"
+        / "scripts"
     ),
 )
 import review_folder  # noqa: E402
@@ -282,7 +282,7 @@ class ReviewFolderTests(unittest.TestCase):
         profile.write_text("(version 1)\n(allow default)\n(deny network*)\n")
         script = (
             Path(__file__).resolve().parents[1]
-            / "plugins/ai-accounting/scripts/review_folder.py"
+            / "scripts/review_folder.py"
         )
         result = subprocess.run(
             ["sandbox-exec", "-f", str(profile), sys.executable, str(script),

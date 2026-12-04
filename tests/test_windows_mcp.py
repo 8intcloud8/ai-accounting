@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "plugins/ai-accounting/scripts"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 import windows_mcp  # noqa: E402
 
@@ -61,7 +61,7 @@ class WindowsMcpTests(unittest.TestCase):
 
     def test_launcher_starts_the_bas_server(self):
         version = self.home / "plugins/cache/ai-accounting/ai-accounting/1.0.0"
-        shutil.copytree(ROOT / "plugins/ai-accounting/scripts", version / "scripts")
+        shutil.copytree(ROOT / "scripts", version / "scripts")
         windows_mcp.apply(str(self.home))
         launcher = self.home / "accounting-mcp" / "windows_mcp.py"
         reply = subprocess.run(
