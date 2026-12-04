@@ -2,6 +2,9 @@
   "name": "ai-accounting",
   "version": "0.9.0",
   "description": "Bookkeeping, BAS and tax return preparation for Australian small businesses and sole traders. Your files stay on your computer; nothing is lodged.",
+  "author": {
+    "name": "AI Accounting contributors"
+  },
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {

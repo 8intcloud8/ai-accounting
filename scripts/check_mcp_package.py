@@ -11,8 +11,12 @@ from pathlib import Path
 
 
 def validate(plugin: Path) -> dict:
-    """Reject nonportable launch paths before a release can be produced."""
+    """Check required author metadata and reject nonportable launch paths."""
     manifest = json.loads((plugin / '.codex-plugin/plugin.json').read_text(encoding="utf-8"))
+    author = manifest.get("author")
+    author_name = author.get("name") if isinstance(author, dict) else None
+    if not isinstance(author_name, str) or not author_name.strip():
+        raise ValueError("Plugin manifest requires a non-empty author.name")
     if 'mcpServers' not in manifest:
         return {}
     config = json.loads((plugin / manifest['mcpServers']).read_text(encoding="utf-8"))

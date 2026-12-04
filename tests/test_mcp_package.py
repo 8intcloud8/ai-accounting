@@ -10,11 +10,25 @@ from check_mcp_package import validate, smoke
 
 
 class McpPackageTests(unittest.TestCase):
+    def test_rejects_manifest_without_valid_author_name(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = root / ".codex-plugin/plugin.json"
+            manifest.parent.mkdir()
+            for metadata in ({}, {"author": "Author"}, {"author": {"name": " "}}):
+                with self.subTest(metadata=metadata):
+                    manifest.write_text(json.dumps(metadata))
+                    with self.assertRaisesRegex(ValueError, r"author\.name"):
+                        validate(root)
+
     def test_rejects_broken_paths_before_packaging(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / '.codex-plugin').mkdir()
-            (root / '.codex-plugin/plugin.json').write_text(json.dumps({'mcpServers': './.mcp.json'}))
+            (root / '.codex-plugin/plugin.json').write_text(json.dumps({
+                'author': {'name': 'Test publisher'},
+                'mcpServers': './.mcp.json',
+            }))
             (root / 'mcp-server').mkdir()
             (root / 'mcp-server/launch.sh').write_text('exit 0\n')
             for path in ('${CLAUDE_PLUGIN_ROOT}/mcp-server/launch.sh', '/tmp/launch.sh', '../launch.sh', 'missing.sh'):
@@ -31,7 +45,7 @@ class McpPackageTests(unittest.TestCase):
             (root / ".codex-plugin").mkdir()
             manifest = root / ".codex-plugin/plugin.json"
             for metadata in ({}, {"mcpServers": "./.mcp.json"}):
-                manifest.write_text(json.dumps(metadata))
+                manifest.write_text(json.dumps({"author": {"name": "Test publisher"}, **metadata}))
                 (root / ".mcp.json").write_text(json.dumps({"mcpServers": {}}))
                 with self.assertRaisesRegex(ValueError, "No MCP servers"):
                     smoke(root, ["save_invoices"])
