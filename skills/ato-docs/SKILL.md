@@ -19,6 +19,8 @@ For every Australian BAS or tax-return question about rules, labels, timing, or 
 2. If the outline doesn't cover the entity, period, or topic, use `ato-search "<2-6 essential terms>" --period-end YYYY-MM-DD` across the full library, including individual and sole-trader guides. Use quotes for a phrase or `OR` for synonyms. If the period is unclear, use an unfiltered keyword search to identify likely guidance and establish the applicable period before making year-specific claims.
 3. Read the full supporting page with `ato-page --guide <sha256> --page <n>`, including adjacent pages if the rule continues. Cite the page text and check any warnings. Use current official ATO guidance online when the library cannot establish an applicable answer.
 
+If you're unsure because the first result is vague, conflicting, or missing an exception, return to the PageIndex outline and open the likely section and its subheadings. Read the original pages for the rule and any exceptions. If the outline has no relevant guide, try alternate ATO wording in keyword search and open the matching guide pages. If the applicable rule or treatment is still uncertain or unverifiable after checking official sources, stop the affected tax step and alert the user immediately. State what could not be verified and what is needed to resume. Do not guess, save or post an unsupported treatment, or advance a dependent step.
+
 `ato-guides` lists the full library. `ato-add` and `ato-sync` are maintainer commands.
 
 When answering from the library, show the source as a link to the guide itself, not the web page: `[<guide title>, p.<n>](<link>)` using the `link` field from `ato-search`/`ato-page` (it opens the PDF at that page), then the exact quoted sentence on its own line, then the ATO address as "Source: <url>". If `link` is empty, name the guide and page without a link. Do not fetch the web page just to confirm a library answer; check the web only when a warning says the guide may be out of date.
@@ -50,7 +52,7 @@ Read the page's eligibility, exclusions, evidence requirements and applicable da
 
 Answer the actual question first. Cite the library page (guide, page, exact quote) or the fetched web page (exact URL, heading or ruling paragraph) supporting each material tax conclusion. Identify the applicable year/period and distinguish sourced rules from their application to the supplied facts. For calculations show inputs, units, rate source, business portion and result; keep unsupported inputs provisional.
 
-State the specific missing fact or unavailable source when it prevents a conclusion. If a page is blocked, try another official page or official printable/PDF version. If still unavailable, disclose that verification failed; do not treat a snippet as verified guidance or guess a rate.
+If a page is blocked, try another official page or official printable/PDF version. If the treatment still cannot be verified, use the stop-and-alert rule above.
 
 When another accounting skill uses this research, pass back the conclusion, applicable entity/period, supporting URLs and sections, access date, and unresolved evidence. Research alone does not authorize ledger changes or lodgment. Save a research report only when the user or calling workflow requests one, using its selected workspace and report location.
 
