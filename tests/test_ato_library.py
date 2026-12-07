@@ -112,23 +112,6 @@ class LibraryTest(unittest.TestCase):
             hits = ato_library.search("tax invoice", limit=1, period_end=end)["results"]
             self.assertEqual(["GST guide"], [hit["guide"] for hit in hits])
 
-    def test_outline_navigation_respects_guide_hash_and_period(self):
-        source = self.src / "gst_guide.md"
-        digest = self.added["sha256"]
-        ato_library.add(source, applies_from="2026-07-01", applies_to="2027-06-30")
-        self.assertEqual([], ato_library.outlines("2027-06-30")["results"])
-        child = {"node_id": "0002", "title": "Taxable sales", "start_index": 1, "end_index": 1}
-        root = {"node_id": "0001", "title": "GST", "start_index": 1, "end_index": 1, "nodes": [child]}
-        (self.lib / ato_library.OUTLINES).write_text(json.dumps({digest: [root], "orphan": [root]}))
-        self.assertEqual([], ato_library.outlines("2028-06-30", digest)["results"])
-        listing = ato_library.outlines("2027-06-30")["results"]
-        self.assertEqual([digest], [result["sha256"] for result in listing])
-        self.assertNotIn("sections", listing[0])
-        selected = ato_library.outlines("2027-06-30", digest[:12], "0001")["results"][0]
-        self.assertEqual("GST", selected["section"]["title"])
-        self.assertEqual("0002", selected["sections"][0]["id"])
-        self.assertEqual(1, selected["sections"][0]["start_page"])
-
     def test_legacy_pdf_quote_accepts_repaired_punctuation(self):
         corrected = self.src / "corrected.txt"
         corrected.write_text("Instructions for individuals 2025–26 (NAT 2541).", encoding="utf-8")

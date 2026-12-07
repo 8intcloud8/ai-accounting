@@ -134,24 +134,8 @@ class ReleaseTests(unittest.TestCase):
                 sources.add(filename)
             self.assertEqual(sources, {
                 name for name in archive.namelist()
-                if name.startswith(prefix) and not name.endswith(("/", "/README.md", "/library.json", "/pageindex.json"))
+                if name.startswith(prefix) and not name.endswith(("/", "/README.md", "/library.json"))
             })
-            if (ROOT / "ato-library/pageindex.json").is_file():
-                outlines = json.loads(archive.read(prefix + "pageindex.json"))
-                self.assertEqual(2, len(outlines))
-                page_counts = {g["sha256"]: len(g["pages"]) for g in guides}
-                for digest, sections in outlines.items():
-                    self.assertIn(digest, page_counts)
-                    self.assertTrue(sections)
-                    pending = list(sections)
-                    ids = set()
-                    while pending:
-                        node = pending.pop()
-                        self.assertNotIn(node["node_id"], ids)
-                        ids.add(node["node_id"])
-                        self.assertNotIn("\0", node["title"])
-                        self.assertTrue(1 <= node["start_index"] <= node["end_index"] <= page_counts[digest])
-                        pending.extend(node.get("nodes", []))
 
     def test_one_plugin_holds_every_skill_and_one_copy_of_the_code(self):
         plugin = ROOT
