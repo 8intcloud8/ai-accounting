@@ -185,6 +185,26 @@ class ProductTests(unittest.TestCase):
         self.assertIn("GST basics, p.1", evidence["source_section"])
         self.assertFalse(any("not verified" in b for b in r["blockers"]))
 
+    def test_warned_library_citation_stays_unverified_in_bas(self):
+        import ato_library
+        import proposal_store
+        from unittest import mock
+
+        guide = self.root / "old-gst.txt"
+        quote = "You must pay GST on taxable sales you make in Australia."
+        guide.write_text(quote)
+        with mock.patch.dict(os.environ, {"AI_ACCOUNTING_LIBRARY": str(self.root / "ato-library")}):
+            added = ato_library.add(guide, url="https://www.ato.gov.au/gst",
+                                    issued="2020-01-01", applies_to="2026-06-30")
+            source = {"sha256": added["sha256"], "page": 1, "quote": quote}
+            journal = self.cited(self.sale(), library=source)
+            self.assertIn("applies only to 2026-06-30", proposal_store.source_text(journal))
+            saved = proposal_store.save(self.db, {"proposals": [{"journal": journal, "reason": "Sale"}]}, connect)
+            proposal_store.decide(self.db, {"approve": saved["saved"]}, connect, post_journal)
+            result = report(self.db, "bas", "2026-07-01", "2026-09-30", connect)
+            self.assertTrue(any("ATO guidance not verified" in blocker for blocker in result["blockers"]))
+            self.assertIn("over 12 months", result["gst_evidence"][0]["source_note"])
+
     def test_grouped_review_and_workbook_round_trip(self):
         import proposal_store
         from openpyxl import load_workbook

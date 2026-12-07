@@ -17,7 +17,7 @@ ATO guides chosen by the plugin maintainers ship with the plugins (`../../ato-li
 
 When answering from the library, show the source as a link to the guide itself, not the web page: `[<guide title>, p.<n>](<link>)` using the `link` field from `ato-search`/`ato-page` (it opens the PDF at that page), then the exact quoted sentence on its own line, then the ATO address as "Source: <url>". If `link` is empty, name the guide and page without a link. Do not fetch the web page just to confirm a library answer; check the web only when a warning says the guide may be out of date.
 
-Cite a library guide as `{"library":{"sha256":"<guide sha256>","page":<n>,"quote":"<exact sentence from that page>"}}`. The code rejects a quote that is not on that page word for word, so copy it from `ato-page`. Treat a warning (older than 12 months, outside the guide's stated years, no ATO address) as a reason to check ato.gov.au for a current version; say so when you still rely on it.
+Cite a library guide as `{"library":{"sha256":"<guide sha256>","page":<n>,"quote":"<exact sentence from that page>"}}`. Copy the quote from `ato-page`. With `--period-end`, search excludes guides outside their stated dates. If a source warning appears, open the official ATO guidance for the relevant period. For a GST proposal, cite the official page and access date after checking it. The ledger records the library citation as unverified if it has a source warning.
 
 If the library has nothing applicable, or the guide is stale, research the web as below and mention the page as a candidate for the library in your report.
 

@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS gst_sources (
 OFFICIAL_HOSTS = ("ato.gov.au", "legislation.gov.au")
 
 
-def gst_source(gst):
+def gst_source(gst, journal_date=None):
     """The official guidance behind a GST treatment: a quote from the bundled ATO library,
     a cited ATO/legislation page, or an explicit 'not verified' with the reason.
     Returns the normalised record."""
@@ -43,10 +43,14 @@ def gst_source(gst):
         # A guide in the local ATO library: the quote must appear word for word on the cited page.
         from ato_library import verify_quote
 
-        cited = verify_quote(source["library"])
-        return {"verified": 1, "url": f"ato-library:{cited['sha256']}#page={cited['page']}",
-                "section": f"{cited['title']}, p.{cited['page']}" + (f" ({cited['url']})" if cited["url"] else ""),
-                "accessed": date.today().isoformat(), "note": f"\"{cited['quote']}\""}
+        cited = verify_quote(source["library"], period_end=gst.get("attribution_date") or journal_date)
+        section = f"{cited['title']}, p.{cited['page']}" + (f" ({cited['url']})" if cited["url"] else "")
+        url = f"ato-library:{cited['sha256']}#page={cited['page']}"
+        if cited["warnings"]:
+            note = f"{section}: {', '.join(cited['warnings'])}. Check the official ATO guidance for this period."
+            return {"verified": 0, "url": url, "section": section, "accessed": None, "note": note}
+        return {"verified": 1, "url": url, "section": section, "accessed": date.today().isoformat(),
+                "note": f"\"{cited['quote']}\""}
     url = source.get("url")
     host = (urlparse(url).hostname or "") if isinstance(url, str) and url.startswith("https://") else ""
     if not any(host == h or host.endswith("." + h) for h in OFFICIAL_HOSTS):
@@ -60,11 +64,11 @@ def gst_source(gst):
             "accessed": accessed, "note": source.get("note") if isinstance(source.get("note"), str) else None}
 
 
-def store_source(db, journal_id, gst):
+def store_source(db, journal_id, gst, journal_date=None):
     """Keep the citation with a posted journal when one was supplied."""
     if (gst or {}).get("source") is None:
         return
-    s = gst_source(gst)
+    s = gst_source(gst, journal_date)
     db.execute("INSERT INTO gst_sources VALUES (?,?,?,?,?,?)",
                (journal_id, s["verified"], s["url"], s["section"], s["accessed"], s["note"]))
 
@@ -73,7 +77,7 @@ def source_text(journal):
     gst = journal.get("gst") or {}
     if not isinstance(gst.get("source"), dict):
         return ""
-    s = gst_source(gst)
+    s = gst_source(gst, journal.get("date"))
     if not s["verified"]:
         return f"Not verified: {s['note']}"
     return " · ".join(x for x in (s["url"], s["section"], f"accessed {s['accessed']}") if x)
@@ -95,7 +99,7 @@ def save(path, payload, connect):
             transaction = journal.get("transaction_id")
             if not isinstance(transaction, int):
                 raise ValueError("Proposal journal must name its bank transaction_id")
-            gst_source(journal.get("gst"))
+            gst_source(journal.get("gst"), journal.get("date"))
             if not db.execute("SELECT 1 FROM transactions WHERE id=?", (transaction,)).fetchone():
                 raise ValueError(f"Unknown transaction {transaction}")
             if db.execute("SELECT 1 FROM journals WHERE transaction_id=?", (transaction,)).fetchone():

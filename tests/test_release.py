@@ -1,5 +1,7 @@
 """Fresh install/package tests isolated from personal Codex settings."""
 
+import hashlib
+import io
 import json
 import re
 import os
@@ -10,6 +12,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,6 +116,27 @@ def write_fake_codex(root, state_path, fail_plugin=None):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_ato_library_in_git_source_zip(self):
+        data = subprocess.check_output(
+            ["git", "archive", "--format=zip", "--prefix=ai-accounting-main/", "HEAD", "ato-library"],
+            cwd=ROOT,
+        )
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            prefix = "ai-accounting-main/ato-library/"
+            guides = json.loads(archive.read(prefix + "library.json"))["guides"]
+            self.assertTrue(guides)
+            sources = set()
+            for guide in guides:
+                filename = prefix + guide["file"]
+                self.assertIn(filename, archive.namelist())
+                self.assertEqual(guide["sha256"], hashlib.sha256(archive.read(filename)).hexdigest(), filename)
+                self.assertFalse(any("\0" in page for page in guide["pages"]), filename)
+                sources.add(filename)
+            self.assertEqual(sources, {
+                name for name in archive.namelist()
+                if name.startswith(prefix) and not name.endswith(("/", "/README.md", "/library.json"))
+            })
+
     def test_one_plugin_holds_every_skill_and_one_copy_of_the_code(self):
         plugin = ROOT
         self.assertTrue((plugin / ".codex-plugin/plugin.json").is_file())

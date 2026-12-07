@@ -823,7 +823,7 @@ def post_journal(path, payload, connect):
             db.execute("INSERT INTO gst_invoice_missing VALUES (?,?)", (jid, gst))
         import proposal_store
 
-        proposal_store.store_source(db, jid, tax)
+        proposal_store.store_source(db, jid, tax, posting_day)
         audit(
             db,
             "post",

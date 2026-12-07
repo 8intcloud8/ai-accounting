@@ -11,6 +11,7 @@ import sqlite3
 import subprocess
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 SUFFIXES = (".pdf", ".html", ".htm", ".txt", ".md")
 STALE_DAYS = 365
@@ -83,9 +84,13 @@ def _pdf_pages(path):
         pdfplumber = None
     if pdfplumber:
         with pdfplumber.open(path) as pdf:
-            return [page.extract_text() or "" for page in pdf.pages]
+            pages = [page.extract_text() or "" for page in pdf.pages]
+        if not any("\0" in page for page in pages):
+            return pages
     tool = shutil.which("pdftotext")
     if not tool:
+        if pdfplumber:
+            raise ValueError(f"{path.name}: PDF text contains unmapped characters; install Poppler's pdftotext and retry")
         raise ValueError("Cannot read PDFs: install the suite dependencies (pdfplumber) or poppler's pdftotext")
     out = subprocess.run([tool, "-enc", "UTF-8", str(path), "-"], capture_output=True, check=True).stdout
     pages = out.decode("utf-8", "replace").split("\f")
@@ -104,6 +109,8 @@ def read_pages(path):
         pages = [path.read_text(errors="replace")]
     else:
         raise ValueError(f"Unsupported guide type {suffix}; use {', '.join(SUFFIXES)}")
+    if any("\0" in page for page in pages):
+        raise ValueError(f"{path.name}: extracted text contains unmapped characters")
     if not any(p.strip() for p in pages):
         raise ValueError(f"{path.name}: no readable text (a scanned PDF needs OCR first)")
     return pages
@@ -164,9 +171,7 @@ def add(file, title=None, url=None, issued=None, applies_from=None, applies_to=N
     stored = folder / source.name
     if stored.exists() and hashlib.sha256(stored.read_bytes()).hexdigest() != digest:
         stored = folder / f"{digest[:12]}-{source.name}"
-    if not stored.exists():
-        shutil.copy2(source, stored)
-    pages = read_pages(stored)
+    pages = read_pages(source)
     guides = [g for g in load() if g["sha256"] != digest]
     old = next((g for g in load() if g["sha256"] == digest), {})
     guide = {"sha256": digest, "title": title or old.get("title") or source.stem.replace("_", " "),
@@ -175,6 +180,8 @@ def add(file, title=None, url=None, issued=None, applies_from=None, applies_to=N
              "applies_from": _iso(applies_from, "applies_from") or old.get("applies_from"),
              "applies_to": _iso(applies_to, "applies_to") or old.get("applies_to"),
              "added": old.get("added") or date.today().isoformat(), "pages": pages}
+    if not stored.exists():
+        shutil.copy2(source, stored)
     _save(guides + [guide])
     return {"sha256": digest, "title": guide["title"], "pages": len(pages),
             "passages": sum(len(passages(p)[0]) for p in pages), "file": str(stored)}
@@ -213,17 +220,31 @@ def _index(guides):
     return db
 
 
+def _period_warning(guide, period_end):
+    if period_end:
+        if guide.get("applies_to") and period_end > guide["applies_to"]:
+            return f"applies only to {guide['applies_to']}; period ends {period_end}"
+        if guide.get("applies_from") and period_end < guide["applies_from"]:
+            return f"applies from {guide['applies_from']}; period ends {period_end}"
+    return None
+
+
 def _warnings(guide, period_end=None):
     out = []
-    if guide.get("applies_to") and period_end and period_end > guide["applies_to"]:
-        out.append(f"applies only to {guide['applies_to']}; period ends {period_end}")
-    if guide.get("applies_from") and period_end and period_end < guide["applies_from"]:
-        out.append(f"applies from {guide['applies_from']}; period ends {period_end}")
+    period_warning = _period_warning(guide, period_end)
+    if period_warning:
+        out.append(period_warning)
     dated = guide.get("issued") or guide.get("added")
     if dated and (date.today() - date.fromisoformat(dated)).days > STALE_DAYS:
         out.append(f"dated {dated}, over 12 months old: check the ATO site for a newer version")
     if not guide.get("url"):
         out.append("no ATO source address recorded")
+    else:
+        official = ("ato.gov.au", "taxsuperandyou.gov.au")
+        url = urlsplit(guide["url"])
+        host = url.hostname or ""
+        if url.scheme != "https" or not any(host == domain or host.endswith("." + domain) for domain in official):
+            out.append("source address is outside official ATO domains")
     return out
 
 
@@ -237,9 +258,10 @@ def _fts_query(terms):
 def search(terms, limit=5, period_end=None):
     if not terms or not terms.strip():
         raise ValueError("Give search terms")
-    guides = {g["sha256"]: g for g in load()}
+    period_end = _iso(period_end, "period_end")
+    guides = {g["sha256"]: g for g in load() if not _period_warning(g, period_end)}
     if not guides:
-        return {"results": [], "note": "The ATO library has no guides. Research ato.gov.au instead."}
+        return {"results": [], "note": "No applicable guides in the ATO library. Research ato.gov.au."}
     query = _fts_query(terms)
     db = _index(guides.values())
     try:
@@ -257,7 +279,7 @@ def search(terms, limit=5, period_end=None):
                 "warnings": _warnings(guides[r["sha256"]], period_end)} for r in rows]
     out = {"query": query, "results": results}
     if not results:
-        out["note"] = "Nothing in the ATO library. Research ato.gov.au."
+        out["note"] = "No applicable matches in the ATO library. Research ato.gov.au."
     return out
 
 
@@ -295,7 +317,7 @@ def guides():
                        for g in load()]}
 
 
-def verify_quote(citation):
+def verify_quote(citation, period_end=None):
     """A library citation {sha256, page, quote} must quote that page word for word.
     Returns the guide details used to store the citation."""
     if not isinstance(citation, dict):
@@ -308,10 +330,16 @@ def verify_quote(citation):
     g = _guide(citation.get("sha256"))
     if not 1 <= page <= len(g["pages"]):
         raise ValueError(f"'{g['title']}' has no page {page}")
-    if normalise(quote) not in normalise(g["pages"][page - 1]):
+    normalised_quote = normalise(quote)
+    page_text = normalise(g["pages"][page - 1])
+    # Earlier PDF extractions put NULs where some dashes and parentheses belonged.
+    # Stored citations from those versions can still match the corrected punctuation.
+    legacy_pattern = r"[-() ]".join(re.escape(part) for part in normalised_quote.split("\0"))
+    if normalised_quote not in page_text and not ("\0" in normalised_quote and re.search(legacy_pattern, page_text)):
         raise ValueError(f"Quote not found on page {page} of '{g['title']}': cite the exact wording")
     return {"sha256": g["sha256"], "title": g["title"], "page": page, "url": g.get("url"),
-            "link": link(g, page), "quote": quote.strip(), "warnings": _warnings(g)}
+            "link": link(g, page), "quote": quote.strip(),
+            "warnings": _warnings(g, _iso(period_end, "period_end"))}
 
 
 def add_commands(sub):

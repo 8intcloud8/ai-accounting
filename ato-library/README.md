@@ -12,3 +12,7 @@ Add a guide (PDF, saved HTML page, .md or .txt):
 Or drop files here and run `ato-sync` (then add titles/URLs with `ato-add` on the same file).
 
 `library.json` holds the extracted text and details. Originals stay here. Scanned PDFs need OCR first. Commit both the guide and library.json.
+
+If PDF extraction reports unmapped characters, install Poppler and rerun `ato-add`.
+Use the source's publication or last-updated date for `--issued`, and record the
+income-year bounds for year-specific guidance.

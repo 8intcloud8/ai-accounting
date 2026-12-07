@@ -93,11 +93,34 @@ class LibraryTest(unittest.TestCase):
     def test_stale_and_out_of_period_warnings(self):
         old = self.src / "old.txt"
         old.write_text("Old guidance about GST registration thresholds for small businesses.")
-        ato_library.add(old, issued="2020-01-01", applies_to="2021-06-30")
-        hit = ato_library.search("registration thresholds", period_end="2026-09-30")["results"][0]
+        added = ato_library.add(old, issued="2020-01-01", applies_to="2021-06-30")
+        hit = ato_library.search("registration thresholds", period_end="2021-06-30")["results"][0]
         self.assertTrue(any("over 12 months" in w for w in hit["warnings"]))
-        self.assertTrue(any("applies only to 2021-06-30" in w for w in hit["warnings"]))
         self.assertTrue(any("no ATO source address" in w for w in hit["warnings"]))
+        cite = {"sha256": added["sha256"], "page": 1, "quote": old.read_text()}
+        warnings = ato_library.verify_quote(cite, period_end="2026-09-30")["warnings"]
+        self.assertTrue(any("applies only to 2021-06-30" in warning for warning in warnings))
+        no_match = ato_library.search("registration thresholds", period_end="2026-09-30")
+        self.assertEqual([], no_match["results"])
+        self.assertIn("ato.gov.au", no_match["note"])
+
+    def test_inapplicable_guides_do_not_take_a_result_slot(self):
+        old = self.src / "old.txt"
+        old.write_text("Tax invoice tax invoice tax invoice.")
+        ato_library.add(old, applies_from="2020-07-01", applies_to="2021-06-30")
+        for end in ("2020-06-30", "2026-06-30"):
+            hits = ato_library.search("tax invoice", limit=1, period_end=end)["results"]
+            self.assertEqual(["GST guide"], [hit["guide"] for hit in hits])
+
+    def test_legacy_pdf_quote_accepts_repaired_punctuation(self):
+        corrected = self.src / "corrected.txt"
+        corrected.write_text("Instructions for individuals 2025–26 (NAT 2541).", encoding="utf-8")
+        added = ato_library.add(corrected)
+        cite = {"sha256": added["sha256"], "page": 1,
+                "quote": "Instructions for individuals 2025\x0026 \x00NAT 2541\x00."}
+        ato_library.verify_quote(cite)
+        with self.assertRaises(ValueError):
+            ato_library.verify_quote(dict(cite, quote=cite["quote"].replace("2541", "9999")))
 
     def test_sync_indexes_dropped_files_once(self):
         (self.lib / "rent.html").write_text(
