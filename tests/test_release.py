@@ -194,7 +194,6 @@ class ReleaseTests(unittest.TestCase):
                 str(profile),
                 "--codex-home",
                 str(codex),
-                "--local-only",
                 "--register-only",
             ]
             subprocess.run(command, check=True, capture_output=True, text=True)
@@ -256,7 +255,6 @@ class ReleaseTests(unittest.TestCase):
                 str(profile),
                 "--codex-home",
                 str(codex_home),
-                "--local-only",
             ]
             subprocess.run(
                 command, env=env, check=True, capture_output=True, text=True
@@ -287,7 +285,6 @@ class ReleaseTests(unittest.TestCase):
                 str(profile),
                 "--codex-home",
                 str(codex_home),
-                "--local-only",
             ]
             with self.assertRaises(subprocess.CalledProcessError):
                 subprocess.run(
@@ -313,7 +310,7 @@ class RetiredPluginTests(unittest.TestCase):
             env = write_fake_codex(root, state)
             subprocess.run(
                 [sys.executable, str(suite / "scripts/install.py"), "--workspace", str(root / "accounting"),
-                 "--profile", str(profile), "--codex-home", str(root / "codex"), "--local-only"],
+                 "--profile", str(profile), "--codex-home", str(root / "codex")],
                 env=env, check=True, capture_output=True, text=True,
             )
             self.assertEqual(["ai-accounting"], json.loads(state.read_text()))

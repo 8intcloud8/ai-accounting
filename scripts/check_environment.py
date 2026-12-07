@@ -40,13 +40,12 @@ PYTHON_HELP = (
     "Download and install Python from https://www.python.org/downloads/ , then start a new chat."
 )
 SERVERS_HELP = (
-    "On Windows the BAS view and email features need a one-off Codex setting "
+    "On Windows the BAS view needs a one-off Codex setting "
     "(no download). After it, quit and reopen Codex."
 )
 NODE_HELP = (
-    "Node.js is not installed. Finding and saving invoices from email needs it; everything "
-    "else works without it. Download the LTS installer from https://nodejs.org/ if you want "
-    "the email features."
+    "Node.js is not installed. Only the Xero connection needs it; everything else works "
+    "without it. Download the LTS installer from https://nodejs.org/ if you want to use Xero."
 )
 
 
@@ -175,7 +174,7 @@ def status():
         "can_install_packages": python_ok and (bool(missing) or not servers_ok or bool(old)),
         "windows_servers_ok": servers_ok,
         "old_plugins": old,
-        "email_ready": bool(node),
+        "xero_ready": bool(node),
         "node": node,
         "messages": messages,
     }

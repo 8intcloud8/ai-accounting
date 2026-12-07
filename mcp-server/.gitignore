@@ -1,6 +1,0 @@
-node_modules/
-dist/
-*.log
-.env
-gcp-oauth.keys.json
-token.json

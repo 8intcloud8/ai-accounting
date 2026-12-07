@@ -7,7 +7,7 @@ Install from a local checkout (maintainers):
 python3 scripts/install.py --workspace "/path/to/Accounting" --profile profile.json --dependencies
 ```
 
-Finds Codex on `PATH` or inside the Codex app. `--dependencies` installs the Python packages (`pdfplumber`, `openpyxl`) into a private folder in the Codex home and builds the Gmail server (needs Node.js). Use `--local-only` to skip building it and `--local-server yes|no` to answer the page-buttons question. Profile fields: business_id, legal_name, entity_type (company/sole_trader/trust/partnership), gst_registered (true/false/null), gst_basis (cash/accrual/unknown). Open a new chat after installing.
+Finds Codex on `PATH` or inside the Codex app. `--dependencies` installs the Python packages (`pdfplumber`, `openpyxl`) into a private folder in the Codex home. Use `--local-server yes|no` to answer the page-buttons question. Profile fields: business_id, legal_name, entity_type (company/sole_trader/trust/partnership), gst_registered (true/false/null), gst_basis (cash/accrual/unknown). Open a new chat after installing.
 
 `scripts/install.sh` is the one-line installer above: it adds this repository as a Codex plugin marketplace, installs the `ai-accounting` plugin and removes the per-skill plugins from before 0.9.
 
@@ -22,12 +22,11 @@ The repository root is the Codex plugin, so `codex plugin marketplace add 8intcl
 ```text
 ai-accounting/
   .codex-plugin/plugin.json   manifest
-  .mcp.json                   bas (Python) and bill-search-app (Gmail, Node) servers
+  .mcp.json                   bas server (Python)
   scripts/                    shared code, one copy; skills call ../../scripts/...
   references/                 guidance shared by several skills
   ato-library/                ATO guides and their extracted text
   assets/                     review page templates
-  mcp-server/                 Gmail server source (built on first launch)
   skills/<name>/SKILL.md      one folder per skill
 ```
 
@@ -87,7 +86,7 @@ node --test tests/test_xero_token_manager.mjs
 python3 scripts/build_release.py --output /tmp/ai-accounting-release
 ```
 
-CI runs the Python tests on macOS and Linux, tests and builds the Gmail server, and launches both servers from a packaged copy of the plugin. Run fresh-install validation before public distribution.
+CI runs the Python tests on macOS and Linux and launches the BAS server from a packaged copy of the plugin. Run fresh-install validation before public distribution.
 
 MIT licensed. Never commit private statements, invoices, credentials or database files.
 

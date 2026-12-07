@@ -39,10 +39,7 @@ def parse_args():
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--profile", type=Path, help="JSON business profile; omit when already configured")
     parser.add_argument("--codex-home", type=Path, default=Path.home() / ".codex")
-    parser.add_argument("--dependencies", action="store_true",
-                        help="Install Python packages and build the Gmail server")
-    parser.add_argument("--local-only", action="store_true",
-                        help="Skip building the Gmail server (no Node needed)")
+    parser.add_argument("--dependencies", action="store_true", help="Install the Python packages")
     parser.add_argument("--register-only", action="store_true",
                         help="Write configuration only for packaging checks; does not install plugins")
     parser.add_argument("--local-server", choices=("ask", "yes", "no"), default="ask",
@@ -81,17 +78,9 @@ def planned_config(config, plugins, marketplace):
     return updated
 
 
-def install_dependencies(codex_home, local_only):
+def install_dependencies(codex_home):
     os.environ["CODEX_HOME"] = str(codex_home)
     check_environment.install()
-    if local_only:
-        return
-    npm = shutil.which("npm")
-    if not npm:
-        raise RuntimeError("Node/npm required for the Gmail server; use --local-only for local files")
-    server = PLUGIN_DIR / "mcp-server"
-    subprocess.run([npm, "ci"], cwd=server, check=True)
-    subprocess.run([npm, "run", "build"], cwd=server, check=True)
 
 
 def write_json(path, value, private=False):
@@ -183,7 +172,7 @@ def main():
     marketplace = args.codex_home / "accounting-marketplace"
     updated = planned_config(config, plugins, marketplace)
     if args.dependencies:
-        install_dependencies(args.codex_home, args.local_only)
+        install_dependencies(args.codex_home)
     stage_marketplace(marketplace)
     if args.profile:
         subprocess.run([sys.executable, str(PLUGIN_DIR / "scripts/accounting_store.py"),

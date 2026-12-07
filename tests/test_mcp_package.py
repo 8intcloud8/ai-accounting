@@ -20,9 +20,6 @@ class McpPackageTests(unittest.TestCase):
             metadata = plugin / ".codex-plugin" / "plugin.json"
             metadata.parent.mkdir(parents=True)
             metadata.write_text(json.dumps({"author": {"name": "Test publisher"}}))
-            bundle = plugin / "mcp-server/dist/server.mjs"
-            bundle.parent.mkdir(parents=True)
-            bundle.touch()
             output = root / "upload.zip"
             with patch("check_mcp_package.smoke") as smoke_check:
                 package(plugin, output, ["show_bas"])
@@ -54,14 +51,14 @@ class McpPackageTests(unittest.TestCase):
                 'author': {'name': 'Test publisher'},
                 'mcpServers': './.mcp.json',
             }))
-            (root / 'mcp-server').mkdir()
-            (root / 'mcp-server/launch.sh').write_text('exit 0\n')
-            for path in ('${CODEX_PLUGIN_ROOT}/mcp-server/launch.sh', '/tmp/launch.sh', '../launch.sh', 'missing.sh'):
+            (root / 'server').mkdir()
+            (root / 'server/launch.sh').write_text('exit 0\n')
+            for path in ('${CODEX_PLUGIN_ROOT}/server/launch.sh', '/tmp/launch.sh', '../launch.sh', 'missing.sh'):
                 with self.subTest(path=path):
                     (root / '.mcp.json').write_text(json.dumps({'mcpServers': {'test': {'command': '/bin/sh', 'args': [path, '--stdio'], 'cwd': '.'}}}))
                     with self.assertRaises(ValueError):
                         validate(root)
-            (root / '.mcp.json').write_text(json.dumps({'mcpServers': {'test': {'command': '/bin/sh', 'args': ['mcp-server/launch.sh', '--stdio'], 'cwd': '.'}}}))
+            (root / '.mcp.json').write_text(json.dumps({'mcpServers': {'test': {'command': '/bin/sh', 'args': ['server/launch.sh', '--stdio'], 'cwd': '.'}}}))
             self.assertIn('test', validate(root))
 
     def test_smoke_rejects_no_servers(self):
@@ -78,7 +75,7 @@ class McpPackageTests(unittest.TestCase):
     def test_current_plugins_use_portable_launchers(self):
         root = Path(__file__).resolve().parents[1]
         servers = validate(root)
-        self.assertEqual({'bas', 'bill-search-app'}, set(servers))
+        self.assertEqual({'bas'}, set(servers))
 
 
 class WindowsRetiredServerTests(unittest.TestCase):
@@ -88,14 +85,13 @@ class WindowsRetiredServerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="Accounting install ") as temp:
             self.assertTrue(windows_mcp.apply(temp))
             config = tomllib.loads((Path(temp) / "config.toml").read_text())
-            entry = config["mcp_servers"]["bill-search-app"]
+            entry = config["mcp_servers"]["bas"]
             self.assertEqual(sys.executable, entry["command"])
             self.assertEqual(sys.executable, (Path(temp) / "accounting-mcp/python-path.txt").read_text().strip())
-            self.assertEqual([str(Path(temp) / "accounting-mcp/windows_mcp.py"), "launch", "bill-search-app"],
+            self.assertEqual([str(Path(temp) / "accounting-mcp/windows_mcp.py"), "launch", "bas"],
                              entry["args"])
-            self.assertEqual(180, entry["startup_timeout_sec"])
+            self.assertNotIn("bill-search-app", config["mcp_servers"])
             switches = config["plugins"]["ai-accounting@ai-accounting"]["mcp_servers"]
-            self.assertFalse(switches["bill-search-app"]["enabled"])
             self.assertFalse(switches["bas"]["enabled"])
             self.assertTrue(windows_mcp.status(temp))
             self.assertFalse(windows_mcp.apply(temp))
@@ -110,7 +106,7 @@ class WindowsRetiredServerTests(unittest.TestCase):
         )
         updated = windows_mcp.planned_config(old, "py", "l")
         self.assertNotIn('"save-invoices"]', updated)
-        self.assertIn('[mcp_servers."bill-search-app"]', updated)
+        self.assertIn('[mcp_servers."bas"]', updated)
         self.assertIn('model = "x"', updated)
 
     def test_old_per_skill_plugin_switches_are_removed(self):
@@ -125,4 +121,15 @@ class WindowsRetiredServerTests(unittest.TestCase):
         self.assertNotIn('manage-accounting@', updated)
         self.assertNotIn('search-email-invoices@', updated)
         self.assertIn('[plugins."ai-accounting@ai-accounting".mcp_servers."bas"]', updated)
+        self.assertIn('[mcp_servers."bas"]', updated)
+
+    def test_old_gmail_server_entries_are_removed(self):
+        import windows_mcp
+        old = (
+            '[mcp_servers."bill-search-app"]\ncommand = "py"\nargs = ["l", "launch", "bill-search-app"]\n'
+            'startup_timeout_sec = 180\n\n'
+            '[plugins."ai-accounting@ai-accounting".mcp_servers."bill-search-app"]\nenabled = false\n'
+        )
+        updated = windows_mcp.planned_config(old, "py", "l")
+        self.assertNotIn("bill-search-app", updated)
         self.assertIn('[mcp_servers."bas"]', updated)

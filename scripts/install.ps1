@@ -72,9 +72,9 @@ if (Test-Git) {
 if (Test-Node) {
     Write-Host 'Node.js: already installed.'
 } else {
-    $answer = Read-Host 'Node.js is only needed to find invoices in Gmail or use Xero. Install it now? [Y/n]'
+    $answer = Read-Host 'Node.js is only needed to use Xero. Install it now? [Y/n]'
     if ($answer -match '^[Nn]') {
-        Write-Host 'Node.js: skipped (only needed for Gmail or Xero; run this again to add it later).'
+        Write-Host 'Node.js: skipped (only needed for Xero; run this again to add it later).'
     } elseif ((Install-WithWinget 'Node.js' 'OpenJS.NodeJS.LTS') -and (Test-Node)) {
         Write-Host 'Node.js: installed.'
     } else {

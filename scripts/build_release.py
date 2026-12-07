@@ -10,16 +10,12 @@ from pathlib import Path
 
 from check_mcp_package import validate
 
-# Release ZIPs carry only what git tracks, plus the built Gmail server. Private
-# workspace files in the checkout can never end up in a release.
-BUILT = "mcp-server/dist/server.mjs"
-
-
 def release_files(root):
+    """Only what git tracks: private workspace files in the checkout never reach a release."""
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True,
                              capture_output=True).stdout.decode().split("\0")
     return sorted(
-        f for f in {*tracked, BUILT}
+        f for f in tracked
         if f and (root / f).is_file() and not (root / f).is_symlink()
         and (root / f).resolve().is_relative_to(root.resolve())
     )

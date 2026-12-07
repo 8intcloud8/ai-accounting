@@ -111,7 +111,7 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
   <ul class="facts">
     <li>1 plugin, 16 skills, one copy of the code</li>
     <li>Python 3.11 core, standard library</li>
-    <li>2 MCP servers: BAS view (Python), Gmail (Node)</li>
+    <li>1 MCP server: BAS view (Python); Gmail uses Codex's built-in Gmail</li>
     <li>Money in integer cents</li>
     <li>Never lodges with the ATO</li>
   </ul>
@@ -132,7 +132,7 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
     <div class="arrow">↓</div>
     <div class="layer"><div class="name">Workspace</div><div>One folder per business: <code>db/accounting.db</code>, verified copies of source documents, reports and backups.</div></div>
     <div class="layer side"><div class="name">Alongside</div><div>
-      <div class="chips"><span class="chip">Gmail connector (Codex)</span><span class="chip">search_email_invoices / save_invoices MCP</span><span class="chip">ATO library</span><span class="chip">local review pages</span></div></div></div>
+      <div class="chips"><span class="chip">Gmail connector (Codex)</span><span class="chip">email_invoices.py</span><span class="chip">ATO library</span><span class="chip">local review pages</span></div></div></div>
   </div>
 </section>
 
@@ -260,7 +260,7 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
     </ul></div>
     <div class="note"><h3>Email</h3><ul>
       <li>Codex searches Gmail through its own connector.</li>
-      <li><code>search_email_invoices</code> only tidies the results, on this computer.</li>
+      <li><code>email_invoices.py</code> only tidies the results and saves the ticked files, on this computer.</li>
       <li>Only ticked invoices are saved, with a <code>manifest.csv</code>.</li>
     </ul></div>
     <div class="note"><h3>Local pages</h3><ul>
@@ -281,12 +281,11 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
   <div class="grid2">
     <pre class="tree">ai-accounting/  <span class="c"># the repository</span>
 ├─ .codex-plugin/plugin.json
-├─ .mcp.json          <span class="c"># bas + Gmail servers</span>
+├─ .mcp.json          <span class="c"># bas server</span>
 ├─ scripts/           <span class="c"># shared code and developer tools</span>
 ├─ references/  assets/
 ├─ ato-library/       <span class="c"># guides, search index and PageIndex outlines</span>
 ├─ skills/&lt;name&gt;/SKILL.md
-├─ mcp-server/        <span class="c"># Gmail server</span>
 ├─ tests/
 └─ .agents/plugins/marketplace.json</pre>
     <pre class="tree">&lt;workspace&gt;/  <span class="c"># one per business</span>
@@ -312,7 +311,6 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
     </ul></div>
     <div class="note"><h3>Test</h3><ul>
       <li><code>python3 -m unittest discover -s tests</code>: 330+ tests on temporary workspaces.</li>
-      <li><code>npm test</code> in <code>mcp-server/</code>.</li>
       <li><code>scripts/simulate_user.py</code> for a full BAS run with Codex.</li>
     </ul></div>
     <div class="note"><h3>Never committed</h3><ul>

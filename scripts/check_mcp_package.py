@@ -105,8 +105,6 @@ def smoke(plugin: Path, expected_tools: list[str]) -> None:
 def package(plugin: Path, output: Path, expected_tools: list[str]) -> None:
     """Build a single-plugin Codex archive and smoke-test its extracted payload."""
     validate(plugin)
-    if not (plugin / 'mcp-server/dist/server.mjs').is_file():
-        raise ValueError('Build the MCP server before packaging')
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
         staged = Path(temporary) / 'plugin.zip'
@@ -114,7 +112,6 @@ def package(plugin: Path, output: Path, expected_tools: list[str]) -> None:
         if (plugin / '.git').exists():
             tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=plugin)
             files = {plugin / os.fsdecode(name) for name in tracked.split(b'\0') if name}
-            files.add(plugin / 'mcp-server/dist/server.mjs')
         else:
             files = plugin.rglob('*')
         with zipfile.ZipFile(staged, 'w', zipfile.ZIP_DEFLATED) as archive:

@@ -34,7 +34,6 @@ computer; nothing is lodged.
 | `ato-library/` | ATO guides and their extracted text |
 | `assets/` | Review page templates |
 | `agents/` | Helper agents for reading bank statements |
-| `mcp-server/` | Gmail server (Node; built on first launch) |
 | `bas-mcp.sh` | Starts the BAS view server (Python) |
 
-Python 3.11+ is needed. Node.js is needed only for Gmail.
+Python 3.11+ is needed. Node.js is needed only for Xero. Gmail uses Codex's built-in Gmail plugin.

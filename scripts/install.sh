@@ -120,11 +120,11 @@ fi
 
 if has_node; then
   echo "Node.js: already installed."
-elif ask_yes "Node.js is only needed to find invoices in Gmail or use Xero. Install it now?"; then
+elif ask_yes "Node.js is only needed to use Xero. Install it now?"; then
   install_pkg "Node.js $NODE_VERSION" "$NODE_URL" "$NODE_SHA" "$NODE_TEAM" && has_node && echo "Node.js: installed." \
     || echo "Node.js could not be installed. Get the LTS version from https://nodejs.org/ instead."
 else
-  echo "Node.js: skipped (only needed for Gmail or Xero; run this again to add it later)."
+  echo "Node.js: skipped (only needed for Xero; run this again to add it later)."
 fi
 
 echo

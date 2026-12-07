@@ -1,6 +1,6 @@
 """Start the plugin MCP servers on Windows, where the plugins' /bin/sh launchers cannot run.
 
-Plugins declare their servers with `/bin/sh` (it finds Python/Node from a GUI app's bare
+Plugins declare their servers with `/bin/sh` (it finds Python from a GUI app's bare
 PATH on a Mac). Windows has no /bin/sh, and a plugin cannot declare a per-OS command.
 So on Windows, the installer or setup turns each plugin server off in the Codex config and registers the
 same server name with this file as the launcher, run by the Python that ran setup.
@@ -15,20 +15,20 @@ import os
 import re
 import runpy
 import shutil
-import subprocess
 import sys
 
 MARKETPLACE = "ai-accounting"
 PLUGIN = "ai-accounting"
 # server name -> how it runs
-SERVERS = {"bas": "python", "bill-search-app": "node"}
-# Entries from older versions (one plugin per skill), removed from the config so Codex
-# does not try to start them: retired servers, and (plugin, server) switches.
-RETIRED_SERVERS = ("save-invoices",)
+SERVERS = {"bas": "python"}
+# Entries from older versions, removed from the config so Codex does not try to start
+# them: retired servers (the Gmail server became built-in Gmail), and (plugin, server) switches.
+RETIRED_SERVERS = ("save-invoices", "bill-search-app")
 RETIRED_SWITCHES = (
     ("save-invoices", "save-invoices"),
     ("manage-accounting", "bas"),
     ("search-email-invoices", "bill-search-app"),
+    (PLUGIN, "bill-search-app"),
 )
 FOLDER = "accounting-mcp"
 
@@ -66,37 +66,13 @@ def run_python(folder):
     runpy.run_path(sys.argv[0], run_name="__main__")
 
 
-def run_node(server, folder):
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import check_environment
-    node = check_environment.find_node()
-    if not node:
-        fail(server + ": Node.js is not installed (https://nodejs.org/)")
-    code = os.path.join(folder, "mcp-server")
-    entry = os.path.join(code, "dist", "server.mjs")
-    if not os.path.isfile(entry):  # A marketplace install ships source only: build once.
-        npm_name = "npm.cmd" if os.name == "nt" else "npm"
-        npm = os.path.join(os.path.dirname(node), npm_name)
-        if not os.path.isfile(npm):
-            npm = shutil.which(npm_name)
-        if not npm:
-            fail(server + ": npm is missing; reinstall Node.js LTS")
-        env = dict(os.environ)
-        env["PATH"] = os.path.dirname(node) + os.pathsep + env.get("PATH", "")
-        for step in (["ci", "--no-audit", "--no-fund"], ["run", "build"]):
-            if subprocess.run([npm] + step, cwd=code, stdout=sys.stderr, env=env).returncode:
-                fail(server + ": first-run build failed (npm " + step[0] + ")")
-    # Same as the plugins' launch.sh: stdio transport, not the HTTP port.
-    sys.exit(subprocess.run([node, entry, "--stdio"] + sys.argv[3:]).returncode)
-
-
 def launch(server):
     if server not in SERVERS:
         fail("unknown server " + server)
     folder = newest()
     if not folder:
         fail(PLUGIN + " is not installed")
-    run_python(folder) if SERVERS[server] == "python" else run_node(server, folder)
+    run_python(folder)
 
 
 def toml_string(text):
@@ -137,8 +113,6 @@ def planned_config(text, python, launcher):
         if server not in existing.get("mcp_servers", {}):
             block = "[mcp_servers.%s]\ncommand = %s\nargs = [%s, \"launch\", %s]\n" % (
                 toml_string(server), toml_string(python), toml_string(launcher), toml_string(server))
-            if server == "bill-search-app":
-                block += "startup_timeout_sec = 180\n"
             added.append(block)
         key = PLUGIN + "@" + MARKETPLACE
         if "enabled" not in existing.get("plugins", {}).get(key, {}).get("mcp_servers", {}).get(server, {}):

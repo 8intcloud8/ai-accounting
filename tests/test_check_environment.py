@@ -48,7 +48,7 @@ class CheckEnvironmentTests(unittest.TestCase):
             result = check.status()
         self.assertEqual(result["missing_packages"], ["pdfplumber"])
         self.assertTrue(result["can_install_packages"])
-        self.assertFalse(result["email_ready"])
+        self.assertFalse(result["xero_ready"])
         self.assertIn("PDF bank statements", result["messages"][0])
         self.assertIn("nodejs.org", result["messages"][1])
 
@@ -56,7 +56,7 @@ class CheckEnvironmentTests(unittest.TestCase):
         with mock.patch.object(check, "has_package", return_value=True), \
                 mock.patch.object(check, "find_node", return_value="/usr/local/bin/node"):
             result = check.status()
-        self.assertTrue(result["ready"] and result["email_ready"])
+        self.assertTrue(result["ready"] and result["xero_ready"])
         self.assertEqual(result["messages"], [])
 
     def test_private_folder_packages_become_importable(self):

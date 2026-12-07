@@ -1,0 +1,58 @@
+<section id="invoice-review-__RUN__" aria-label="Invoices">
+  <style>
+    #invoice-review-__RUN__ label { overflow-wrap: anywhere; }
+    #invoice-review-__RUN__ .invoice-actions { margin-block: var(--spacing, 1rem); }
+  </style>
+  <h2>Invoices</h2>
+  <label class="form-check">
+    <input type="checkbox" class="form-check-input" data-all checked>
+    <span class="form-check-label">Select all</span>
+  </label>
+  __ROWS__
+  <div class="viz-row invoice-actions">
+    <button type="button" class="btn btn-primary" data-save>Save selected</button>
+    <span data-count aria-live="polite"></span>
+  </div>
+  <label class="form-label" data-fallback hidden>
+    Copy this request into the chat
+    <textarea class="form-control" readonly rows="2"></textarea>
+  </label>
+  <script>
+    (() => {
+      const root = document.getElementById("invoice-review-__RUN__");
+      const rows = [...root.querySelectorAll("[data-row]")];
+      const all = root.querySelector("[data-all]");
+      const save = root.querySelector("[data-save]");
+      const count = root.querySelector("[data-count]");
+      const fallback = root.querySelector("[data-fallback]");
+      const selected = () => rows.filter(row => row.checked);
+      function update() {
+        const size = selected().length;
+        all.checked = size === rows.length;
+        all.indeterminate = size > 0 && size < rows.length;
+        save.disabled = size === 0;
+        count.textContent = size + " of " + rows.length + " selected";
+        fallback.hidden = true;
+      }
+      all.addEventListener("change", () => {
+        rows.forEach(row => { row.checked = all.checked; });
+        update();
+      });
+      rows.forEach(row => row.addEventListener("change", update));
+      save.addEventListener("click", async () => {
+        const numbers = selected().map(row => row.value);
+        if (numbers.length === 0) return;
+        const prompt = "Save invoice review __RUN__, rows " + numbers.join(", ") + ".";
+        save.disabled = true;
+        try {
+          await window.openai.sendFollowUpMessage({ prompt, title: "Save selected invoices" });
+        } catch {
+          fallback.querySelector("textarea").value = prompt;
+          fallback.hidden = false;
+          save.disabled = false;
+        }
+      });
+      update();
+    })();
+  </script>
+</section>

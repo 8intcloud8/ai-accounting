@@ -1,0 +1,168 @@
+"""Gmail invoices without a server: merging, checklist fragment and safe saving."""
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import email_invoices as ei  # noqa: E402
+
+
+def hit(thread, message, date="2026-08-02", files=(), via="keyword", name="Acme", email="bills@acme.com"):
+    return {"threadId": thread, "messageId": message, "date": date, "subject": "Tax invoice $1,210.00 total",
+            "sender": {"name": name, "email": email}, "attachmentFilenames": list(files), "foundVia": via}
+
+
+def run_for(bills_input, destination, category="business"):
+    return {"run_id": "a" * 32, "destination": destination,
+            "result": ei.consolidate(bills_input, category, "2026-07-01", "2026-09-30")}
+
+
+class ConsolidateTest(unittest.TestCase):
+    def test_merges_passes_and_gives_each_message_with_files_a_row(self):
+        result = ei.consolidate([
+            hit("t1", "m1", files=["a.pdf"]),
+            hit("t1", "m1", files=["a.pdf"], via="sender:acme.com"),
+            hit("t1", "m2", date="2026-09-02", files=["b.pdf"]),
+            hit("t1", "m3", date="2026-09-03"),
+        ], "business", "2026-07-01", "2026-09-30")
+        self.assertEqual(["m1", "m2"], [b["messageId"] for b in result["bills"]])
+        self.assertEqual(["keyword", "sender:acme.com"], result["bills"][0]["foundVia"])
+        self.assertEqual(2, result["counts"]["withAttachment"])
+
+    def test_thread_without_files_saves_its_latest_message(self):
+        result = ei.consolidate([hit("t1", "m1"), hit("t1", "m2", date="2026-08-09")],
+                                "business", "2026-07-01", "2026-09-30")
+        self.assertEqual(["m2"], [b["messageId"] for b in result["bills"]])
+        self.assertTrue(result["bills"][0]["isInline"])
+
+    def test_drops_out_of_period_and_personal_vendors(self):
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, {"CODEX_HOME": home}):
+            (Path(home) / "accounting-personal-vendors.json").write_text(
+                json.dumps({"personalVendors": ["netflix", "ab"], "suppressed": []}))
+            result = ei.consolidate([
+                hit("t1", "m1", date="2026-06-30"),
+                hit("t2", "m2", name="Netflix", email="info@netflix.com"),
+                hit("t3", "m3"),
+            ], "business", "2026-07-01", "2026-09-30")
+            self.assertEqual(["t3"], [b["threadId"] for b in result["bills"]])
+            self.assertEqual(1, result["counts"]["outOfRange"])
+            self.assertEqual("netflix", result["excluded"][0]["matchedRule"])
+            personal = ei.consolidate([hit("t2", "m2", name="Netflix")], "personal", "2026-07-01", "2026-09-30")
+            self.assertEqual(1, personal["counts"]["total"])
+
+    def test_rejects_bad_input(self):
+        with self.assertRaises(ValueError):
+            ei.consolidate([hit("t1", "m1", date="2/8/2026")], "business", "2026-07-01", "2026-09-30")
+        with self.assertRaises(ValueError):
+            ei.consolidate([], "business", "2026-09-30", "2026-07-01")
+
+
+class ChecklistTest(unittest.TestCase):
+    def test_fragment_escapes_email_text_and_numbers_rows(self):
+        run = run_for([hit("t1", "m1", files=["a.pdf"], name="<b>Evil</b>")], "/ws/invoices")
+        fragment = ei.checklist(run)
+        self.assertNotIn("<b>Evil</b>", fragment)
+        self.assertIn('data-row value="1"', fragment)
+        self.assertIn("invoice-review-" + "a" * 32, fragment)
+        self.assertIn("(1 file)", fragment)
+        self.assertNotIn("__", fragment)
+
+    def test_rejects_bad_run_id(self):
+        run = run_for([hit("t1", "m1")], "/ws")
+        run["run_id"] = "x"
+        with self.assertRaises(ValueError):
+            ei.checklist(run)
+
+
+class SaveTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name) / "invoices"
+        self.addCleanup(self.temp.cleanup)
+
+    def test_saves_attachment_and_inline_body_with_manifest(self):
+        run = run_for([hit("t1", "m1", files=["inv.pdf"]), hit("t2", "m2", name="=Shop")], str(self.root))
+        rows = {b["threadId"]: n for n, b in enumerate(run["result"]["bills"], 1)}
+
+        def fake_download(url, target):
+            target.write_bytes(b"%PDF-1.4")
+
+        with patch.object(ei, "download", fake_download):
+            out = ei.save(run, [
+                {"row": rows["t1"], "attachments": [{"filename": "inv.pdf", "downloadUrl": "u"}]},
+                {"row": rows["t2"], "html": "<p>Paid</p><script>alert(1)</script>"},
+            ], None)
+        self.assertEqual((2, 0), (out["savedCount"], out["failedCount"]))
+        folder = self.root / "Business" / "2026-07-01_2026-09-30"
+        names = sorted(p.name for p in folder.iterdir())
+        self.assertIn("02-08-2026_Acme_1210.00.pdf", names)
+        page = (folder / "02-08-2026_Shop_1210.00.html").read_text()
+        self.assertNotIn("<script>", page)
+        self.assertIn("Content-Security-Policy", page)
+        manifest = (folder / "manifest.csv").read_text()
+        self.assertIn("'=Shop", manifest)
+        self.assertEqual(3, len(manifest.strip().splitlines()))
+
+    def test_never_overwrites_and_reports_failures(self):
+        run = run_for([hit("t1", "m1", files=["inv.pdf"])], str(self.root))
+        folder = self.root / "Business" / "2026-07-01_2026-09-30"
+        folder.mkdir(parents=True)
+        (folder / "02-08-2026_Acme_1210.00.pdf").write_bytes(b"old")
+
+        def fake_download(url, target):
+            target.write_bytes(b"new")
+
+        with patch.object(ei, "download", fake_download):
+            out = ei.save(run, [{"row": 1, "attachments": [{"filename": "inv.pdf", "downloadUrl": "u"}]},
+                                {"row": 9}], None)
+        self.assertEqual(b"old", (folder / "02-08-2026_Acme_1210.00.pdf").read_bytes())
+        self.assertEqual(b"new", (folder / "02-08-2026_Acme_1210.00-2.pdf").read_bytes())
+        self.assertEqual(1, out["failedCount"])
+
+    def test_failed_download_is_retried_once_and_leaves_no_partial_file(self):
+        run = run_for([hit("t1", "m1", files=["inv.pdf"])], str(self.root))
+        calls = []
+
+        def broken(url, target):
+            calls.append(url)
+            target.write_bytes(b"part")
+            raise ValueError("network down")
+
+        with patch.object(ei, "download", broken):
+            out = ei.save(run, [{"row": 1, "attachments": [{"filename": "inv.pdf", "downloadUrl": "u"}]}], None)
+        self.assertEqual(2, len(calls))
+        self.assertEqual("network down", out["failed"][0]["reason"])
+        folder = self.root / "Business" / "2026-07-01_2026-09-30"
+        self.assertEqual(["manifest.csv"], sorted(p.name for p in folder.iterdir()))
+
+    def test_only_gmail_file_links_are_downloaded(self):
+        for url in ("http://x.oaiusercontent.com/files/1", "https://evil.com/files/1",
+                    "https://x.oaiusercontent.com/other", "https://x.oaiusercontent.com.evil.com/files/1"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                ei.check_download_url(url)
+        ei.check_download_url("https://files-1.oaiusercontent.com/files/abc")
+
+    def test_relative_folder_is_refused(self):
+        with self.assertRaises(ValueError):
+            ei.save(run_for([hit("t1", "m1")], "invoices"), [], None)
+
+
+class CommandLineTest(unittest.TestCase):
+    def test_consolidate_then_checklist(self):
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp)
+            (temp / "c.json").write_text(json.dumps([hit("t1", "m1", files=["a.pdf"])]))
+            out = ei.main(["consolidate", str(temp / "c.json"), str(temp / "run.json"),
+                           "--from", "2026-07-01", "--to", "2026-09-30", "--destination", str(temp)])
+            self.assertEqual(1, out["counts"]["total"])
+            ei.main(["checklist", str(temp / "run.json"), str(temp / "list.html")])
+            self.assertIn(out["run_id"], (temp / "list.html").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

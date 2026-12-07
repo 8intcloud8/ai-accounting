@@ -9,7 +9,7 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
 
 **1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
 
-**2. Install the programs it needs.** Python 3.11+, and Git on Windows (Codex can't download plugins without it). The line below installs only what's missing, and offers Node.js for Gmail and Xero.
+**2. Install the programs it needs.** Python 3.11+, and Git on Windows (Codex can't download plugins without it). The line below installs only what's missing, and offers Node.js for Xero.
 
 - **Mac:** press `⌘` + `Space`, type **Terminal**, press `Return`, paste this and press `Return`:
 
@@ -27,7 +27,7 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
 
   Click **Yes** if Windows asks for permission.
 
-Node.js 22.12+ is needed for Gmail and Xero. The Gmail server downloads and builds its dependencies on first launch, which may take a minute or longer.
+Node.js 22.12+ is needed only for Xero. Gmail uses Codex's own Gmail plugin.
 
 <details>
 <summary>Rather install the programs yourself?</summary>
@@ -44,7 +44,7 @@ Git for Windows (Windows only; Codex can't download AI Accounting on Windows wit
 1. Go to [git-scm.com/download/win](https://git-scm.com/download/win) and click **Click here to download**.
 2. Open the downloaded file. Keep clicking **Next** without changing anything, then **Install** and **Finish**.
 
-Node.js 22.12 or newer (optional, for Gmail or Xero):
+Node.js 22.12 or newer (optional, for Xero):
 
 1. Go to [nodejs.org](https://nodejs.org/) and download the **LTS** version.
 2. Open the downloaded file and click through (Mac: **Continue**, **Agree**, **Install**; Windows: **Next** until **Finish**).
@@ -115,7 +115,7 @@ Nothing to do: it updates itself when Codex starts. To get a new version right a
 - **Skills show up twice:** an older version is still installed. Type **Set up my accounting** and say yes when it offers to remove it.
 - **"Python was not found" or "too old":** paste the install line again (step 2), then quit Codex completely and open it again.
 - **"failed to run git clone … program not found" (Windows):** Git for Windows is missing, or Codex was open when it was installed. Paste the install line again (step 2), then quit Codex completely (including its icon near the clock) and open it again.
-- **Gmail connects but the invoice checklist is unavailable (Windows):** Run the Windows install line in step 2 and install Node.js when offered. Quit Codex completely, including its icon near the clock, then reopen it and retry the search in a new chat.
+- **Codex can't search Gmail:** in Codex open **Plugins**, install **Gmail** and sign in, then ask again in a new chat.
 - **Anything else:** ask Codex in the chat, or [open an issue](https://github.com/8intcloud8/ai-accounting/issues). Never post your bank statements, invoices or tax details there.
 
 Developers: see [DEVELOPERS.md](DEVELOPERS.md).
