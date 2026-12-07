@@ -17,6 +17,7 @@ SUFFIXES = (".pdf", ".html", ".htm", ".txt", ".md")
 STALE_DAYS = 365
 SNIPPET_TOKENS = 40
 MANIFEST = "library.json"
+OUTLINES = "pageindex.json"
 
 
 def library_dir():
@@ -293,6 +294,49 @@ def link(guide, page=None):
     return f"{uri}#page={page}" if page and path.suffix.lower() == ".pdf" else uri
 
 
+def _outline_section(nodes, section_id):
+    for node in nodes:
+        if node["node_id"] == section_id:
+            return node
+        found = _outline_section(node.get("nodes", []), section_id)
+        if found:
+            return found
+    return None
+
+
+def _section_summary(node):
+    return {"id": node["node_id"], "title": node["title"], "start_page": node["start_index"],
+            "end_page": node["end_index"], "has_children": bool(node.get("nodes"))}
+
+
+def outlines(period_end, guide_id=None, section_id=None):
+    """Return bundled navigation trees for guides that cover the reporting period."""
+    period_end = _iso(period_end, "period_end")
+    if period_end is None:
+        raise ValueError("period_end must be YYYY-MM-DD")
+    if section_id and not guide_id:
+        raise ValueError("--section requires --guide")
+    path = library_dir() / OUTLINES
+    trees = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    selected = _guide(guide_id) if guide_id else None
+    results = [
+        {"guide": guide["title"], "sha256": guide["sha256"],
+         "warnings": _warnings(guide, period_end)}
+        for guide in ([selected] if selected else load())
+        if guide["sha256"] in trees and not _period_warning(guide, period_end)
+    ]
+    if selected and results:
+        nodes = trees[selected["sha256"]]
+        if section_id:
+            section = _outline_section(nodes, section_id)
+            if not section:
+                raise ValueError(f"Unknown section {section_id} in {selected['title']}")
+            results[0]["section"] = _section_summary(section)
+            nodes = section.get("nodes", [])
+        results[0]["sections"] = [_section_summary(node) for node in nodes]
+    return {"results": results}
+
+
 def _guide(sha256):
     if not isinstance(sha256, str) or len(sha256) < 12:
         raise ValueError("Name the guide by its sha256 (at least 12 characters)")
@@ -352,13 +396,17 @@ def add_commands(sub):
     s.add_argument("terms")
     s.add_argument("--limit", type=int, default=5)
     s.add_argument("--period-end")
+    o = sub.add_parser("ato-outline", help="Browse bundled PageIndex sections and PDF page ranges")
+    o.add_argument("--period-end", required=True)
+    o.add_argument("--guide")
+    o.add_argument("--section")
     p = sub.add_parser("ato-page", help="Read one page of a library guide")
     p.add_argument("--guide", required=True)
     p.add_argument("--page", type=int, required=True)
     sub.add_parser("ato-guides", help="List guides in the ATO library")
 
 
-LIBRARY_COMMANDS = ("ato-add", "ato-sync", "ato-search", "ato-page", "ato-guides")
+LIBRARY_COMMANDS = ("ato-add", "ato-sync", "ato-search", "ato-outline", "ato-page", "ato-guides")
 
 
 def dispatch(args):
@@ -368,6 +416,8 @@ def dispatch(args):
         return sync()
     if args.command == "ato-search":
         return search(args.terms, args.limit, args.period_end)
+    if args.command == "ato-outline":
+        return outlines(args.period_end, args.guide, args.section)
     if args.command == "ato-page":
         return read_page(args.guide, args.page)
     return guides()

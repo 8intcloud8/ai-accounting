@@ -1,0 +1,6068 @@
+{
+  "a4a33c60aacc8e6886e13a25a012306988d29f97a201bd6ce82a12457ffbbca9": [
+    {
+      "title": "Preface",
+      "start_index": 1,
+      "end_index": 1,
+      "node_id": "0000"
+    },
+    {
+      "title": "General administration for companies",
+      "node_id": "0001",
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "title": "Instructions to complete the company tax return 2026",
+      "node_id": "0002",
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "title": "How to get the Company tax return 2026",
+      "node_id": "0003",
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "title": "Get the company tax return",
+      "node_id": "0004",
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "title": "Get the company tax return instructions",
+      "node_id": "0005",
+      "start_index": 2,
+      "end_index": 3
+    },
+    {
+      "title": "What's new for companies?",
+      "node_id": "0006",
+      "start_index": 3,
+      "end_index": 3
+    },
+    {
+      "title": "Removing the $2 threshold for deductions for gifts or contributions",
+      "node_id": "0007",
+      "start_index": 3,
+      "end_index": 4
+    },
+    {
+      "title": "Small business   $20,000 instant asset write-off",
+      "node_id": "0008",
+      "start_index": 4,
+      "end_index": 4
+    },
+    {
+      "title": "R&D tax incentive   R&D activities relating to gambling and tobacco",
+      "node_id": "0009",
+      "start_index": 4,
+      "end_index": 5
+    },
+    {
+      "title": "Denying deductions for ATO interest charges",
+      "node_id": "0010",
+      "start_index": 5,
+      "end_index": 5
+    },
+    {
+      "title": "Practical Compliance Guideline PCG 2025/5",
+      "node_id": "0011",
+      "start_index": 5,
+      "end_index": 6
+    },
+    {
+      "title": "Junior Mineral Exploration Incentive",
+      "node_id": "0012",
+      "start_index": 6,
+      "end_index": 6
+    },
+    {
+      "title": "Changes to the Company tax return 2026",
+      "node_id": "0013",
+      "start_index": 6,
+      "end_index": 6
+    },
+    {
+      "title": "How to lodge your company tax return and pay",
+      "node_id": "0014",
+      "start_index": 6,
+      "end_index": 6
+    },
+    {
+      "title": "Lodging the company tax return and schedules",
+      "node_id": "0015",
+      "start_index": 7,
+      "end_index": 8,
+      "nodes": [
+        {
+          "title": "First company tax return",
+          "node_id": "0016",
+          "start_index": 7,
+          "end_index": 8,
+          "nodes": [
+            {
+              "title": "‘ATTENTION COPY ONLY   TFN NOT RECEIVED WHEN LODGING 2026 TAX RETURN’",
+              "node_id": "0017",
+              "start_index": 7,
+              "end_index": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lodgment due date",
+      "node_id": "0018",
+      "start_index": 8,
+      "end_index": 8
+    },
+    {
+      "title": "Lodgment address",
+      "node_id": "0019",
+      "start_index": 8,
+      "end_index": 8,
+      "nodes": [
+        {
+          "title": "AUSTRALIAN TAXATION OFFICE GPO BOX 9845 IN YOUR CAPITAL CITY",
+          "node_id": "0020",
+          "start_index": 8,
+          "end_index": 8
+        }
+      ]
+    },
+    {
+      "title": "Lodging the tax return from outside Australia",
+      "node_id": "0021",
+      "start_index": 9,
+      "end_index": 9
+    },
+    {
+      "title": "How to pay your company's tax debt",
+      "node_id": "0022",
+      "start_index": 9,
+      "end_index": 10,
+      "nodes": [
+        {
+          "title": "Paying your tax debt",
+          "node_id": "0023",
+          "start_index": 9,
+          "end_index": 9
+        },
+        {
+          "title": "If you can’t pay your tax debt when due",
+          "node_id": "0024",
+          "start_index": 9,
+          "end_index": 10
+        }
+      ]
+    },
+    {
+      "title": "Schedules for companies",
+      "node_id": "0025",
+      "start_index": 10,
+      "end_index": 10
+    },
+    {
+      "title": "About the company schedules",
+      "node_id": "0026",
+      "start_index": 10,
+      "end_index": 11
+    },
+    {
+      "title": "Schedule of additional information",
+      "node_id": "0027",
+      "start_index": 11,
+      "end_index": 11
+    },
+    {
+      "title": "Capital gains tax schedule",
+      "node_id": "0028",
+      "start_index": 11,
+      "end_index": 12
+    },
+    {
+      "title": "Consolidated groups losses schedule",
+      "node_id": "0029",
+      "start_index": 12,
+      "end_index": 12
+    },
+    {
+      "title": "Losses schedule",
+      "node_id": "0030",
+      "start_index": 12,
+      "end_index": 13
+    },
+    {
+      "title": "Trust income schedule",
+      "node_id": "0031",
+      "start_index": 13,
+      "end_index": 14
+    },
+    {
+      "title": "Research and development tax incentive schedule",
+      "node_id": "0032",
+      "start_index": 14,
+      "end_index": 15,
+      "nodes": [
+        {
+          "title": "Research and development tax incentive schedule (intro)",
+          "start_index": 14,
+          "end_index": 15,
+          "node_id": "0033"
+        },
+        {
+          "title": "If you request an amendment",
+          "node_id": "0034",
+          "start_index": 15,
+          "end_index": 15
+        }
+      ]
+    },
+    {
+      "title": "Reportable tax position schedule",
+      "node_id": "0035",
+      "start_index": 15,
+      "end_index": 16
+    },
+    {
+      "title": "International dealings schedule",
+      "node_id": "0036",
+      "start_index": 16,
+      "end_index": 16,
+      "nodes": [
+        {
+          "title": "Thin capitalisation and debt deduction creation rules",
+          "node_id": "0037",
+          "start_index": 16,
+          "end_index": 16
+        }
+      ]
+    },
+    {
+      "title": "Dividend and interest schedule",
+      "node_id": "0038",
+      "start_index": 17,
+      "end_index": 18,
+      "nodes": [
+        {
+          "title": "Consolidated and MEC groups",
+          "node_id": "0039",
+          "start_index": 17,
+          "end_index": 18
+        }
+      ]
+    },
+    {
+      "title": "Non-individual PAYG payment summary schedule",
+      "node_id": "0040",
+      "start_index": 18,
+      "end_index": 20,
+      "nodes": [
+        {
+          "title": "Non-individual PAYG payment summary schedule (intro)",
+          "start_index": 18,
+          "end_index": 19,
+          "node_id": "0041"
+        },
+        {
+          "title": "Calculation statement – label H3 Credit for tax withheld where ABN isn't quoted.",
+          "node_id": "0042",
+          "start_index": 19,
+          "end_index": 19
+        },
+        {
+          "title": "Completing the Non-individual PAYG payment summary schedule 2026",
+          "node_id": "0043",
+          "start_index": 19,
+          "end_index": 20
+        }
+      ]
+    },
+    {
+      "title": "Attribution managed investment trust  AMIT  tax schedule",
+      "node_id": "0044",
+      "start_index": 20,
+      "end_index": 20,
+      "nodes": [
+        {
+          "title": "General administration for companies",
+          "node_id": "0045",
+          "start_index": 20,
+          "end_index": 20
+        }
+      ]
+    },
+    {
+      "title": "Director identification number",
+      "node_id": "0046",
+      "start_index": 21,
+      "end_index": 21
+    },
+    {
+      "title": "Single Touch Payroll",
+      "node_id": "0047",
+      "start_index": 21,
+      "end_index": 21
+    },
+    {
+      "title": "Report of entity tax information",
+      "node_id": "0048",
+      "start_index": 21,
+      "end_index": 22
+    },
+    {
+      "title": "Information matching",
+      "node_id": "0049",
+      "start_index": 22,
+      "end_index": 22
+    },
+    {
+      "title": "Record keeping requirements",
+      "node_id": "0050",
+      "start_index": 22,
+      "end_index": 28,
+      "nodes": [
+        {
+          "title": "Record keeping requirements (intro)",
+          "start_index": 22,
+          "end_index": 23,
+          "node_id": "0051"
+        },
+        {
+          "title": "Record keeping and retention",
+          "node_id": "0052",
+          "start_index": 23,
+          "end_index": 25
+        },
+        {
+          "title": "Consolidated or MEC groups",
+          "node_id": "0053",
+          "start_index": 25,
+          "end_index": 25
+        },
+        {
+          "title": "Recording the choice of superannuation fund",
+          "node_id": "0054",
+          "start_index": 25,
+          "end_index": 25
+        },
+        {
+          "title": "Keeping records for capital gains tax",
+          "node_id": "0055",
+          "start_index": 25,
+          "end_index": 26
+        },
+        {
+          "title": "Uniform capital allowances and depreciation claims",
+          "node_id": "0056",
+          "start_index": 26,
+          "end_index": 26
+        },
+        {
+          "title": "Keeping records of tax losses",
+          "node_id": "0057",
+          "start_index": 26,
+          "end_index": 27
+        },
+        {
+          "title": "Keeping records for overseas transactions and interests",
+          "node_id": "0058",
+          "start_index": 27,
+          "end_index": 27
+        },
+        {
+          "title": "Record keeping provisions",
+          "node_id": "0059",
+          "start_index": 27,
+          "end_index": 28
+        }
+      ]
+    },
+    {
+      "title": "Private ruling by the Commissioner of Taxation",
+      "node_id": "0060",
+      "start_index": 28,
+      "end_index": 29
+    },
+    {
+      "title": "Amendment under self-assessment",
+      "node_id": "0061",
+      "start_index": 29,
+      "end_index": 29
+    },
+    {
+      "title": "Objecting to a tax assessment",
+      "node_id": "0062",
+      "start_index": 29,
+      "end_index": 29
+    },
+    {
+      "title": "Penalties, shortfall interest charges, GIC",
+      "node_id": "0063",
+      "start_index": 29,
+      "end_index": 29
+    },
+    {
+      "title": "Winding down, liquidating or being deregistered",
+      "node_id": "0064",
+      "start_index": 30,
+      "end_index": 30
+    },
+    {
+      "title": "Contact details",
+      "node_id": "0065",
+      "start_index": 30,
+      "end_index": 30
+    },
+    {
+      "title": "Instructions to complete the company tax return 2026",
+      "node_id": "0066",
+      "start_index": 30,
+      "end_index": 31,
+      "nodes": [
+        {
+          "title": "Company information",
+          "node_id": "0067",
+          "start_index": 30,
+          "end_index": 31
+        }
+      ]
+    },
+    {
+      "title": "Items 1 to 5",
+      "node_id": "0068",
+      "start_index": 31,
+      "end_index": 31
+    },
+    {
+      "title": "Items 6 to 14",
+      "node_id": "0069",
+      "start_index": 31,
+      "end_index": 31
+    },
+    {
+      "title": "Information statement – items 15 to 25",
+      "node_id": "0070",
+      "start_index": 31,
+      "end_index": 31
+    },
+    {
+      "title": "Overseas transactions or interests/thin capitalisatlion",
+      "node_id": "0071",
+      "start_index": 31,
+      "end_index": 31
+    },
+    {
+      "title": "Calculation statement",
+      "node_id": "0072",
+      "start_index": 31,
+      "end_index": 31
+    },
+    {
+      "title": "Declarations",
+      "node_id": "0073",
+      "start_index": 31,
+      "end_index": 31
+    },
+    {
+      "title": "Worksheet 2: Other reconciliation items",
+      "node_id": "0074",
+      "start_index": 31,
+      "end_index": 31
+    },
+    {
+      "title": "Appendixes for the company tax return",
+      "node_id": "0075",
+      "start_index": 32,
+      "end_index": 32
+    },
+    {
+      "title": "Company information",
+      "node_id": "0076",
+      "start_index": 32,
+      "end_index": 32
+    },
+    {
+      "title": "Tax file number  TFN",
+      "node_id": "0077",
+      "start_index": 32,
+      "end_index": 32
+    },
+    {
+      "title": "Name of company",
+      "node_id": "0078",
+      "start_index": 32,
+      "end_index": 33
+    },
+    {
+      "title": "Australian business number  ABN",
+      "node_id": "0079",
+      "start_index": 33,
+      "end_index": 33
+    },
+    {
+      "title": "Previous name of company",
+      "node_id": "0080",
+      "start_index": 33,
+      "end_index": 33
+    },
+    {
+      "title": "Current postal address",
+      "node_id": "0081",
+      "start_index": 33,
+      "end_index": 34
+    },
+    {
+      "title": "Postal address on previous tax return",
+      "node_id": "0082",
+      "start_index": 34,
+      "end_index": 34
+    },
+    {
+      "title": "Business address of main business",
+      "node_id": "0083",
+      "start_index": 34,
+      "end_index": 34
+    },
+    {
+      "title": "Final tax return",
+      "node_id": "0084",
+      "start_index": 34,
+      "end_index": 34
+    },
+    {
+      "title": "Electronic funds transfer  EFT",
+      "node_id": "0085",
+      "start_index": 34,
+      "end_index": 35,
+      "nodes": [
+        {
+          "title": "Electronic funds transfer  EFT  (intro)",
+          "start_index": 34,
+          "end_index": 35,
+          "node_id": "0086"
+        },
+        {
+          "title": "Items 1 to 5",
+          "node_id": "0087",
+          "start_index": 35,
+          "end_index": 35
+        }
+      ]
+    },
+    {
+      "title": "1 Ultimate holding company name and ABN or country code",
+      "node_id": "0088",
+      "start_index": 35,
+      "end_index": 35
+    },
+    {
+      "title": "2 Description of main business activity",
+      "node_id": "0089",
+      "start_index": 35,
+      "end_index": 35
+    },
+    {
+      "title": "3 Status of company",
+      "node_id": "0090",
+      "start_index": 36,
+      "end_index": 36
+    },
+    {
+      "title": "4 Interposed entity election status",
+      "node_id": "0091",
+      "start_index": 36,
+      "end_index": 36
+    },
+    {
+      "title": "5 Country-by-country reporting entities – GPFS obligation",
+      "node_id": "0092",
+      "start_index": 36,
+      "end_index": 36
+    },
+    {
+      "title": "1 Ultimate holding company name and ABN or country code",
+      "node_id": "0093",
+      "start_index": 36,
+      "end_index": 37,
+      "nodes": [
+        {
+          "title": "Item 1 Report of entity tax information",
+          "node_id": "0094",
+          "start_index": 36,
+          "end_index": 36
+        },
+        {
+          "title": "Ultimate holding company name and ABN or country code",
+          "node_id": "0095",
+          "start_index": 36,
+          "end_index": 37
+        },
+        {
+          "title": "Immediate holding company name and ABN",
+          "node_id": "0096",
+          "start_index": 37,
+          "end_index": 37
+        }
+      ]
+    },
+    {
+      "title": "2 Description of main business activity",
+      "node_id": "0097",
+      "start_index": 37,
+      "end_index": 39,
+      "nodes": [
+        {
+          "title": "2 Description of main business activity (intro)",
+          "start_index": 37,
+          "end_index": 37,
+          "node_id": "0098"
+        },
+        {
+          "title": "Item 2   Description of main business activity",
+          "node_id": "0099",
+          "start_index": 38,
+          "end_index": 38
+        },
+        {
+          "title": "B   Industry code",
+          "node_id": "0100",
+          "start_index": 38,
+          "end_index": 38
+        },
+        {
+          "title": "A   Percentage of foreign shareholding",
+          "node_id": "0101",
+          "start_index": 38,
+          "end_index": 39
+        }
+      ]
+    },
+    {
+      "title": "3 Status of company",
+      "node_id": "0102",
+      "start_index": 39,
+      "end_index": 55,
+      "nodes": [
+        {
+          "title": "About the status of company",
+          "node_id": "0103",
+          "start_index": 39,
+          "end_index": 39
+        },
+        {
+          "title": "C   Residency – labels C1, C2 and C3",
+          "node_id": "0104",
+          "start_index": 39,
+          "end_index": 40
+        },
+        {
+          "title": "D   Entity type – labels D1 to D10",
+          "node_id": "0105",
+          "start_index": 40,
+          "end_index": 43,
+          "nodes": [
+            {
+              "title": "D   Entity type – labels D1 to D10 (intro)",
+              "start_index": 40,
+              "end_index": 41,
+              "node_id": "0106"
+            },
+            {
+              "title": "Corporate unit trusts and public trading trusts",
+              "node_id": "0107",
+              "start_index": 41,
+              "end_index": 42
+            },
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0108",
+              "start_index": 42,
+              "end_index": 42
+            },
+            {
+              "title": "International taxation – foreign hybrid entities",
+              "node_id": "0109",
+              "start_index": 42,
+              "end_index": 43
+            }
+          ]
+        },
+        {
+          "title": "E   Activity indicator – labels E1 to E3",
+          "node_id": "0110",
+          "start_index": 43,
+          "end_index": 43
+        },
+        {
+          "title": "F   Business indicator – labels F1 and F2",
+          "node_id": "0111",
+          "start_index": 43,
+          "end_index": 47,
+          "nodes": [
+            {
+              "title": "F1 Small business entity",
+              "node_id": "0112",
+              "start_index": 43,
+              "end_index": 44,
+              "nodes": [
+                {
+                  "title": "Eligibility for the small business entity concessions",
+                  "node_id": "0113",
+                  "start_index": 43,
+                  "end_index": 44
+                },
+                {
+                  "title": "Small business entity concessions",
+                  "node_id": "0114",
+                  "start_index": 44,
+                  "end_index": 44
+                }
+              ]
+            },
+            {
+              "title": "F2 Base rate entity",
+              "node_id": "0115",
+              "start_index": 44,
+              "end_index": 47,
+              "nodes": [
+                {
+                  "title": "F2 Base rate entity (intro)",
+                  "start_index": 44,
+                  "end_index": 45,
+                  "node_id": "0116"
+                },
+                {
+                  "title": "Maximum franking credits",
+                  "node_id": "0117",
+                  "start_index": 45,
+                  "end_index": 45
+                },
+                {
+                  "title": "Base rate entities",
+                  "node_id": "0118",
+                  "start_index": 45,
+                  "end_index": 46
+                },
+                {
+                  "title": "Calculating turnover",
+                  "node_id": "0119",
+                  "start_index": 46,
+                  "end_index": 46
+                },
+                {
+                  "title": "Aggregation rules",
+                  "node_id": "0120",
+                  "start_index": 46,
+                  "end_index": 46
+                },
+                {
+                  "title": "Business operated for only part of the year",
+                  "node_id": "0121",
+                  "start_index": 46,
+                  "end_index": 47
+                },
+                {
+                  "title": "Satisfying the aggregated turnover threshold",
+                  "node_id": "0122",
+                  "start_index": 47,
+                  "end_index": 47
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Previous year turnover",
+          "node_id": "0123",
+          "start_index": 47,
+          "end_index": 47
+        },
+        {
+          "title": "Estimate of current year turnover",
+          "node_id": "0124",
+          "start_index": 47,
+          "end_index": 48
+        },
+        {
+          "title": "Actual current year turnover",
+          "node_id": "0125",
+          "start_index": 48,
+          "end_index": 48
+        },
+        {
+          "title": "G   Significant global entity – labels G1 and G2",
+          "node_id": "0126",
+          "start_index": 48,
+          "end_index": 50,
+          "nodes": [
+            {
+              "title": "G1  Significant global entity",
+              "node_id": "0127",
+              "start_index": 48,
+              "end_index": 49
+            },
+            {
+              "title": "G2   Country-by-country reporting entity",
+              "node_id": "0128",
+              "start_index": 49,
+              "end_index": 50
+            }
+          ]
+        },
+        {
+          "title": "Z   Consolidated indicator – labels Z1 and Z2",
+          "node_id": "0129",
+          "start_index": 50,
+          "end_index": 55,
+          "nodes": [
+            {
+              "title": "Z   Consolidated indicator – labels Z1 and Z2 (intro)",
+              "start_index": 50,
+              "end_index": 51,
+              "node_id": "0130"
+            },
+            {
+              "title": "Consolidation – taxing wholly owned groups as single entities",
+              "node_id": "0131",
+              "start_index": 51,
+              "end_index": 51
+            },
+            {
+              "title": "Subsidiary member – non-membership period",
+              "node_id": "0132",
+              "start_index": 51,
+              "end_index": 52
+            },
+            {
+              "title": "Key elements of the consolidation regime",
+              "node_id": "0133",
+              "start_index": 52,
+              "end_index": 55,
+              "nodes": [
+                {
+                  "title": "Choice to form a consolidated or MEC group",
+                  "node_id": "0134",
+                  "start_index": 52,
+                  "end_index": 53
+                },
+                {
+                  "title": "Notifying the Commissioner of your choice",
+                  "node_id": "0135",
+                  "start_index": 53,
+                  "end_index": 53
+                },
+                {
+                  "title": "Operating",
+                  "node_id": "0136",
+                  "start_index": 53,
+                  "end_index": 55
+                },
+                {
+                  "title": "Consolidated and MEC groups – head company tax returns",
+                  "node_id": "0137",
+                  "start_index": 55,
+                  "end_index": 55
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "4 Interposed entity election status",
+      "node_id": "0138",
+      "start_index": 56,
+      "end_index": 60,
+      "nodes": [
+        {
+          "title": "When you must complete item 4",
+          "node_id": "0139",
+          "start_index": 56,
+          "end_index": 57
+        },
+        {
+          "title": "Making an interposed entity election",
+          "node_id": "0140",
+          "start_index": 57,
+          "end_index": 59,
+          "nodes": [
+            {
+              "title": "Example 1  new election, specifying the current year",
+              "node_id": "0141",
+              "start_index": 57,
+              "end_index": 58
+            },
+            {
+              "title": "Example 2  new election, specifying an earlier year",
+              "node_id": "0142",
+              "start_index": 58,
+              "end_index": 58
+            },
+            {
+              "title": "Example 3  one existing election",
+              "node_id": "0143",
+              "start_index": 58,
+              "end_index": 58
+            },
+            {
+              "title": "Example 4  multiple existing elections",
+              "node_id": "0144",
+              "start_index": 58,
+              "end_index": 59
+            },
+            {
+              "title": "Example 5  additional election, specifying a current year",
+              "node_id": "0145",
+              "start_index": 59,
+              "end_index": 59
+            }
+          ]
+        },
+        {
+          "title": "Revocation",
+          "node_id": "0146",
+          "start_index": 59,
+          "end_index": 60,
+          "nodes": [
+            {
+              "title": "Example 6  revoking an election",
+              "node_id": "0147",
+              "start_index": 59,
+              "end_index": 60
+            }
+          ]
+        },
+        {
+          "title": "Family trust distribution tax",
+          "node_id": "0148",
+          "start_index": 60,
+          "end_index": 60
+        }
+      ]
+    },
+    {
+      "title": "5 Country-by-country reporting entities – GPFS obligation",
+      "node_id": "0149",
+      "start_index": 61,
+      "end_index": 63,
+      "nodes": [
+        {
+          "title": "About country-by-country reporting entities",
+          "node_id": "0150",
+          "start_index": 61,
+          "end_index": 61
+        },
+        {
+          "title": "Item 5   label A",
+          "node_id": "0151",
+          "start_index": 61,
+          "end_index": 62
+        },
+        {
+          "title": "Item 5   label B",
+          "node_id": "0152",
+          "start_index": 62,
+          "end_index": 62
+        },
+        {
+          "title": "Items 6 to 14",
+          "node_id": "0153",
+          "start_index": 62,
+          "end_index": 63
+        }
+      ]
+    },
+    {
+      "title": "6 Income",
+      "node_id": "0154",
+      "start_index": 63,
+      "end_index": 64
+    },
+    {
+      "title": "13 Losses information",
+      "node_id": "0155",
+      "start_index": 64,
+      "end_index": 64
+    },
+    {
+      "title": "14 Personal services income",
+      "node_id": "0156",
+      "start_index": 64,
+      "end_index": 64
+    },
+    {
+      "title": "6 Calculation of total profit or loss",
+      "node_id": "0157",
+      "start_index": 64,
+      "end_index": 66,
+      "nodes": [
+        {
+          "title": "About calculation of profit or loss",
+          "node_id": "0158",
+          "start_index": 64,
+          "end_index": 65
+        },
+        {
+          "title": "Continued use of the STS accounting method",
+          "node_id": "0159",
+          "start_index": 65,
+          "end_index": 66
+        }
+      ]
+    },
+    {
+      "title": "6 Income",
+      "node_id": "0160",
+      "start_index": 66,
+      "end_index": 86,
+      "nodes": [
+        {
+          "title": "B   Gross payments subject to foreign resident withholding",
+          "node_id": "0161",
+          "start_index": 66,
+          "end_index": 67,
+          "nodes": [
+            {
+              "title": "B   Gross payments subject to foreign resident withholding (intro)",
+              "start_index": 66,
+              "end_index": 67,
+              "node_id": "0162"
+            },
+            {
+              "title": "Calculation statement at label H2 Credit for tax withheld – foreign resident withholding.",
+              "node_id": "0163",
+              "start_index": 67,
+              "end_index": 67
+            },
+            {
+              "title": "D Gross distribution from partnerships",
+              "node_id": "0164",
+              "start_index": 67,
+              "end_index": 67
+            }
+          ]
+        },
+        {
+          "title": "A   Gross payments where ABN not quoted",
+          "node_id": "0165",
+          "start_index": 67,
+          "end_index": 68
+        },
+        {
+          "title": "C   Other sales of goods and services",
+          "node_id": "0166",
+          "start_index": 68,
+          "end_index": 68
+        },
+        {
+          "title": "D   Gross distribution from partnerships",
+          "node_id": "0167",
+          "start_index": 68,
+          "end_index": 70
+        },
+        {
+          "title": "E   Gross distribution from trusts",
+          "node_id": "0168",
+          "start_index": 70,
+          "end_index": 74
+        },
+        {
+          "title": "X   Forestry managed investment scheme income",
+          "node_id": "0169",
+          "start_index": 74,
+          "end_index": 80,
+          "nodes": [
+            {
+              "title": "X   Forestry managed investment scheme income (intro)",
+              "start_index": 74,
+              "end_index": 75,
+              "node_id": "0170"
+            },
+            {
+              "title": "Definitions relating to forestry managed investment scheme",
+              "node_id": "0171",
+              "start_index": 75,
+              "end_index": 75
+            },
+            {
+              "title": "Participants in an FMIS   for an initial participant",
+              "node_id": "0172",
+              "start_index": 76,
+              "end_index": 76,
+              "nodes": [
+                {
+                  "title": "Thinning receipts",
+                  "node_id": "0173",
+                  "start_index": 76,
+                  "end_index": 76
+                },
+                {
+                  "title": "Sale and harvest receipts – forestry interest no longer held",
+                  "node_id": "0174",
+                  "start_index": 76,
+                  "end_index": 76
+                },
+                {
+                  "title": "Sale and harvest receipts – forestry interest still held",
+                  "node_id": "0175",
+                  "start_index": 76,
+                  "end_index": 76
+                }
+              ]
+            },
+            {
+              "title": "Participants in an FMIS   for a subsequent participant",
+              "node_id": "0176",
+              "start_index": 76,
+              "end_index": 80,
+              "nodes": [
+                {
+                  "title": "Participants in an FMIS   for a subsequent participant (intro)",
+                  "start_index": 76,
+                  "end_index": 77,
+                  "node_id": "0177"
+                },
+                {
+                  "title": "Thinning receipts",
+                  "node_id": "0178",
+                  "start_index": 77,
+                  "end_index": 77
+                },
+                {
+                  "title": "Sale and harvest receipts – forestry interest no longer held",
+                  "node_id": "0179",
+                  "start_index": 77,
+                  "end_index": 77
+                },
+                {
+                  "title": "Sale and harvest receipts – forestry interest still held",
+                  "node_id": "0180",
+                  "start_index": 77,
+                  "end_index": 77
+                },
+                {
+                  "title": "Step 1  Work out the lesser amount",
+                  "node_id": "0181",
+                  "start_index": 78,
+                  "end_index": 78
+                },
+                {
+                  "title": "Step 2  Work out the income amount",
+                  "node_id": "0182",
+                  "start_index": 78,
+                  "end_index": 78
+                },
+                {
+                  "title": "Step 3  Complete item 6",
+                  "node_id": "0183",
+                  "start_index": 78,
+                  "end_index": 80
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "F   Gross interest",
+          "node_id": "0184",
+          "start_index": 80,
+          "end_index": 81
+        },
+        {
+          "title": "G   Gross rent and other leasing and hiring income",
+          "node_id": "0185",
+          "start_index": 81,
+          "end_index": 81
+        },
+        {
+          "title": "H   Total dividends",
+          "node_id": "0186",
+          "start_index": 81,
+          "end_index": 82,
+          "nodes": [
+            {
+              "title": "Don't include at item 6 – label H Total dividends:",
+              "node_id": "0187",
+              "start_index": 81,
+              "end_index": 82
+            }
+          ]
+        },
+        {
+          "title": "I   Fringe benefit employee contributions",
+          "node_id": "0188",
+          "start_index": 82,
+          "end_index": 86,
+          "nodes": [
+            {
+              "title": "I   Fringe benefit employee contributions (intro)",
+              "start_index": 82,
+              "end_index": 83,
+              "node_id": "0189"
+            },
+            {
+              "title": "Q   Assessable government industry payments",
+              "node_id": "0190",
+              "start_index": 83,
+              "end_index": 84
+            },
+            {
+              "title": "J   Unrealised gains on revaluation of assets to fair value",
+              "node_id": "0191",
+              "start_index": 84,
+              "end_index": 85
+            },
+            {
+              "title": "R   Other gross income",
+              "node_id": "0192",
+              "start_index": 85,
+              "end_index": 86
+            },
+            {
+              "title": "S   Total income",
+              "node_id": "0193",
+              "start_index": 86,
+              "end_index": 86
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "6 Expenses",
+      "node_id": "0194",
+      "start_index": 86,
+      "end_index": 103,
+      "nodes": [
+        {
+          "title": "About expense amounts",
+          "node_id": "0195",
+          "start_index": 86,
+          "end_index": 87
+        },
+        {
+          "title": "B   Foreign resident withholding expenses",
+          "node_id": "0196",
+          "start_index": 87,
+          "end_index": 88
+        },
+        {
+          "title": "A   Cost of sales",
+          "node_id": "0197",
+          "start_index": 88,
+          "end_index": 89,
+          "nodes": [
+            {
+              "title": "Small business entities",
+              "node_id": "0198",
+              "start_index": 88,
+              "end_index": 88
+            },
+            {
+              "title": "All companies",
+              "node_id": "0199",
+              "start_index": 88,
+              "end_index": 89
+            }
+          ]
+        },
+        {
+          "title": "C   Contractor, sub-contractor and commission expenses",
+          "node_id": "0200",
+          "start_index": 89,
+          "end_index": 89
+        },
+        {
+          "title": "D   Superannuation expenses",
+          "node_id": "0201",
+          "start_index": 89,
+          "end_index": 91,
+          "nodes": [
+            {
+              "title": "D   Superannuation expenses (intro)",
+              "start_index": 89,
+              "end_index": 91,
+              "node_id": "0202"
+            },
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0203",
+              "start_index": 91,
+              "end_index": 91
+            }
+          ]
+        },
+        {
+          "title": "E   Bad debts",
+          "node_id": "0204",
+          "start_index": 91,
+          "end_index": 93,
+          "nodes": [
+            {
+              "title": "E   Bad debts (intro)",
+              "start_index": 91,
+              "end_index": 93,
+              "node_id": "0205"
+            },
+            {
+              "title": "Consolidated and MEC groups",
+              "node_id": "0206",
+              "start_index": 93,
+              "end_index": 93
+            }
+          ]
+        },
+        {
+          "title": "F   Lease expenses within Australia",
+          "node_id": "0207",
+          "start_index": 93,
+          "end_index": 94
+        },
+        {
+          "title": "I   Lease expenses overseas",
+          "node_id": "0208",
+          "start_index": 94,
+          "end_index": 94
+        },
+        {
+          "title": "H   Rent expenses",
+          "node_id": "0209",
+          "start_index": 95,
+          "end_index": 95
+        },
+        {
+          "title": "V   Interest expenses within Australia",
+          "node_id": "0210",
+          "start_index": 95,
+          "end_index": 96,
+          "nodes": [
+            {
+              "title": "V   Interest expenses within Australia (intro)",
+              "start_index": 95,
+              "end_index": 96,
+              "node_id": "0211"
+            },
+            {
+              "title": "Appendix 6.",
+              "node_id": "0212",
+              "start_index": 96,
+              "end_index": 96
+            }
+          ]
+        },
+        {
+          "title": "J   Interest expenses overseas",
+          "node_id": "0213",
+          "start_index": 96,
+          "end_index": 97
+        },
+        {
+          "title": "U   Royalty expenses overseas",
+          "node_id": "0214",
+          "start_index": 97,
+          "end_index": 97
+        },
+        {
+          "title": "W   Royalty expenses within Australia",
+          "node_id": "0215",
+          "start_index": 97,
+          "end_index": 98
+        },
+        {
+          "title": "X   Depreciation expenses",
+          "node_id": "0216",
+          "start_index": 98,
+          "end_index": 101,
+          "nodes": [
+            {
+              "title": "Small business entities using simplified depreciation",
+              "node_id": "0217",
+              "start_index": 98,
+              "end_index": 98
+            },
+            {
+              "title": "All other companies",
+              "node_id": "0218",
+              "start_index": 98,
+              "end_index": 99,
+              "nodes": [
+                {
+                  "title": "All other companies (intro)",
+                  "start_index": 98,
+                  "end_index": 99,
+                  "node_id": "0219"
+                },
+                {
+                  "title": "Simplifying tax obligations for business",
+                  "node_id": "0220",
+                  "start_index": 99,
+                  "end_index": 99
+                }
+              ]
+            },
+            {
+              "title": "Small business entities",
+              "node_id": "0221",
+              "start_index": 99,
+              "end_index": 101,
+              "nodes": [
+                {
+                  "title": "Small business entities (intro)",
+                  "start_index": 99,
+                  "end_index": 100,
+                  "node_id": "0222"
+                },
+                {
+                  "title": "Using the simplified depreciation rules",
+                  "node_id": "0223",
+                  "start_index": 100,
+                  "end_index": 100
+                },
+                {
+                  "title": "Calculating depreciation deductions",
+                  "node_id": "0224",
+                  "start_index": 100,
+                  "end_index": 100
+                },
+                {
+                  "title": "5-year lock out rule",
+                  "node_id": "0225",
+                  "start_index": 100,
+                  "end_index": 101
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Y   Motor vehicle expenses",
+          "node_id": "0226",
+          "start_index": 101,
+          "end_index": 101
+        },
+        {
+          "title": "Z   Repairs and maintenance",
+          "node_id": "0227",
+          "start_index": 101,
+          "end_index": 101
+        },
+        {
+          "title": "G   Unrealised losses on revaluation of assets to fair value",
+          "node_id": "0228",
+          "start_index": 101,
+          "end_index": 102
+        },
+        {
+          "title": "S   All other expenses",
+          "node_id": "0229",
+          "start_index": 102,
+          "end_index": 102
+        },
+        {
+          "title": "Q   Total expenses",
+          "node_id": "0230",
+          "start_index": 103,
+          "end_index": 103,
+          "nodes": [
+            {
+              "title": "Example 9  negative cost of sales",
+              "node_id": "0231",
+              "start_index": 103,
+              "end_index": 103
+            }
+          ]
+        },
+        {
+          "title": "T   Total profit or loss",
+          "node_id": "0232",
+          "start_index": 103,
+          "end_index": 103
+        }
+      ]
+    },
+    {
+      "title": "7 Reconciliation to taxable income or loss",
+      "node_id": "0233",
+      "start_index": 103,
+      "end_index": 133,
+      "nodes": [
+        {
+          "title": "Completing item 7",
+          "node_id": "0234",
+          "start_index": 103,
+          "end_index": 104
+        },
+        {
+          "title": "Former STS taxpayers",
+          "node_id": "0235",
+          "start_index": 104,
+          "end_index": 105,
+          "nodes": [
+            {
+              "title": "Trade debtors and creditors as of 30 June 2026",
+              "node_id": "0236",
+              "start_index": 104,
+              "end_index": 104
+            },
+            {
+              "title": "Ceasing to use the STS accounting method",
+              "node_id": "0237",
+              "start_index": 104,
+              "end_index": 105
+            }
+          ]
+        },
+        {
+          "title": "Other reconciliation adjustments",
+          "node_id": "0238",
+          "start_index": 105,
+          "end_index": 106,
+          "nodes": [
+            {
+              "title": "Ceasing to hold depreciating assets",
+              "node_id": "0239",
+              "start_index": 105,
+              "end_index": 105
+            },
+            {
+              "title": "Prepaid expenses",
+              "node_id": "0240",
+              "start_index": 105,
+              "end_index": 106
+            }
+          ]
+        },
+        {
+          "title": "G   Did you have a CGT event during the year?",
+          "node_id": "0241",
+          "start_index": 106,
+          "end_index": 107,
+          "nodes": [
+            {
+              "title": "G   Did you have a CGT event during the year? (intro)",
+              "start_index": 106,
+              "end_index": 107,
+              "node_id": "0242"
+            },
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0243",
+              "start_index": 107,
+              "end_index": 107
+            }
+          ]
+        },
+        {
+          "title": "M   Have you applied an exemption or rollover?",
+          "node_id": "0244",
+          "start_index": 108,
+          "end_index": 109
+        },
+        {
+          "title": "Add-back items",
+          "node_id": "0245",
+          "start_index": 110,
+          "end_index": 118,
+          "nodes": [
+            {
+              "title": "A   Net capital gain",
+              "node_id": "0246",
+              "start_index": 110,
+              "end_index": 111
+            },
+            {
+              "title": "U   Non-deductible exempt income expenditure",
+              "node_id": "0247",
+              "start_index": 111,
+              "end_index": 111
+            },
+            {
+              "title": "J   Franking credits",
+              "node_id": "0248",
+              "start_index": 111,
+              "end_index": 113,
+              "nodes": [
+                {
+                  "title": "J   Franking credits (intro)",
+                  "start_index": 111,
+                  "end_index": 112,
+                  "node_id": "0249"
+                },
+                {
+                  "title": "Example 10  determine allowable franking credit",
+                  "node_id": "0250",
+                  "start_index": 112,
+                  "end_index": 112
+                },
+                {
+                  "title": "Bee Jay’s Honey will complete J Franking credits in the following way",
+                  "node_id": "0251",
+                  "start_index": 112,
+                  "end_index": 113
+                },
+                {
+                  "title": "Trans-Tasman imputation",
+                  "node_id": "0252",
+                  "start_index": 113,
+                  "end_index": 113
+                }
+              ]
+            },
+            {
+              "title": "C   Australian franking credits from a New Zealand company",
+              "node_id": "0253",
+              "start_index": 113,
+              "end_index": 114
+            },
+            {
+              "title": "E   TOFA income not included at item 6",
+              "node_id": "0254",
+              "start_index": 114,
+              "end_index": 114
+            },
+            {
+              "title": "B   Other assessable income",
+              "node_id": "0255",
+              "start_index": 114,
+              "end_index": 116
+            },
+            {
+              "title": "W   Non-deductible expenses",
+              "node_id": "0256",
+              "start_index": 116,
+              "end_index": 117
+            },
+            {
+              "title": "D   Accounting expenditure subject to R&D tax incentive",
+              "node_id": "0257",
+              "start_index": 117,
+              "end_index": 118
+            }
+          ]
+        },
+        {
+          "title": "Subtotal",
+          "node_id": "0258",
+          "start_index": 118,
+          "end_index": 118
+        },
+        {
+          "title": "Subtraction items",
+          "node_id": "0259",
+          "start_index": 118,
+          "end_index": 132,
+          "nodes": [
+            {
+              "title": "Subtraction items (intro)",
+              "start_index": 118,
+              "end_index": 119,
+              "node_id": "0260"
+            },
+            {
+              "title": "C   Section 46FA deductions for flow-on dividends",
+              "node_id": "0261",
+              "start_index": 119,
+              "end_index": 119
+            },
+            {
+              "title": "F   Deduction for decline in value of depreciating assets",
+              "node_id": "0262",
+              "start_index": 119,
+              "end_index": 121,
+              "nodes": [
+                {
+                  "title": "F   Deduction for decline in value of depreciating assets (intro)",
+                  "start_index": 119,
+                  "end_index": 119,
+                  "node_id": "0263"
+                },
+                {
+                  "title": "Research and development tax incentive schedule and instructions 2026",
+                  "node_id": "0264",
+                  "start_index": 120,
+                  "end_index": 120
+                },
+                {
+                  "title": "General depreciation rules",
+                  "node_id": "0265",
+                  "start_index": 120,
+                  "end_index": 121
+                }
+              ]
+            },
+            {
+              "title": "U   Forestry managed investment scheme deduction",
+              "node_id": "0266",
+              "start_index": 121,
+              "end_index": 123,
+              "nodes": [
+                {
+                  "title": "U   Forestry managed investment scheme deduction (intro)",
+                  "start_index": 121,
+                  "end_index": 122,
+                  "node_id": "0267"
+                },
+                {
+                  "title": "Excluded payments",
+                  "node_id": "0268",
+                  "start_index": 122,
+                  "end_index": 123
+                }
+              ]
+            },
+            {
+              "title": "E   Immediate deduction for capital expenditure",
+              "node_id": "0269",
+              "start_index": 123,
+              "end_index": 123
+            },
+            {
+              "title": "H   Deduction for project pool",
+              "node_id": "0270",
+              "start_index": 123,
+              "end_index": 123
+            },
+            {
+              "title": "I   Capital works deductions",
+              "node_id": "0271",
+              "start_index": 123,
+              "end_index": 124
+            },
+            {
+              "title": "Y   Build to rent capital works deduction at 4%",
+              "node_id": "0272",
+              "start_index": 124,
+              "end_index": 124
+            },
+            {
+              "title": "Z   Section 40  880 deduction",
+              "node_id": "0273",
+              "start_index": 124,
+              "end_index": 125
+            },
+            {
+              "title": "N   Landcare operations and deduction for decline in value of water facility, fencing asset and fodder storage asset",
+              "node_id": "0274",
+              "start_index": 125,
+              "end_index": 125
+            },
+            {
+              "title": "O   Deduction for environmental protection expenses",
+              "node_id": "0275",
+              "start_index": 125,
+              "end_index": 125
+            },
+            {
+              "title": "V   Exempt income",
+              "node_id": "0276",
+              "start_index": 125,
+              "end_index": 125
+            },
+            {
+              "title": "Q   Other income not included in assessable income",
+              "node_id": "0277",
+              "start_index": 125,
+              "end_index": 132,
+              "nodes": [
+                {
+                  "title": "Q   Other income not included in assessable income (intro)",
+                  "start_index": 125,
+                  "end_index": 127,
+                  "node_id": "0278"
+                },
+                {
+                  "title": "W   TOFA deductions from financial arrangements",
+                  "node_id": "0279",
+                  "start_index": 127,
+                  "end_index": 127
+                },
+                {
+                  "title": "X   Other deductible expenses",
+                  "node_id": "0280",
+                  "start_index": 127,
+                  "end_index": 128
+                },
+                {
+                  "title": "R   Tax losses deducted",
+                  "node_id": "0281",
+                  "start_index": 128,
+                  "end_index": 131,
+                  "nodes": [
+                    {
+                      "title": "R   Tax losses deducted (intro)",
+                      "start_index": 128,
+                      "end_index": 129,
+                      "node_id": "0282"
+                    },
+                    {
+                      "title": "What not to include in label R",
+                      "node_id": "0283",
+                      "start_index": 129,
+                      "end_index": 129
+                    },
+                    {
+                      "title": "Continuity of ownership and business continuity tests",
+                      "node_id": "0284",
+                      "start_index": 129,
+                      "end_index": 130
+                    },
+                    {
+                      "title": "Record keeping",
+                      "node_id": "0285",
+                      "start_index": 130,
+                      "end_index": 130
+                    },
+                    {
+                      "title": "Consolidated or MEC groups – tax losses deducted",
+                      "node_id": "0286",
+                      "start_index": 130,
+                      "end_index": 131
+                    }
+                  ]
+                },
+                {
+                  "title": "S   Tax losses transferred in",
+                  "node_id": "0287",
+                  "start_index": 131,
+                  "end_index": 132,
+                  "nodes": [
+                    {
+                      "title": "S   Tax losses transferred in (intro)",
+                      "start_index": 131,
+                      "end_index": 132,
+                      "node_id": "0288"
+                    },
+                    {
+                      "title": "Consolidated or MEC groups",
+                      "node_id": "0289",
+                      "start_index": 132,
+                      "end_index": 132
+                    }
+                  ]
+                },
+                {
+                  "title": "Subtraction items subtotal",
+                  "node_id": "0290",
+                  "start_index": 132,
+                  "end_index": 132
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "T   Taxable or net income or loss",
+          "node_id": "0291",
+          "start_index": 132,
+          "end_index": 133
+        }
+      ]
+    },
+    {
+      "title": "8 Financial and other information",
+      "node_id": "0292",
+      "start_index": 133,
+      "end_index": 158,
+      "nodes": [
+        {
+          "title": "N   Functional currency translation rate",
+          "node_id": "0293",
+          "start_index": 133,
+          "end_index": 134
+        },
+        {
+          "title": "O   Functional currency chosen",
+          "node_id": "0294",
+          "start_index": 134,
+          "end_index": 134
+        },
+        {
+          "title": "A   Opening stock",
+          "node_id": "0295",
+          "start_index": 134,
+          "end_index": 135
+        },
+        {
+          "title": "S   Purchases and other costs",
+          "node_id": "0296",
+          "start_index": 135,
+          "end_index": 135,
+          "nodes": [
+            {
+              "title": "Former STS taxpayers",
+              "node_id": "0297",
+              "start_index": 135,
+              "end_index": 135
+            }
+          ]
+        },
+        {
+          "title": "B   Closing stock",
+          "node_id": "0298",
+          "start_index": 135,
+          "end_index": 138,
+          "nodes": [
+            {
+              "title": "Small business entities",
+              "node_id": "0299",
+              "start_index": 135,
+              "end_index": 136,
+              "nodes": [
+                {
+                  "title": "Step 1  Difference is $5,000 or less",
+                  "node_id": "0300",
+                  "start_index": 135,
+                  "end_index": 136
+                },
+                {
+                  "title": "Step 2  Difference is more than $5,000",
+                  "node_id": "0301",
+                  "start_index": 136,
+                  "end_index": 136
+                }
+              ]
+            },
+            {
+              "title": "All other companies",
+              "node_id": "0302",
+              "start_index": 136,
+              "end_index": 137
+            },
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0303",
+              "start_index": 137,
+              "end_index": 138
+            },
+            {
+              "title": "Trading stock election",
+              "node_id": "0304",
+              "start_index": 138,
+              "end_index": 138
+            }
+          ]
+        },
+        {
+          "title": "C   Trade debtors",
+          "node_id": "0305",
+          "start_index": 138,
+          "end_index": 138
+        },
+        {
+          "title": "D   All current assets",
+          "node_id": "0306",
+          "start_index": 138,
+          "end_index": 139
+        },
+        {
+          "title": "E   Total assets",
+          "node_id": "0307",
+          "start_index": 139,
+          "end_index": 139
+        },
+        {
+          "title": "F   Trade creditors",
+          "node_id": "0308",
+          "start_index": 139,
+          "end_index": 139
+        },
+        {
+          "title": "G   All current liabilities",
+          "node_id": "0309",
+          "start_index": 139,
+          "end_index": 139
+        },
+        {
+          "title": "H   Total liabilities",
+          "node_id": "0310",
+          "start_index": 139,
+          "end_index": 140
+        },
+        {
+          "title": "J   Total debt",
+          "node_id": "0311",
+          "start_index": 140,
+          "end_index": 141
+        },
+        {
+          "title": "K   Commercial debt forgiveness",
+          "node_id": "0312",
+          "start_index": 141,
+          "end_index": 141
+        },
+        {
+          "title": "J   Franked dividends paid",
+          "node_id": "0313",
+          "start_index": 141,
+          "end_index": 141
+        },
+        {
+          "title": "K   Unfranked dividends paid",
+          "node_id": "0314",
+          "start_index": 142,
+          "end_index": 143,
+          "nodes": [
+            {
+              "title": "K   Unfranked dividends paid (intro)",
+              "start_index": 142,
+              "end_index": 143,
+              "node_id": "0315"
+            },
+            {
+              "title": "Cooperatives – option to frank dividends",
+              "node_id": "0316",
+              "start_index": 143,
+              "end_index": 143
+            }
+          ]
+        },
+        {
+          "title": "P   Opening franking account balance",
+          "node_id": "0317",
+          "start_index": 143,
+          "end_index": 144
+        },
+        {
+          "title": "M   Closing franking account balance",
+          "node_id": "0318",
+          "start_index": 144,
+          "end_index": 146,
+          "nodes": [
+            {
+              "title": "M   Closing franking account balance (intro)",
+              "start_index": 144,
+              "end_index": 145,
+              "node_id": "0319"
+            },
+            {
+              "title": "Franking account tax return",
+              "node_id": "0320",
+              "start_index": 145,
+              "end_index": 145
+            },
+            {
+              "title": "Consolidated and MEC groups",
+              "node_id": "0321",
+              "start_index": 145,
+              "end_index": 146
+            }
+          ]
+        },
+        {
+          "title": "X   Select your aggregated turnover range",
+          "node_id": "0322",
+          "start_index": 146,
+          "end_index": 147,
+          "nodes": [
+            {
+              "title": "Table: Category of aggregated annual turnover ranges",
+              "node_id": "0323",
+              "start_index": 146,
+              "end_index": 147
+            }
+          ]
+        },
+        {
+          "title": "Y   Aggregated turnover",
+          "node_id": "0324",
+          "start_index": 147,
+          "end_index": 147
+        },
+        {
+          "title": "H   Excess franking offsets",
+          "node_id": "0325",
+          "start_index": 147,
+          "end_index": 149,
+          "nodes": [
+            {
+              "title": "Step 1  Calculate the amount of franking tax offsets",
+              "node_id": "0326",
+              "start_index": 147,
+              "end_index": 148
+            },
+            {
+              "title": "Step 2  Calculate the income tax that would be payable",
+              "node_id": "0327",
+              "start_index": 148,
+              "end_index": 148
+            },
+            {
+              "title": "Step 3  Calculate the amount of excess franking offsets",
+              "node_id": "0328",
+              "start_index": 148,
+              "end_index": 149
+            }
+          ]
+        },
+        {
+          "title": "N   Loans to shareholders and their associates",
+          "node_id": "0329",
+          "start_index": 150,
+          "end_index": 151
+        },
+        {
+          "title": "D   Total salary and wage expenses",
+          "node_id": "0330",
+          "start_index": 151,
+          "end_index": 152
+        },
+        {
+          "title": "Q   Payments to associated persons",
+          "node_id": "0331",
+          "start_index": 152,
+          "end_index": 153
+        },
+        {
+          "title": "G   Gross foreign income",
+          "node_id": "0332",
+          "start_index": 153,
+          "end_index": 153
+        },
+        {
+          "title": "R   Net foreign income",
+          "node_id": "0333",
+          "start_index": 153,
+          "end_index": 154
+        },
+        {
+          "title": "Attributed foreign income",
+          "node_id": "0334",
+          "start_index": 154,
+          "end_index": 155,
+          "nodes": [
+            {
+              "title": "Attributed foreign income (intro)",
+              "start_index": 154,
+              "end_index": 155,
+              "node_id": "0335"
+            },
+            {
+              "title": "B   Listed country",
+              "node_id": "0336",
+              "start_index": 155,
+              "end_index": 155
+            },
+            {
+              "title": "U   Unlisted country",
+              "node_id": "0337",
+              "start_index": 155,
+              "end_index": 155
+            },
+            {
+              "title": "V   Transferor trust",
+              "node_id": "0338",
+              "start_index": 155,
+              "end_index": 155
+            }
+          ]
+        },
+        {
+          "title": "Taxation of financial arrangements  TOFA",
+          "node_id": "0339",
+          "start_index": 155,
+          "end_index": 158,
+          "nodes": [
+            {
+              "title": "TOFA rules",
+              "node_id": "0340",
+              "start_index": 155,
+              "end_index": 157
+            },
+            {
+              "title": "T   Total TOFA gains",
+              "node_id": "0341",
+              "start_index": 157,
+              "end_index": 157
+            },
+            {
+              "title": "U   Total TOFA losses",
+              "node_id": "0342",
+              "start_index": 157,
+              "end_index": 157
+            },
+            {
+              "title": "S   TOFA gains",
+              "node_id": "0343",
+              "start_index": 158,
+              "end_index": 158
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "9 Capital allowances",
+      "node_id": "0344",
+      "start_index": 158,
+      "end_index": 166,
+      "nodes": [
+        {
+          "title": "Small business entities",
+          "node_id": "0345",
+          "start_index": 158,
+          "end_index": 158
+        },
+        {
+          "title": "Depreciating assets first deducted this income year",
+          "node_id": "0346",
+          "start_index": 158,
+          "end_index": 165,
+          "nodes": [
+            {
+              "title": "A   Intangible depreciating assets first deducted",
+              "node_id": "0347",
+              "start_index": 158,
+              "end_index": 160,
+              "nodes": [
+                {
+                  "title": "A   Intangible depreciating assets first deducted (intro)",
+                  "start_index": 158,
+                  "end_index": 159,
+                  "node_id": "0348"
+                },
+                {
+                  "title": "Consolidated or MEC groups",
+                  "node_id": "0349",
+                  "start_index": 159,
+                  "end_index": 160
+                }
+              ]
+            },
+            {
+              "title": "B   Other depreciating assets first deducted",
+              "node_id": "0350",
+              "start_index": 160,
+              "end_index": 161,
+              "nodes": [
+                {
+                  "title": "Consolidated or MEC groups",
+                  "node_id": "0351",
+                  "start_index": 160,
+                  "end_index": 161
+                }
+              ]
+            },
+            {
+              "title": "C   Self-assessment of effective life",
+              "node_id": "0352",
+              "start_index": 161,
+              "end_index": 161
+            },
+            {
+              "title": "For all depreciating assets",
+              "node_id": "0353",
+              "start_index": 161,
+              "end_index": 165,
+              "nodes": [
+                {
+                  "title": "D   Recalculation of effective life",
+                  "node_id": "0354",
+                  "start_index": 161,
+                  "end_index": 161
+                },
+                {
+                  "title": "E   Total adjustable values at end of income year",
+                  "node_id": "0355",
+                  "start_index": 161,
+                  "end_index": 162
+                },
+                {
+                  "title": "F   Assessable balancing adjustments",
+                  "node_id": "0356",
+                  "start_index": 162,
+                  "end_index": 162
+                },
+                {
+                  "title": "G   Deductible balancing adjustments",
+                  "node_id": "0357",
+                  "start_index": 162,
+                  "end_index": 162
+                },
+                {
+                  "title": "H   Termination value of intangible depreciating assets",
+                  "node_id": "0358",
+                  "start_index": 162,
+                  "end_index": 164
+                },
+                {
+                  "title": "I   Termination value of other depreciating assets",
+                  "node_id": "0359",
+                  "start_index": 164,
+                  "end_index": 165
+                },
+                {
+                  "title": "N   Backing business investment – accelerated depreciation",
+                  "node_id": "0360",
+                  "start_index": 165,
+                  "end_index": 165
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "For entities connected with mining, exploration or prospecting",
+          "node_id": "0361",
+          "start_index": 166,
+          "end_index": 166
+        }
+      ]
+    },
+    {
+      "title": "10 Small business entity simplified depreciation",
+      "node_id": "0362",
+      "start_index": 166,
+      "end_index": 167,
+      "nodes": [
+        {
+          "title": "10 Small business entity simplified depreciation (intro)",
+          "start_index": 166,
+          "end_index": 167,
+          "node_id": "0363"
+        },
+        {
+          "title": "Small business concessions – simplified depreciation rules",
+          "node_id": "0364",
+          "start_index": 167,
+          "end_index": 167
+        },
+        {
+          "title": "A   Deduction for certain assets",
+          "node_id": "0365",
+          "start_index": 167,
+          "end_index": 167
+        },
+        {
+          "title": "B   Deduction for general small business pool",
+          "node_id": "0366",
+          "start_index": 167,
+          "end_index": 167
+        }
+      ]
+    },
+    {
+      "title": "11 Consolidation deductions",
+      "node_id": "0367",
+      "start_index": 168,
+      "end_index": 168,
+      "nodes": [
+        {
+          "title": "Who should complete this item?",
+          "node_id": "0368",
+          "start_index": 168,
+          "end_index": 168
+        },
+        {
+          "title": "F   Prospective rules deductions",
+          "node_id": "0369",
+          "start_index": 168,
+          "end_index": 168
+        }
+      ]
+    },
+    {
+      "title": "12 National rental affordability scheme",
+      "node_id": "0370",
+      "start_index": 169,
+      "end_index": 169,
+      "nodes": [
+        {
+          "title": "J   National rental affordability scheme tax offset entitlement",
+          "node_id": "0371",
+          "start_index": 169,
+          "end_index": 169
+        }
+      ]
+    },
+    {
+      "title": "13 Losses information",
+      "node_id": "0372",
+      "start_index": 170,
+      "end_index": 172,
+      "nodes": [
+        {
+          "title": "Consolidated or multiple entry consolidated  MEC  groups",
+          "node_id": "0373",
+          "start_index": 170,
+          "end_index": 170
+        },
+        {
+          "title": "U   Tax losses carried forward to later income years",
+          "node_id": "0374",
+          "start_index": 170,
+          "end_index": 171,
+          "nodes": [
+            {
+              "title": "U   Tax losses carried forward to later income years (intro)",
+              "start_index": 170,
+              "end_index": 171,
+              "node_id": "0375"
+            },
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0376",
+              "start_index": 171,
+              "end_index": 171
+            }
+          ]
+        },
+        {
+          "title": "V   Net capital losses carried forward to later income years",
+          "node_id": "0377",
+          "start_index": 171,
+          "end_index": 172,
+          "nodes": [
+            {
+              "title": "V   Net capital losses carried forward to later income years (intro)",
+              "start_index": 171,
+              "end_index": 172,
+              "node_id": "0378"
+            },
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0379",
+              "start_index": 172,
+              "end_index": 172
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "14 Personal services income",
+      "node_id": "0380",
+      "start_index": 172,
+      "end_index": 178,
+      "nodes": [
+        {
+          "title": "N   Does your income include an individual’s personal services income?",
+          "node_id": "0381",
+          "start_index": 172,
+          "end_index": 174
+        },
+        {
+          "title": "A   Total amount of PSI included at item 6 income labels",
+          "node_id": "0382",
+          "start_index": 174,
+          "end_index": 174
+        },
+        {
+          "title": "B   Total amount of deductions against PSI included at item 6 expense labels",
+          "node_id": "0383",
+          "start_index": 174,
+          "end_index": 174
+        },
+        {
+          "title": "C   Did you satisfy the results test in respect of any individual?",
+          "node_id": "0384",
+          "start_index": 174,
+          "end_index": 175
+        },
+        {
+          "title": "D   Personal services business determination",
+          "node_id": "0385",
+          "start_index": 175,
+          "end_index": 175
+        },
+        {
+          "title": "E   Personal services business tests",
+          "node_id": "0386",
+          "start_index": 175,
+          "end_index": 178,
+          "nodes": [
+            {
+              "title": "E   Personal services business tests (intro)",
+              "start_index": 175,
+              "end_index": 176,
+              "node_id": "0387"
+            },
+            {
+              "title": "E1 Unrelated clients test",
+              "node_id": "0388",
+              "start_index": 176,
+              "end_index": 177
+            },
+            {
+              "title": "E2 Employment test",
+              "node_id": "0389",
+              "start_index": 177,
+              "end_index": 177
+            },
+            {
+              "title": "E3 Business premises test",
+              "node_id": "0390",
+              "start_index": 177,
+              "end_index": 178
+            },
+            {
+              "title": "Treatment of net PSI on your company tax return",
+              "node_id": "0391",
+              "start_index": 178,
+              "end_index": 178
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "18 Pooled development funds",
+      "node_id": "0392",
+      "start_index": 179,
+      "end_index": 179
+    },
+    {
+      "title": "19 Retirement savings accounts providers only",
+      "node_id": "0393",
+      "start_index": 179,
+      "end_index": 179
+    },
+    {
+      "title": "20 Foreign income tax offset",
+      "node_id": "0394",
+      "start_index": 179,
+      "end_index": 179
+    },
+    {
+      "title": "21 Research and development tax incentive",
+      "node_id": "0395",
+      "start_index": 179,
+      "end_index": 179
+    },
+    {
+      "title": "22 Early stage venture capital limited partnership tax offset",
+      "node_id": "0396",
+      "start_index": 179,
+      "end_index": 179
+    },
+    {
+      "title": "23 Early stage investor tax offset",
+      "node_id": "0397",
+      "start_index": 179,
+      "end_index": 179
+    },
+    {
+      "title": "24 Digital games tax offset",
+      "node_id": "0398",
+      "start_index": 179,
+      "end_index": 179
+    },
+    {
+      "title": "25 Reportable tax position",
+      "node_id": "0399",
+      "start_index": 180,
+      "end_index": 180
+    },
+    {
+      "title": "15 Licensed clubs only",
+      "node_id": "0400",
+      "start_index": 180,
+      "end_index": 180,
+      "nodes": [
+        {
+          "title": "A   Percentage of non-member income",
+          "node_id": "0401",
+          "start_index": 180,
+          "end_index": 180,
+          "nodes": [
+            {
+              "title": "Clubs, societies and associations",
+              "node_id": "0402",
+              "start_index": 180,
+              "end_index": 180
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "16 Life insurance companies and friendly societies only",
+      "node_id": "0403",
+      "start_index": 181,
+      "end_index": 185,
+      "nodes": [
+        {
+          "title": "Life insurance companies and life insurance business",
+          "node_id": "0404",
+          "start_index": 181,
+          "end_index": 182,
+          "nodes": [
+            {
+              "title": "Life insurance companies and life insurance business (intro)",
+              "start_index": 181,
+              "end_index": 182,
+              "node_id": "0405"
+            },
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0406",
+              "start_index": 182,
+              "end_index": 182
+            }
+          ]
+        },
+        {
+          "title": "B   Complying superannuation class",
+          "node_id": "0407",
+          "start_index": 182,
+          "end_index": 183,
+          "nodes": [
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0408",
+              "start_index": 182,
+              "end_index": 183
+            }
+          ]
+        },
+        {
+          "title": "C   Net capital gain – complying superannuation class",
+          "node_id": "0409",
+          "start_index": 183,
+          "end_index": 183
+        },
+        {
+          "title": "D   Net capital gain – ordinary class",
+          "node_id": "0410",
+          "start_index": 183,
+          "end_index": 183
+        },
+        {
+          "title": "E   Assessable contributions",
+          "node_id": "0411",
+          "start_index": 183,
+          "end_index": 183
+        },
+        {
+          "title": "F   Fees and charges",
+          "node_id": "0412",
+          "start_index": 183,
+          "end_index": 184
+        },
+        {
+          "title": "G   Small and medium sized enterprises income",
+          "node_id": "0413",
+          "start_index": 184,
+          "end_index": 185,
+          "nodes": [
+            {
+              "title": "G   Small and medium sized enterprises income (intro)",
+              "start_index": 184,
+              "end_index": 185,
+              "node_id": "0414"
+            },
+            {
+              "title": "Full-year PDF",
+              "node_id": "0415",
+              "start_index": 185,
+              "end_index": 185
+            },
+            {
+              "title": "Part-year PDF",
+              "node_id": "0416",
+              "start_index": 185,
+              "end_index": 185
+            }
+          ]
+        },
+        {
+          "title": "H   Unregulated investment income",
+          "node_id": "0417",
+          "start_index": 185,
+          "end_index": 185,
+          "nodes": [
+            {
+              "title": "Full-year PDFs",
+              "node_id": "0418",
+              "start_index": 185,
+              "end_index": 185
+            },
+            {
+              "title": "Part-year PDFs",
+              "node_id": "0419",
+              "start_index": 185,
+              "end_index": 185
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "19 Retirement savings accounts providers only",
+      "node_id": "0420",
+      "start_index": 186,
+      "end_index": 187,
+      "nodes": [
+        {
+          "title": "RSA providers",
+          "node_id": "0421",
+          "start_index": 186,
+          "end_index": 186
+        },
+        {
+          "title": "U   No-TFN contributions income",
+          "node_id": "0422",
+          "start_index": 186,
+          "end_index": 186
+        },
+        {
+          "title": "X   Income tax payable on no-TFN contributions income",
+          "node_id": "0423",
+          "start_index": 186,
+          "end_index": 186
+        },
+        {
+          "title": "V   Net taxable income from RSAs",
+          "node_id": "0424",
+          "start_index": 186,
+          "end_index": 187
+        }
+      ]
+    },
+    {
+      "title": "20 Foreign income tax offset",
+      "node_id": "0425",
+      "start_index": 187,
+      "end_index": 188,
+      "nodes": [
+        {
+          "title": "J   Foreign income tax offset",
+          "node_id": "0426",
+          "start_index": 187,
+          "end_index": 188,
+          "nodes": [
+            {
+              "title": "J   Foreign income tax offset (intro)",
+              "start_index": 187,
+              "end_index": 188,
+              "node_id": "0427"
+            },
+            {
+              "title": "Changes to Australia's Offshore Banking Unit Regime",
+              "node_id": "0428",
+              "start_index": 188,
+              "end_index": 188
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "21 Research and development tax incentive",
+      "node_id": "0429",
+      "start_index": 189,
+      "end_index": 195,
+      "nodes": [
+        {
+          "title": "About the R&D tax offset",
+          "node_id": "0430",
+          "start_index": 189,
+          "end_index": 189
+        },
+        {
+          "title": "Non-refundable R&D tax offset",
+          "node_id": "0431",
+          "start_index": 189,
+          "end_index": 193,
+          "nodes": [
+            {
+              "title": "A   Non-refundable R&D tax offset",
+              "node_id": "0432",
+              "start_index": 189,
+              "end_index": 190
+            },
+            {
+              "title": "B   Non-refundable R&D tax offset carried forward from previous year",
+              "node_id": "0433",
+              "start_index": 190,
+              "end_index": 191
+            },
+            {
+              "title": "C   Non-refundable R&D tax offset to be utilised in current year",
+              "node_id": "0434",
+              "start_index": 191,
+              "end_index": 191,
+              "nodes": [
+                {
+                  "title": "A Non-refundable R&D tax offset",
+                  "node_id": "0435",
+                  "start_index": 191,
+                  "end_index": 191
+                },
+                {
+                  "title": "B Non-refundable R&D tax offset carried forward from previous year.",
+                  "node_id": "0436",
+                  "start_index": 191,
+                  "end_index": 191
+                }
+              ]
+            },
+            {
+              "title": "D   Non-refundable R&D tax offset carried forward to next year",
+              "node_id": "0437",
+              "start_index": 191,
+              "end_index": 193,
+              "nodes": [
+                {
+                  "title": "Example 15a: non-refundable R&D tax offset",
+                  "node_id": "0438",
+                  "start_index": 191,
+                  "end_index": 192
+                },
+                {
+                  "title": "Example 15b: non-refundable R&D tax offset carried forward",
+                  "node_id": "0439",
+                  "start_index": 192,
+                  "end_index": 193
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Refundable R&D tax offset",
+          "node_id": "0440",
+          "start_index": 193,
+          "end_index": 194,
+          "nodes": [
+            {
+              "title": "U   Refundable R&D tax offset",
+              "node_id": "0441",
+              "start_index": 193,
+              "end_index": 194
+            }
+          ]
+        },
+        {
+          "title": "Adjustments",
+          "node_id": "0442",
+          "start_index": 194,
+          "end_index": 195,
+          "nodes": [
+            {
+              "title": "W   Clawback amounts – additional assessable income",
+              "node_id": "0443",
+              "start_index": 194,
+              "end_index": 194
+            },
+            {
+              "title": "X   Balancing adjustments – catch up deduction",
+              "node_id": "0444",
+              "start_index": 194,
+              "end_index": 195
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "22 Early stage venture capital limited partnership tax offset",
+      "node_id": "0445",
+      "start_index": 195,
+      "end_index": 197,
+      "nodes": [
+        {
+          "title": "About the ESVCLP tax offset",
+          "node_id": "0446",
+          "start_index": 195,
+          "end_index": 195
+        },
+        {
+          "title": "L   Current year tax offset",
+          "node_id": "0447",
+          "start_index": 195,
+          "end_index": 196
+        },
+        {
+          "title": "P   Tax offset carried forward from a previous year",
+          "node_id": "0448",
+          "start_index": 196,
+          "end_index": 197
+        }
+      ]
+    },
+    {
+      "title": "23 Early stage investor tax offset",
+      "node_id": "0449",
+      "start_index": 197,
+      "end_index": 201,
+      "nodes": [
+        {
+          "title": "Eligibility to claim the early stage investor tax offset",
+          "node_id": "0450",
+          "start_index": 197,
+          "end_index": 198
+        },
+        {
+          "title": "M   Current year tax offset",
+          "node_id": "0451",
+          "start_index": 198,
+          "end_index": 199,
+          "nodes": [
+            {
+              "title": "Step 1  Work out the amount you paid for eligible shares",
+              "node_id": "0452",
+              "start_index": 198,
+              "end_index": 198
+            },
+            {
+              "title": "Step 2  Work out 20% of step 1",
+              "node_id": "0453",
+              "start_index": 198,
+              "end_index": 198
+            },
+            {
+              "title": "Step 3  Your entitlement to early stage investor tax offsets",
+              "node_id": "0454",
+              "start_index": 198,
+              "end_index": 198
+            },
+            {
+              "title": "Step 4  Work out step 4 amount",
+              "node_id": "0455",
+              "start_index": 198,
+              "end_index": 199
+            },
+            {
+              "title": "Step 5  Work out the step 5 amount",
+              "node_id": "0456",
+              "start_index": 199,
+              "end_index": 199
+            },
+            {
+              "title": "Step 6  Work out the amount to write at label M",
+              "node_id": "0457",
+              "start_index": 199,
+              "end_index": 199
+            }
+          ]
+        },
+        {
+          "title": "R   Tax offset carried forward from a previous year",
+          "node_id": "0458",
+          "start_index": 199,
+          "end_index": 201,
+          "nodes": [
+            {
+              "title": "R   Tax offset carried forward from a previous year (intro)",
+              "start_index": 199,
+              "end_index": 200,
+              "node_id": "0459"
+            },
+            {
+              "title": "Example 16  calculating early stage investor tax offset",
+              "node_id": "0460",
+              "start_index": 200,
+              "end_index": 201
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "24 Digital games tax offset",
+      "node_id": "0461",
+      "start_index": 201,
+      "end_index": 201,
+      "nodes": [
+        {
+          "title": "About the digital games tax offset",
+          "node_id": "0462",
+          "start_index": 201,
+          "end_index": 201
+        }
+      ]
+    },
+    {
+      "title": "A   Current year refundable DGTO amount being claimed",
+      "node_id": "0463",
+      "start_index": 202,
+      "end_index": 202
+    },
+    {
+      "title": "B   Total amount of current year DGTO",
+      "node_id": "0464",
+      "start_index": 202,
+      "end_index": 203,
+      "nodes": [
+        {
+          "title": "Example 17  calculating digital games tax offset",
+          "node_id": "0465",
+          "start_index": 202,
+          "end_index": 203
+        }
+      ]
+    },
+    {
+      "title": "25 Reportable tax position",
+      "node_id": "0466",
+      "start_index": 204,
+      "end_index": 204,
+      "nodes": [
+        {
+          "title": "B   Are you required to lodge a reportable tax position schedule?",
+          "node_id": "0467",
+          "start_index": 204,
+          "end_index": 204
+        }
+      ]
+    },
+    {
+      "title": "Overseas transactions or interests/thin capitalisatlion",
+      "node_id": "0468",
+      "start_index": 204,
+      "end_index": 204
+    },
+    {
+      "title": "Before you start items 26 to 30",
+      "node_id": "0469",
+      "start_index": 205,
+      "end_index": 206,
+      "nodes": [
+        {
+          "title": "Agents for non-residents",
+          "node_id": "0470",
+          "start_index": 205,
+          "end_index": 205
+        },
+        {
+          "title": "Dividends as the only international transactions",
+          "node_id": "0471",
+          "start_index": 205,
+          "end_index": 206
+        },
+        {
+          "title": "International dealings schedule",
+          "node_id": "0472",
+          "start_index": 206,
+          "end_index": 206
+        }
+      ]
+    },
+    {
+      "title": "26 and 27 International related party dealings/transfer pricing",
+      "node_id": "0473",
+      "start_index": 206,
+      "end_index": 207
+    },
+    {
+      "title": "28 Overseas interests and Australian branch operations",
+      "node_id": "0474",
+      "start_index": 207,
+      "end_index": 208
+    },
+    {
+      "title": "29 Thin capitalisation or debt deduction creation",
+      "node_id": "0475",
+      "start_index": 208,
+      "end_index": 209
+    },
+    {
+      "title": "30 Transactions with specified countries",
+      "node_id": "0476",
+      "start_index": 209,
+      "end_index": 211,
+      "nodes": [
+        {
+          "title": "Specified countries",
+          "node_id": "0477",
+          "start_index": 209,
+          "end_index": 211
+        }
+      ]
+    },
+    {
+      "title": "Calculation statement",
+      "node_id": "0478",
+      "start_index": 211,
+      "end_index": 212,
+      "nodes": [
+        {
+          "title": "Calculation statement and the amount for labels T5 and S",
+          "node_id": "0479",
+          "start_index": 211,
+          "end_index": 211
+        },
+        {
+          "title": "Calculation statement labels A, T1 and B",
+          "node_id": "0480",
+          "start_index": 211,
+          "end_index": 211
+        },
+        {
+          "title": "Calculation statement labels C, T2, D and T3",
+          "node_id": "0481",
+          "start_index": 211,
+          "end_index": 211
+        },
+        {
+          "title": "Calculation statement labels E, T4 and F",
+          "node_id": "0482",
+          "start_index": 211,
+          "end_index": 212,
+          "nodes": [
+            {
+              "title": "Calculation statement labels E, T4 and F (intro)",
+              "start_index": 211,
+              "end_index": 212,
+              "node_id": "0483"
+            },
+            {
+              "title": "Calculation statement labels T5 and G",
+              "node_id": "0484",
+              "start_index": 212,
+              "end_index": 212
+            },
+            {
+              "title": "Calculation statement label H – Eligible credits",
+              "node_id": "0485",
+              "start_index": 212,
+              "end_index": 212
+            },
+            {
+              "title": "Calculation statement labels I, K and S",
+              "node_id": "0486",
+              "start_index": 212,
+              "end_index": 212
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Calculation statement and the amount for labels T5 and S",
+      "node_id": "0487",
+      "start_index": 212,
+      "end_index": 217,
+      "nodes": [
+        {
+          "title": "About the calculation statement",
+          "node_id": "0488",
+          "start_index": 212,
+          "end_index": 213
+        },
+        {
+          "title": "Calculating T5 Tax payable and S Amount due or refundable",
+          "node_id": "0489",
+          "start_index": 213,
+          "end_index": 217,
+          "nodes": [
+            {
+              "title": "Step 1  Write the following amounts",
+              "node_id": "0490",
+              "start_index": 213,
+              "end_index": 214
+            },
+            {
+              "title": "Step 2  Work out the amount at T1 Tax on taxable or net income",
+              "node_id": "0491",
+              "start_index": 214,
+              "end_index": 214
+            },
+            {
+              "title": "Step 3  Work out the amount at B Gross Tax",
+              "node_id": "0492",
+              "start_index": 214,
+              "end_index": 214
+            },
+            {
+              "title": "Step 4  Work out the amount at T2 Subtotal 1",
+              "node_id": "0493",
+              "start_index": 214,
+              "end_index": 215,
+              "nodes": [
+                {
+                  "title": "Step 4  Work out the amount at T2 Subtotal 1 (intro)",
+                  "start_index": 214,
+                  "end_index": 215,
+                  "node_id": "0494"
+                },
+                {
+                  "title": "Copy the amount at label E to label I Tax offset refunds (Remainder of refundable tax offsets)",
+                  "node_id": "0495",
+                  "start_index": 215,
+                  "end_index": 215
+                }
+              ]
+            },
+            {
+              "title": "Step 5  Work out the amount at T3",
+              "node_id": "0496",
+              "start_index": 215,
+              "end_index": 216
+            },
+            {
+              "title": "Step 6  Work out the amount at T4",
+              "node_id": "0497",
+              "start_index": 216,
+              "end_index": 216
+            },
+            {
+              "title": "Step 7  Work out the amount at T5",
+              "node_id": "0498",
+              "start_index": 216,
+              "end_index": 216
+            },
+            {
+              "title": "Step 8  Work out the amount at H Eligible credits",
+              "node_id": "0499",
+              "start_index": 216,
+              "end_index": 217,
+              "nodes": [
+                {
+                  "title": "Step 8  Work out the amount at H Eligible credits (intro)",
+                  "start_index": 216,
+                  "end_index": 217,
+                  "node_id": "0500"
+                },
+                {
+                  "title": "Step 9  Work out the amount at S Amount due or refundable",
+                  "node_id": "0501",
+                  "start_index": 217,
+                  "end_index": 217
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Calculation statement labels A, T1 and B",
+      "node_id": "0502",
+      "start_index": 217,
+      "end_index": 219,
+      "nodes": [
+        {
+          "title": "A  Taxable or net income",
+          "node_id": "0503",
+          "start_index": 217,
+          "end_index": 218
+        },
+        {
+          "title": "T1   Tax on taxable or net income",
+          "node_id": "0504",
+          "start_index": 218,
+          "end_index": 218
+        },
+        {
+          "title": "B   Gross tax",
+          "node_id": "0505",
+          "start_index": 218,
+          "end_index": 219,
+          "nodes": [
+            {
+              "title": "Priority of use of tax offsets",
+              "node_id": "0506",
+              "start_index": 218,
+              "end_index": 219
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Calculation statement labels C, T2, D and T3",
+      "node_id": "0507",
+      "start_index": 219,
+      "end_index": 224,
+      "nodes": [
+        {
+          "title": "C   Non-refundable non-carry forward tax offsets",
+          "node_id": "0508",
+          "start_index": 219,
+          "end_index": 221,
+          "nodes": [
+            {
+              "title": "C   Non-refundable non-carry forward tax offsets (intro)",
+              "start_index": 219,
+              "end_index": 220,
+              "node_id": "0509"
+            },
+            {
+              "title": "Tax offsets to be shown at label C include",
+              "node_id": "0510",
+              "start_index": 220,
+              "end_index": 221
+            }
+          ]
+        },
+        {
+          "title": "T2   Subtotal 1",
+          "node_id": "0511",
+          "start_index": 221,
+          "end_index": 223,
+          "nodes": [
+            {
+              "title": "T2   Subtotal 1 (intro)",
+              "start_index": 221,
+              "end_index": 221,
+              "node_id": "0512"
+            },
+            {
+              "title": "Example 16a: calculating the subtotal 1 amount at label T2   tax payable",
+              "node_id": "0513",
+              "start_index": 222,
+              "end_index": 222,
+              "nodes": [
+                {
+                  "title": "Tax return information",
+                  "node_id": "0514",
+                  "start_index": 222,
+                  "end_index": 222,
+                  "nodes": [
+                    {
+                      "title": "Amount due or refundable",
+                      "node_id": "0515",
+                      "start_index": 222,
+                      "end_index": 222
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Example 16b: calculating the subtotal 1 amount at label T2, no tax payable",
+              "node_id": "0516",
+              "start_index": 222,
+              "end_index": 223,
+              "nodes": [
+                {
+                  "title": "Example 16b: calculating the subtotal 1 amount at label T2, no tax payable (intro)",
+                  "start_index": 222,
+                  "end_index": 223,
+                  "node_id": "0517"
+                },
+                {
+                  "title": "Tax return information",
+                  "node_id": "0518",
+                  "start_index": 223,
+                  "end_index": 223,
+                  "nodes": [
+                    {
+                      "title": "Amount due or refundable",
+                      "node_id": "0519",
+                      "start_index": 223,
+                      "end_index": 223
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "D   Non-refundable carry forward tax offsets",
+          "node_id": "0520",
+          "start_index": 223,
+          "end_index": 224,
+          "nodes": [
+            {
+              "title": "D   Non-refundable carry forward tax offsets (intro)",
+              "start_index": 223,
+              "end_index": 224,
+              "node_id": "0521"
+            },
+            {
+              "title": "Tax offsets to be shown at label D include",
+              "node_id": "0522",
+              "start_index": 224,
+              "end_index": 224
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "T3   Subtotal 2",
+      "node_id": "0523",
+      "start_index": 225,
+      "end_index": 227,
+      "nodes": [
+        {
+          "title": "Example 17a: calculating the subtotal 2 amount at label T3, tax offsets applied",
+          "node_id": "0524",
+          "start_index": 225,
+          "end_index": 226,
+          "nodes": [
+            {
+              "title": "Tax return information",
+              "node_id": "0525",
+              "start_index": 225,
+              "end_index": 226
+            }
+          ]
+        },
+        {
+          "title": "Example 17b: calculating the subtotal 2 amount at label T3, tax offset carried forward",
+          "node_id": "0526",
+          "start_index": 226,
+          "end_index": 227,
+          "nodes": [
+            {
+              "title": "Tax return information",
+              "node_id": "0527",
+              "start_index": 226,
+              "end_index": 227,
+              "nodes": [
+                {
+                  "title": "Tax return information (intro)",
+                  "start_index": 226,
+                  "end_index": 227,
+                  "node_id": "0528"
+                },
+                {
+                  "title": "Amount due or refundable",
+                  "node_id": "0529",
+                  "start_index": 227,
+                  "end_index": 227
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Calculation statement labels E, T4 and F",
+      "node_id": "0530",
+      "start_index": 227,
+      "end_index": 228
+    },
+    {
+      "title": "E   Refundable tax offsets",
+      "node_id": "0531",
+      "start_index": 228,
+      "end_index": 229,
+      "nodes": [
+        {
+          "title": "Tax offsets to show at E include:",
+          "node_id": "0532",
+          "start_index": 228,
+          "end_index": 229
+        }
+      ]
+    },
+    {
+      "title": "T4   Subtotal 3",
+      "node_id": "0533",
+      "start_index": 229,
+      "end_index": 232,
+      "nodes": [
+        {
+          "title": "T4   Subtotal 3 (intro)",
+          "start_index": 229,
+          "end_index": 230,
+          "node_id": "0534"
+        },
+        {
+          "title": "Example 18a: calculating the subtotal 3 amount at label T4, tax offsets applied",
+          "node_id": "0535",
+          "start_index": 230,
+          "end_index": 231,
+          "nodes": [
+            {
+              "title": "Tax return information",
+              "node_id": "0536",
+              "start_index": 230,
+              "end_index": 231,
+              "nodes": [
+                {
+                  "title": "Tax return information (intro)",
+                  "start_index": 230,
+                  "end_index": 231,
+                  "node_id": "0537"
+                },
+                {
+                  "title": "Amount due or refundable",
+                  "node_id": "0538",
+                  "start_index": 231,
+                  "end_index": 231
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Example 18b: calculating the subtotal 3 amount at label T4, tax offsets refundable",
+          "node_id": "0539",
+          "start_index": 231,
+          "end_index": 232,
+          "nodes": [
+            {
+              "title": "Tax return information",
+              "node_id": "0540",
+              "start_index": 231,
+              "end_index": 232,
+              "nodes": [
+                {
+                  "title": "Tax return information (intro)",
+                  "start_index": 231,
+                  "end_index": 232,
+                  "node_id": "0541"
+                },
+                {
+                  "title": "Amount due or refundable",
+                  "node_id": "0542",
+                  "start_index": 232,
+                  "end_index": 232
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "F   Franking deficit tax offset",
+      "node_id": "0543",
+      "start_index": 232,
+      "end_index": 237,
+      "nodes": [
+        {
+          "title": "F   Franking deficit tax offset (intro)",
+          "start_index": 232,
+          "end_index": 233,
+          "node_id": "0544"
+        },
+        {
+          "title": "Tax offsets to show at label F",
+          "node_id": "0545",
+          "start_index": 233,
+          "end_index": 234
+        },
+        {
+          "title": "Step 1  Calculate the FDT liability",
+          "node_id": "0546",
+          "start_index": 234,
+          "end_index": 234
+        },
+        {
+          "title": "Step 2  Determine if the entity had franking debits arise",
+          "node_id": "0547",
+          "start_index": 234,
+          "end_index": 234
+        },
+        {
+          "title": "Step 3  FDT liability attributable to the franking debits",
+          "node_id": "0548",
+          "start_index": 234,
+          "end_index": 234
+        },
+        {
+          "title": "Step 4  Determine if the FDT offset reduction applies",
+          "node_id": "0549",
+          "start_index": 234,
+          "end_index": 235
+        },
+        {
+          "title": "Step 5  Can FDT liability amounts from a previous income year be claimed",
+          "node_id": "0550",
+          "start_index": 235,
+          "end_index": 235
+        },
+        {
+          "title": "Step 6  Calculate the amount of any excess FDT offset",
+          "node_id": "0551",
+          "start_index": 235,
+          "end_index": 235
+        },
+        {
+          "title": "Step 7  Calculate the total amount of FDT offset to claim",
+          "node_id": "0552",
+          "start_index": 235,
+          "end_index": 235
+        },
+        {
+          "title": "Reduction in FDT that can be offset",
+          "node_id": "0553",
+          "start_index": 235,
+          "end_index": 236,
+          "nodes": [
+            {
+              "title": "Reduction in FDT that can be offset (intro)",
+              "start_index": 235,
+              "end_index": 236,
+              "node_id": "0554"
+            },
+            {
+              "title": "Example 19  franking deficit tax offset",
+              "node_id": "0555",
+              "start_index": 236,
+              "end_index": 236
+            }
+          ]
+        },
+        {
+          "title": "Exclusions from the offset reduction rule",
+          "node_id": "0556",
+          "start_index": 236,
+          "end_index": 236
+        },
+        {
+          "title": "Commissioner’s discretion – deficit outside entity’s control",
+          "node_id": "0557",
+          "start_index": 236,
+          "end_index": 237
+        }
+      ]
+    },
+    {
+      "title": "Calculation statement labels T5 and G",
+      "node_id": "0558",
+      "start_index": 237,
+      "end_index": 237
+    },
+    {
+      "title": "T5   Tax payable",
+      "node_id": "0559",
+      "start_index": 237,
+      "end_index": 240,
+      "nodes": [
+        {
+          "title": "T5   Tax payable (intro)",
+          "start_index": 237,
+          "end_index": 238,
+          "node_id": "0560"
+        },
+        {
+          "title": "Example 20a: calculating tax payable at label T5, FDT offset applied",
+          "node_id": "0561",
+          "start_index": 238,
+          "end_index": 239,
+          "nodes": [
+            {
+              "title": "Tax return information",
+              "node_id": "0562",
+              "start_index": 238,
+              "end_index": 239
+            }
+          ]
+        },
+        {
+          "title": "Example 20b: calculating tax payable at label T5, FDT offset carried forward",
+          "node_id": "0563",
+          "start_index": 239,
+          "end_index": 240,
+          "nodes": [
+            {
+              "title": "Tax return information",
+              "node_id": "0564",
+              "start_index": 239,
+              "end_index": 240
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "G   Section 102AAM interest charge",
+      "node_id": "0565",
+      "start_index": 240,
+      "end_index": 240
+    },
+    {
+      "title": "Calculation statement label H – Eligible credits",
+      "node_id": "0566",
+      "start_index": 241,
+      "end_index": 244,
+      "nodes": [
+        {
+          "title": "H2   Credit for tax withheld – foreign resident withholding",
+          "node_id": "0567",
+          "start_index": 241,
+          "end_index": 241
+        },
+        {
+          "title": "H3   Credit for tax withheld where ABN is not quoted",
+          "node_id": "0568",
+          "start_index": 241,
+          "end_index": 242
+        },
+        {
+          "title": "H4   Tax withheld from interest or investments",
+          "node_id": "0569",
+          "start_index": 242,
+          "end_index": 242
+        },
+        {
+          "title": "H5  TFN amounts withheld from closely held trust payments",
+          "node_id": "0570",
+          "start_index": 242,
+          "end_index": 243
+        },
+        {
+          "title": "H7   Other credits",
+          "node_id": "0571",
+          "start_index": 243,
+          "end_index": 243
+        },
+        {
+          "title": "H8   Foreign resident capital gains withholding amounts",
+          "node_id": "0572",
+          "start_index": 243,
+          "end_index": 244
+        }
+      ]
+    },
+    {
+      "title": "Calculation statement labels I, K and S",
+      "node_id": "0573",
+      "start_index": 244,
+      "end_index": 246,
+      "nodes": [
+        {
+          "title": "I   Tax offset refunds (remainder of refundable tax offsets)",
+          "node_id": "0574",
+          "start_index": 244,
+          "end_index": 244
+        },
+        {
+          "title": "K   PAYG instalments raised",
+          "node_id": "0575",
+          "start_index": 244,
+          "end_index": 246,
+          "nodes": [
+            {
+              "title": "K   PAYG instalments raised (intro)",
+              "start_index": 244,
+              "end_index": 245,
+              "node_id": "0576"
+            },
+            {
+              "title": "Consolidated or MEC groups",
+              "node_id": "0577",
+              "start_index": 245,
+              "end_index": 246
+            }
+          ]
+        },
+        {
+          "title": "S   Amount due or refundable",
+          "node_id": "0578",
+          "start_index": 246,
+          "end_index": 246
+        }
+      ]
+    },
+    {
+      "title": "Declarations",
+      "node_id": "0579",
+      "start_index": 246,
+      "end_index": 248,
+      "nodes": [
+        {
+          "title": "Declarations (intro)",
+          "start_index": 246,
+          "end_index": 247,
+          "node_id": "0580"
+        },
+        {
+          "title": "Tax agent’s declaration",
+          "node_id": "0581",
+          "start_index": 247,
+          "end_index": 247
+        },
+        {
+          "title": "Public officer’s declaration",
+          "node_id": "0582",
+          "start_index": 247,
+          "end_index": 247
+        },
+        {
+          "title": "J   Hours taken to prepare and complete this tax return",
+          "node_id": "0583",
+          "start_index": 247,
+          "end_index": 248
+        }
+      ]
+    },
+    {
+      "title": "Worksheet 2: Other reconciliation items",
+      "node_id": "0584",
+      "start_index": 248,
+      "end_index": 255,
+      "nodes": [
+        {
+          "title": "About worksheet 2",
+          "node_id": "0585",
+          "start_index": 248,
+          "end_index": 250
+        },
+        {
+          "title": "Worksheet 2",
+          "node_id": "0586",
+          "start_index": 250,
+          "end_index": 255
+        }
+      ]
+    },
+    {
+      "title": "Worksheet 2 notes",
+      "node_id": "0587",
+      "start_index": 255,
+      "end_index": 257,
+      "nodes": [
+        {
+          "title": "Note 1(a)",
+          "node_id": "0588",
+          "start_index": 255,
+          "end_index": 255
+        },
+        {
+          "title": "Note 1(b)",
+          "node_id": "0589",
+          "start_index": 255,
+          "end_index": 255
+        },
+        {
+          "title": "Note 2",
+          "node_id": "0590",
+          "start_index": 255,
+          "end_index": 255
+        },
+        {
+          "title": "Note 3",
+          "node_id": "0591",
+          "start_index": 255,
+          "end_index": 256
+        },
+        {
+          "title": "Note 4",
+          "node_id": "0592",
+          "start_index": 256,
+          "end_index": 256
+        },
+        {
+          "title": "Note 5",
+          "node_id": "0593",
+          "start_index": 256,
+          "end_index": 256
+        },
+        {
+          "title": "Note 6",
+          "node_id": "0594",
+          "start_index": 256,
+          "end_index": 257
+        }
+      ]
+    },
+    {
+      "title": "Appendixes for the company tax return",
+      "node_id": "0595",
+      "start_index": 257,
+      "end_index": 258,
+      "nodes": [
+        {
+          "title": "Appendix 1: Company tax rate",
+          "node_id": "0596",
+          "start_index": 257,
+          "end_index": 257
+        },
+        {
+          "title": "Appendix 2: Foreign countries and other jurisdictional codes",
+          "node_id": "0597",
+          "start_index": 257,
+          "end_index": 257
+        },
+        {
+          "title": "Appendix 3: Capital works deductions",
+          "node_id": "0598",
+          "start_index": 257,
+          "end_index": 258
+        }
+      ]
+    },
+    {
+      "title": "Appendix 4: Uniform capital allowances",
+      "node_id": "0599",
+      "start_index": 258,
+      "end_index": 258
+    },
+    {
+      "title": "Appendix 5: Commercial debt forgiveness",
+      "node_id": "0600",
+      "start_index": 258,
+      "end_index": 258
+    },
+    {
+      "title": "Appendix 6: Thin capitalisation and debt deduction creation rules",
+      "node_id": "0601",
+      "start_index": 258,
+      "end_index": 258
+    },
+    {
+      "title": "Appendix 7: Taxation treatment PDFs and investors",
+      "node_id": "0602",
+      "start_index": 258,
+      "end_index": 258
+    },
+    {
+      "title": "Appendix 8: Personal services income",
+      "node_id": "0603",
+      "start_index": 258,
+      "end_index": 258
+    },
+    {
+      "title": "Appendix 9: General information",
+      "node_id": "0604",
+      "start_index": 258,
+      "end_index": 258
+    },
+    {
+      "title": "Appendix 10: Small business depreciation deductions",
+      "node_id": "0605",
+      "start_index": 258,
+      "end_index": 259
+    },
+    {
+      "title": "Appendix 1: Company tax rate",
+      "node_id": "0606",
+      "start_index": 259,
+      "end_index": 259
+    },
+    {
+      "title": "Appendix 2: Foreign countries and other jurisdictional codes",
+      "node_id": "0607",
+      "start_index": 259,
+      "end_index": 273
+    },
+    {
+      "title": "Appendix 3: Capital works deductions",
+      "node_id": "0608",
+      "start_index": 274,
+      "end_index": 281,
+      "nodes": [
+        {
+          "title": "Capital works",
+          "node_id": "0609",
+          "start_index": 274,
+          "end_index": 275
+        },
+        {
+          "title": "Who can claim?",
+          "node_id": "0610",
+          "start_index": 275,
+          "end_index": 275
+        },
+        {
+          "title": "Lessee or holder of capital works",
+          "node_id": "0611",
+          "start_index": 275,
+          "end_index": 275
+        },
+        {
+          "title": "Requirement for deductibility",
+          "node_id": "0612",
+          "start_index": 276,
+          "end_index": 276
+        },
+        {
+          "title": "No deduction until construction is complete",
+          "node_id": "0613",
+          "start_index": 276,
+          "end_index": 276
+        },
+        {
+          "title": "Establishing the deduction base",
+          "node_id": "0614",
+          "start_index": 276,
+          "end_index": 276
+        },
+        {
+          "title": "Construction expenditure",
+          "node_id": "0615",
+          "start_index": 276,
+          "end_index": 277
+        },
+        {
+          "title": "Construction expenditure area",
+          "node_id": "0616",
+          "start_index": 277,
+          "end_index": 277
+        },
+        {
+          "title": "Pool of construction expenditure",
+          "node_id": "0617",
+          "start_index": 278,
+          "end_index": 278
+        },
+        {
+          "title": "Deductible use",
+          "node_id": "0618",
+          "start_index": 278,
+          "end_index": 279,
+          "nodes": [
+            {
+              "title": "Special rules about uses",
+              "node_id": "0619",
+              "start_index": 278,
+              "end_index": 279
+            }
+          ]
+        },
+        {
+          "title": "Calculation and rate of deduction",
+          "node_id": "0620",
+          "start_index": 279,
+          "end_index": 280,
+          "nodes": [
+            {
+              "title": "Capital works started before 27 February 1992",
+              "node_id": "0621",
+              "start_index": 279,
+              "end_index": 279
+            },
+            {
+              "title": "Capital works started after 26 February 1992",
+              "node_id": "0622",
+              "start_index": 280,
+              "end_index": 280
+            }
+          ]
+        },
+        {
+          "title": "Undeducted construction expenditure",
+          "node_id": "0623",
+          "start_index": 280,
+          "end_index": 280
+        },
+        {
+          "title": "Balancing deduction on destruction",
+          "node_id": "0624",
+          "start_index": 280,
+          "end_index": 281
+        }
+      ]
+    },
+    {
+      "title": "Appendix 4: Uniform capital allowances",
+      "node_id": "0625",
+      "start_index": 281,
+      "end_index": 298,
+      "nodes": [
+        {
+          "title": "Uniform capital allowance  UCA  concepts",
+          "node_id": "0626",
+          "start_index": 281,
+          "end_index": 282
+        },
+        {
+          "title": "Small business entities",
+          "node_id": "0627",
+          "start_index": 282,
+          "end_index": 282
+        },
+        {
+          "title": "Balancing adjustment amounts",
+          "node_id": "0628",
+          "start_index": 282,
+          "end_index": 283
+        },
+        {
+          "title": "Deduction for decline in value of depreciating assets",
+          "node_id": "0629",
+          "start_index": 283,
+          "end_index": 284
+        },
+        {
+          "title": "Passenger vehicles",
+          "node_id": "0630",
+          "start_index": 284,
+          "end_index": 284
+        },
+        {
+          "title": "Deduction for environmental protection expenses",
+          "node_id": "0631",
+          "start_index": 284,
+          "end_index": 285
+        },
+        {
+          "title": "Deduction for project pools",
+          "node_id": "0632",
+          "start_index": 285,
+          "end_index": 288
+        },
+        {
+          "title": "Electricity connections and phone lines",
+          "node_id": "0633",
+          "start_index": 288,
+          "end_index": 288
+        },
+        {
+          "title": "Hire-purchase agreements",
+          "node_id": "0634",
+          "start_index": 288,
+          "end_index": 289
+        },
+        {
+          "title": "Landcare operations and certain related assets",
+          "node_id": "0635",
+          "start_index": 289,
+          "end_index": 293,
+          "nodes": [
+            {
+              "title": "Landcare operations",
+              "node_id": "0636",
+              "start_index": 289,
+              "end_index": 291
+            },
+            {
+              "title": "Water facilities",
+              "node_id": "0637",
+              "start_index": 291,
+              "end_index": 291
+            },
+            {
+              "title": "Fencing assets",
+              "node_id": "0638",
+              "start_index": 292,
+              "end_index": 292
+            },
+            {
+              "title": "Fodder storage assets",
+              "node_id": "0639",
+              "start_index": 292,
+              "end_index": 293
+            }
+          ]
+        },
+        {
+          "title": "Loss on the sale of a depreciating asset",
+          "node_id": "0640",
+          "start_index": 293,
+          "end_index": 293
+        },
+        {
+          "title": "Luxury car leases",
+          "node_id": "0641",
+          "start_index": 293,
+          "end_index": 295
+        },
+        {
+          "title": "Profit on the sale of a depreciating asset",
+          "node_id": "0642",
+          "start_index": 295,
+          "end_index": 295
+        },
+        {
+          "title": "The TOFA rules and UCA",
+          "node_id": "0643",
+          "start_index": 295,
+          "end_index": 295
+        },
+        {
+          "title": "Section 40  880 deduction",
+          "node_id": "0644",
+          "start_index": 295,
+          "end_index": 298,
+          "nodes": [
+            {
+              "title": "Immediate deductibility for start-up costs",
+              "node_id": "0645",
+              "start_index": 295,
+              "end_index": 296
+            },
+            {
+              "title": "Section 40  880 deduction – deduction over 5 years",
+              "node_id": "0646",
+              "start_index": 296,
+              "end_index": 298
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Appendix 5: Commercial debt forgiveness",
+      "node_id": "0647",
+      "start_index": 298,
+      "end_index": 304,
+      "nodes": [
+        {
+          "title": "About commercial debt forgiveness",
+          "node_id": "0648",
+          "start_index": 298,
+          "end_index": 299
+        },
+        {
+          "title": "Calculation of net forgiven amount",
+          "node_id": "0649",
+          "start_index": 299,
+          "end_index": 300
+        },
+        {
+          "title": "Application of total net forgiven amount",
+          "node_id": "0650",
+          "start_index": 300,
+          "end_index": 304,
+          "nodes": [
+            {
+              "title": "Application of total net forgiven amount (intro)",
+              "start_index": 300,
+              "end_index": 301,
+              "node_id": "0651"
+            },
+            {
+              "title": "Tax losses",
+              "node_id": "0652",
+              "start_index": 301,
+              "end_index": 301
+            },
+            {
+              "title": "Net capital losses",
+              "node_id": "0653",
+              "start_index": 301,
+              "end_index": 301
+            },
+            {
+              "title": "Undeducted revenue or capital expenditures",
+              "node_id": "0654",
+              "start_index": 301,
+              "end_index": 303
+            },
+            {
+              "title": "Cost bases of certain CGT assets",
+              "node_id": "0655",
+              "start_index": 303,
+              "end_index": 304,
+              "nodes": [
+                {
+                  "title": "Cost bases of certain CGT assets (intro)",
+                  "start_index": 303,
+                  "end_index": 304,
+                  "node_id": "0656"
+                },
+                {
+                  "title": "Consolidated and MEC groups",
+                  "node_id": "0657",
+                  "start_index": 304,
+                  "end_index": 304
+                },
+                {
+                  "title": "Intra-group debts",
+                  "node_id": "0658",
+                  "start_index": 304,
+                  "end_index": 304
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Appendix 6: Thin capitalisation and debt deduction creation rules",
+      "node_id": "0659",
+      "start_index": 305,
+      "end_index": 309,
+      "nodes": [
+        {
+          "title": "What is thin capitalisation?",
+          "node_id": "0660",
+          "start_index": 305,
+          "end_index": 305
+        },
+        {
+          "title": "Do the thin capitalisation rules apply?",
+          "node_id": "0661",
+          "start_index": 305,
+          "end_index": 305
+        },
+        {
+          "title": "Entities that are not affected by the rules",
+          "node_id": "0662",
+          "start_index": 305,
+          "end_index": 306
+        },
+        {
+          "title": "What are the debt deduction creation rules?",
+          "node_id": "0663",
+          "start_index": 306,
+          "end_index": 309,
+          "nodes": [
+            {
+              "title": "What are the debt deduction creation rules? (intro)",
+              "start_index": 306,
+              "end_index": 307,
+              "node_id": "0664"
+            },
+            {
+              "title": "Exemptions from the DDCR",
+              "node_id": "0665",
+              "start_index": 307,
+              "end_index": 307
+            },
+            {
+              "title": "Who can the DDCR apply to",
+              "node_id": "0666",
+              "start_index": 307,
+              "end_index": 309
+            }
+          ]
+        },
+        {
+          "title": "What if the thin capitalisation or debt deduction creation rules affect you this year?",
+          "node_id": "0667",
+          "start_index": 309,
+          "end_index": 309
+        },
+        {
+          "title": "What if the thin capitalisation and/or debt deduction creation rules are breached?",
+          "node_id": "0668",
+          "start_index": 309,
+          "end_index": 309
+        }
+      ]
+    },
+    {
+      "title": "Appendix 7: Taxation treatment PDFs and investors",
+      "node_id": "0669",
+      "start_index": 310,
+      "end_index": 312,
+      "nodes": [
+        {
+          "title": "How pooled development funds are taxed",
+          "node_id": "0670",
+          "start_index": 310,
+          "end_index": 311
+        },
+        {
+          "title": "Imputation",
+          "node_id": "0671",
+          "start_index": 311,
+          "end_index": 311
+        },
+        {
+          "title": "Tax offset for franking credits",
+          "node_id": "0672",
+          "start_index": 311,
+          "end_index": 311
+        },
+        {
+          "title": "Losses",
+          "node_id": "0673",
+          "start_index": 311,
+          "end_index": 312
+        },
+        {
+          "title": "How PDF shareholders are taxed",
+          "node_id": "0674",
+          "start_index": 312,
+          "end_index": 312
+        }
+      ]
+    },
+    {
+      "title": "Appendix 8: Personal services income",
+      "node_id": "0675",
+      "start_index": 312,
+      "end_index": 320,
+      "nodes": [
+        {
+          "title": "Appendix 8: Personal services income (intro)",
+          "start_index": 312,
+          "end_index": 313,
+          "node_id": "0676"
+        },
+        {
+          "title": "What is personal services income?",
+          "node_id": "0677",
+          "start_index": 313,
+          "end_index": 313
+        },
+        {
+          "title": "What is a personal services business?",
+          "node_id": "0678",
+          "start_index": 313,
+          "end_index": 313
+        },
+        {
+          "title": "What if you don't qualify as a PSB and the PSI rules apply?",
+          "node_id": "0679",
+          "start_index": 313,
+          "end_index": 314
+        },
+        {
+          "title": "Deductions limited when PSI rules apply",
+          "node_id": "0680",
+          "start_index": 314,
+          "end_index": 316,
+          "nodes": [
+            {
+              "title": "Certain car expenses",
+              "node_id": "0681",
+              "start_index": 314,
+              "end_index": 314
+            },
+            {
+              "title": "Superannuation contributions",
+              "node_id": "0682",
+              "start_index": 314,
+              "end_index": 315
+            },
+            {
+              "title": "Entity maintenance deductions",
+              "node_id": "0683",
+              "start_index": 315,
+              "end_index": 315
+            },
+            {
+              "title": "Rent, mortgage interest, rates and land tax",
+              "node_id": "0684",
+              "start_index": 315,
+              "end_index": 315
+            },
+            {
+              "title": "Payments to associates",
+              "node_id": "0685",
+              "start_index": 316,
+              "end_index": 316
+            }
+          ]
+        },
+        {
+          "title": "Additional PAYG withholding obligations",
+          "node_id": "0686",
+          "start_index": 316,
+          "end_index": 316
+        },
+        {
+          "title": "Treatment of attributed PSI on your income tax return",
+          "node_id": "0687",
+          "start_index": 316,
+          "end_index": 318,
+          "nodes": [
+            {
+              "title": "Example 21  attributed PSI treatment",
+              "node_id": "0688",
+              "start_index": 316,
+              "end_index": 318,
+              "nodes": [
+                {
+                  "title": "Example 21  attributed PSI treatment (intro)",
+                  "start_index": 316,
+                  "end_index": 317,
+                  "node_id": "0689"
+                },
+                {
+                  "title": "Income information",
+                  "node_id": "0690",
+                  "start_index": 317,
+                  "end_index": 317
+                },
+                {
+                  "title": "Expense information",
+                  "node_id": "0691",
+                  "start_index": 317,
+                  "end_index": 317
+                },
+                {
+                  "title": "Total profit or loss",
+                  "node_id": "0692",
+                  "start_index": 317,
+                  "end_index": 318,
+                  "nodes": [
+                    {
+                      "title": "Total profit or loss (intro)",
+                      "start_index": 317,
+                      "end_index": 318,
+                      "node_id": "0693"
+                    },
+                    {
+                      "title": "Complete item 14 Personal services income as follows:",
+                      "node_id": "0694",
+                      "start_index": 318,
+                      "end_index": 318
+                    }
+                  ]
+                },
+                {
+                  "title": "Profit or loss",
+                  "node_id": "0695",
+                  "start_index": 318,
+                  "end_index": 318
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Treatment of net PSI loss on your income tax return",
+          "node_id": "0696",
+          "start_index": 318,
+          "end_index": 320,
+          "nodes": [
+            {
+              "title": "Treatment of net PSI loss on your income tax return (intro)",
+              "start_index": 318,
+              "end_index": 319,
+              "node_id": "0697"
+            },
+            {
+              "title": "Example 22  company tax return (net PSI loss)",
+              "node_id": "0698",
+              "start_index": 319,
+              "end_index": 320,
+              "nodes": [
+                {
+                  "title": "Net profit (loss) is  $15,000  .",
+                  "node_id": "0699",
+                  "start_index": 319,
+                  "end_index": 319
+                },
+                {
+                  "title": "Income information",
+                  "node_id": "0700",
+                  "start_index": 319,
+                  "end_index": 319
+                },
+                {
+                  "title": "Expense information",
+                  "node_id": "0701",
+                  "start_index": 319,
+                  "end_index": 319
+                },
+                {
+                  "title": "Total profit or loss",
+                  "node_id": "0702",
+                  "start_index": 320,
+                  "end_index": 320
+                },
+                {
+                  "title": "Profit or loss",
+                  "node_id": "0703",
+                  "start_index": 320,
+                  "end_index": 320
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Appendix 9: General information",
+      "node_id": "0704",
+      "start_index": 321,
+      "end_index": 326,
+      "nodes": [
+        {
+          "title": "Simplified imputation system",
+          "node_id": "0705",
+          "start_index": 321,
+          "end_index": 323
+        },
+        {
+          "title": "Former simplified tax system taxpayers",
+          "node_id": "0706",
+          "start_index": 323,
+          "end_index": 323
+        },
+        {
+          "title": "Debt and equity rules",
+          "node_id": "0707",
+          "start_index": 323,
+          "end_index": 324
+        },
+        {
+          "title": "Foreign exchange gains and losses",
+          "node_id": "0708",
+          "start_index": 324,
+          "end_index": 325
+        },
+        {
+          "title": "General value shifting regime",
+          "node_id": "0709",
+          "start_index": 325,
+          "end_index": 325
+        },
+        {
+          "title": "International taxation – hybrid mismatch rules",
+          "node_id": "0710",
+          "start_index": 325,
+          "end_index": 326
+        },
+        {
+          "title": "Treatment of crypto assets",
+          "node_id": "0711",
+          "start_index": 326,
+          "end_index": 326
+        }
+      ]
+    },
+    {
+      "title": "Appendix 10: Small business depreciation deductions",
+      "node_id": "0712",
+      "start_index": 327,
+      "end_index": 334,
+      "nodes": [
+        {
+          "title": "Calculation 1  Deduction for assets and cost additions",
+          "node_id": "0713",
+          "start_index": 327,
+          "end_index": 328
+        },
+        {
+          "title": "Calculation 2  General small business pool",
+          "node_id": "0714",
+          "start_index": 328,
+          "end_index": 329,
+          "nodes": [
+            {
+              "title": "Calculation 2a: Opening pool balance",
+              "node_id": "0715",
+              "start_index": 328,
+              "end_index": 329,
+              "nodes": [
+                {
+                  "title": "Companies already using simplified depreciation rules",
+                  "node_id": "0716",
+                  "start_index": 328,
+                  "end_index": 328
+                },
+                {
+                  "title": "Companies that start to use simplified depreciation rules",
+                  "node_id": "0717",
+                  "start_index": 328,
+                  "end_index": 329
+                }
+              ]
+            },
+            {
+              "title": "Calculation 2b: Additions to the opening pool balance",
+              "node_id": "0718",
+              "start_index": 329,
+              "end_index": 329
+            },
+            {
+              "title": "Calculation 2c: Subtractions from the opening pool balance",
+              "node_id": "0719",
+              "start_index": 329,
+              "end_index": 329
+            }
+          ]
+        },
+        {
+          "title": "Calculation 3  Other depreciating assets",
+          "node_id": "0720",
+          "start_index": 329,
+          "end_index": 334,
+          "nodes": [
+            {
+              "title": "Calculation 3  Other depreciating assets (intro)",
+              "start_index": 329,
+              "end_index": 330,
+              "node_id": "0721"
+            },
+            {
+              "title": "Calculation 4  Ceasing to hold depreciating assets",
+              "node_id": "0722",
+              "start_index": 330,
+              "end_index": 331,
+              "nodes": [
+                {
+                  "title": "Calculation 4a Where an immediate deduction has been claimed",
+                  "node_id": "0723",
+                  "start_index": 330,
+                  "end_index": 331
+                },
+                {
+                  "title": "Calculation 4b Allocated to the general small business pool",
+                  "node_id": "0724",
+                  "start_index": 331,
+                  "end_index": 331
+                },
+                {
+                  "title": "Calculation 4c Other depreciating assets",
+                  "node_id": "0725",
+                  "start_index": 331,
+                  "end_index": 331
+                }
+              ]
+            },
+            {
+              "title": "Calculation 5  Closing pool balance",
+              "node_id": "0726",
+              "start_index": 331,
+              "end_index": 332
+            },
+            {
+              "title": "Worksheet: Small businesses using simplified depreciation",
+              "node_id": "0727",
+              "start_index": 332,
+              "end_index": 334,
+              "nodes": [
+                {
+                  "title": "Worksheet: Small businesses using simplified depreciation (intro)",
+                  "start_index": 332,
+                  "end_index": 333,
+                  "node_id": "0728"
+                },
+                {
+                  "title": "Our commitment to you",
+                  "node_id": "0729",
+                  "start_index": 333,
+                  "end_index": 334
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "a7c22eb6d7be9ce8464538c208282650e429beff58e5a6b407ca547e8110a861": [
+    {
+      "title": "Choose a method to complete your full BAS",
+      "node_id": "0000",
+      "start_index": 1,
+      "end_index": 1
+    },
+    {
+      "title": "Identify your accounting basis",
+      "node_id": "0001",
+      "start_index": 1,
+      "end_index": 1
+    },
+    {
+      "title": "Instructions for completing your BAS",
+      "node_id": "0002",
+      "start_index": 1,
+      "end_index": 1
+    },
+    {
+      "title": "Correcting GST errors",
+      "node_id": "0003",
+      "start_index": 1,
+      "end_index": 2
+    },
+    {
+      "title": "Making adjustments on your BAS",
+      "node_id": "0004",
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "title": "Choose a method to complete your full BAS",
+      "node_id": "0005",
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "title": "Calculation worksheet method",
+      "node_id": "0006",
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "title": "Accounts method",
+      "node_id": "0007",
+      "start_index": 2,
+      "end_index": 3
+    },
+    {
+      "title": "Identify your accounting basis",
+      "node_id": "0008",
+      "start_index": 3,
+      "end_index": 3
+    },
+    {
+      "title": "Accounting on a cash basis",
+      "node_id": "0009",
+      "start_index": 3,
+      "end_index": 3
+    },
+    {
+      "title": "Accounting on a non-cash basis (accruals)",
+      "node_id": "0010",
+      "start_index": 3,
+      "end_index": 3
+    },
+    {
+      "title": "Instructions for completing your BAS",
+      "node_id": "0011",
+      "start_index": 3,
+      "end_index": 4,
+      "nodes": [
+        {
+          "title": "Instructions for completing your BAS (intro)",
+          "start_index": 3,
+          "end_index": 4,
+          "node_id": "0012"
+        },
+        {
+          "title": "Step 1: Sales",
+          "node_id": "0013",
+          "start_index": 4,
+          "end_index": 4
+        },
+        {
+          "title": "Step 2: Calculating sales using the calculation worksheet",
+          "node_id": "0014",
+          "start_index": 4,
+          "end_index": 4
+        },
+        {
+          "title": "Step 3: Purchases",
+          "node_id": "0015",
+          "start_index": 4,
+          "end_index": 4
+        },
+        {
+          "title": "Step 4: Calculating purchases using the calculation worksheet",
+          "node_id": "0016",
+          "start_index": 4,
+          "end_index": 4
+        },
+        {
+          "title": "Step 5: Summary",
+          "node_id": "0017",
+          "start_index": 4,
+          "end_index": 4
+        },
+        {
+          "title": "Step 6: Check",
+          "node_id": "0018",
+          "start_index": 4,
+          "end_index": 4
+        },
+        {
+          "title": "GST rules for less common transactions",
+          "node_id": "0019",
+          "start_index": 4,
+          "end_index": 4
+        }
+      ]
+    },
+    {
+      "title": "Step 1: Sales",
+      "node_id": "0020",
+      "start_index": 4,
+      "end_index": 4
+    },
+    {
+      "title": "G1 total sales",
+      "node_id": "0021",
+      "start_index": 4,
+      "end_index": 5
+    },
+    {
+      "title": "What to report at G1",
+      "node_id": "0022",
+      "start_index": 5,
+      "end_index": 6
+    },
+    {
+      "title": "What not to report at G1",
+      "node_id": "0023",
+      "start_index": 6,
+      "end_index": 7
+    },
+    {
+      "title": "Export sales",
+      "node_id": "0024",
+      "start_index": 7,
+      "end_index": 7
+    },
+    {
+      "title": "Sales of excisable goods in bond",
+      "node_id": "0025",
+      "start_index": 7,
+      "end_index": 7
+    },
+    {
+      "title": "Other sales",
+      "node_id": "0026",
+      "start_index": 7,
+      "end_index": 8
+    },
+    {
+      "title": "G2 Export sales",
+      "node_id": "0027",
+      "start_index": 8,
+      "end_index": 8
+    },
+    {
+      "title": "What to report at G2",
+      "node_id": "0028",
+      "start_index": 8,
+      "end_index": 9
+    },
+    {
+      "title": "What not to report at G2",
+      "node_id": "0029",
+      "start_index": 9,
+      "end_index": 9
+    },
+    {
+      "title": "G3 Other GST-free sales",
+      "node_id": "0030",
+      "start_index": 9,
+      "end_index": 9
+    },
+    {
+      "title": "Food retailers",
+      "node_id": "0031",
+      "start_index": 9,
+      "end_index": 9
+    },
+    {
+      "title": "What to report at G3",
+      "node_id": "0032",
+      "start_index": 9,
+      "end_index": 10
+    },
+    {
+      "title": "What not to report at G3",
+      "node_id": "0033",
+      "start_index": 10,
+      "end_index": 10
+    },
+    {
+      "title": "Step 2: Calculating sales using the calculation worksheet",
+      "node_id": "0034",
+      "start_index": 10,
+      "end_index": 11
+    },
+    {
+      "title": "G4 Input-taxed sales",
+      "node_id": "0035",
+      "start_index": 11,
+      "end_index": 11
+    },
+    {
+      "title": "What to report at G4",
+      "node_id": "0036",
+      "start_index": 11,
+      "end_index": 11
+    },
+    {
+      "title": "What not to report at G4",
+      "node_id": "0037",
+      "start_index": 11,
+      "end_index": 11
+    },
+    {
+      "title": "G5 Subtotal  G2   G3   G4",
+      "node_id": "0038",
+      "start_index": 11,
+      "end_index": 12
+    },
+    {
+      "title": "G6 Total sales subject to GST",
+      "node_id": "0039",
+      "start_index": 12,
+      "end_index": 12
+    },
+    {
+      "title": "G7 Adjustments",
+      "node_id": "0040",
+      "start_index": 12,
+      "end_index": 12
+    },
+    {
+      "title": "G8 Total sales subject to GST after adjustments",
+      "node_id": "0041",
+      "start_index": 12,
+      "end_index": 12
+    },
+    {
+      "title": "G9 GST on sales",
+      "node_id": "0042",
+      "start_index": 12,
+      "end_index": 12
+    },
+    {
+      "title": "Step 3: Purchases",
+      "node_id": "0043",
+      "start_index": 12,
+      "end_index": 12
+    },
+    {
+      "title": "G10 Capital purchases",
+      "node_id": "0044",
+      "start_index": 12,
+      "end_index": 12
+    },
+    {
+      "title": "What to report at G10",
+      "node_id": "0045",
+      "start_index": 12,
+      "end_index": 13
+    },
+    {
+      "title": "What not to report at G10",
+      "node_id": "0046",
+      "start_index": 13,
+      "end_index": 13
+    },
+    {
+      "title": "Purchases for $1,000 or less",
+      "node_id": "0047",
+      "start_index": 13,
+      "end_index": 13
+    },
+    {
+      "title": "G11 Non-capital purchases",
+      "node_id": "0048",
+      "start_index": 13,
+      "end_index": 14
+    },
+    {
+      "title": "What to report at G11",
+      "node_id": "0049",
+      "start_index": 14,
+      "end_index": 14
+    },
+    {
+      "title": "Purchases and importations with special rules",
+      "node_id": "0050",
+      "start_index": 14,
+      "end_index": 15,
+      "nodes": [
+        {
+          "title": "Importations",
+          "node_id": "0051",
+          "start_index": 14,
+          "end_index": 15
+        },
+        {
+          "title": "Purchases of excisable goods in bond",
+          "node_id": "0052",
+          "start_index": 15,
+          "end_index": 15
+        }
+      ]
+    },
+    {
+      "title": "Step 4: Calculating purchases using the calculation worksheet",
+      "node_id": "0053",
+      "start_index": 15,
+      "end_index": 15
+    },
+    {
+      "title": "G12 Subtotal  G10   G11",
+      "node_id": "0054",
+      "start_index": 15,
+      "end_index": 15
+    },
+    {
+      "title": "G13 Purchases for making input-taxed sales",
+      "node_id": "0055",
+      "start_index": 16,
+      "end_index": 16,
+      "nodes": [
+        {
+          "title": "What to report at G13",
+          "node_id": "0056",
+          "start_index": 16,
+          "end_index": 16
+        },
+        {
+          "title": "Fringe benefits",
+          "node_id": "0057",
+          "start_index": 16,
+          "end_index": 16
+        }
+      ]
+    },
+    {
+      "title": "G14 Purchases without GST in the price",
+      "node_id": "0058",
+      "start_index": 16,
+      "end_index": 17,
+      "nodes": [
+        {
+          "title": "What to report at G14",
+          "node_id": "0059",
+          "start_index": 16,
+          "end_index": 17
+        }
+      ]
+    },
+    {
+      "title": "G15 Estimated purchases for private use or not income tax deductible",
+      "node_id": "0060",
+      "start_index": 17,
+      "end_index": 18,
+      "nodes": [
+        {
+          "title": "What to report at G15",
+          "node_id": "0061",
+          "start_index": 17,
+          "end_index": 18
+        }
+      ]
+    },
+    {
+      "title": "G16 Subtotal  G13   G14   G15",
+      "node_id": "0062",
+      "start_index": 18,
+      "end_index": 18
+    },
+    {
+      "title": "G17 Total purchases subject to GST",
+      "node_id": "0063",
+      "start_index": 18,
+      "end_index": 18
+    },
+    {
+      "title": "G18 Adjustments",
+      "node_id": "0064",
+      "start_index": 18,
+      "end_index": 18
+    },
+    {
+      "title": "G19 Total purchases subject to GST after adjustments",
+      "node_id": "0065",
+      "start_index": 18,
+      "end_index": 18
+    },
+    {
+      "title": "G20 GST on purchases",
+      "node_id": "0066",
+      "start_index": 18,
+      "end_index": 18
+    },
+    {
+      "title": "Step 5: Summary",
+      "node_id": "0067",
+      "start_index": 18,
+      "end_index": 18
+    },
+    {
+      "title": "1A GST on sales or GST instalment",
+      "node_id": "0068",
+      "start_index": 18,
+      "end_index": 19,
+      "nodes": [
+        {
+          "title": "1A GST on sales or GST instalment (intro)",
+          "start_index": 18,
+          "end_index": 19,
+          "node_id": "0069"
+        },
+        {
+          "title": "Monthly, quarterly and annually",
+          "node_id": "0070",
+          "start_index": 19,
+          "end_index": 19
+        },
+        {
+          "title": "Quarterly instalments",
+          "node_id": "0071",
+          "start_index": 19,
+          "end_index": 19
+        }
+      ]
+    },
+    {
+      "title": "1B GST on purchases",
+      "node_id": "0072",
+      "start_index": 19,
+      "end_index": 20,
+      "nodes": [
+        {
+          "title": "Monthly, quarterly and annual reporting methods",
+          "node_id": "0073",
+          "start_index": 19,
+          "end_index": 19
+        },
+        {
+          "title": "Quarterly instalments reporting method",
+          "node_id": "0074",
+          "start_index": 19,
+          "end_index": 20
+        }
+      ]
+    },
+    {
+      "title": "Step 6: Check",
+      "node_id": "0075",
+      "start_index": 20,
+      "end_index": 20
+    },
+    {
+      "title": "Check your BAS before lodging",
+      "node_id": "0076",
+      "start_index": 20,
+      "end_index": 20
+    },
+    {
+      "title": "Record keeping",
+      "node_id": "0077",
+      "start_index": 20,
+      "end_index": 21
+    },
+    {
+      "title": "GST rules for less common transactions",
+      "node_id": "0078",
+      "start_index": 21,
+      "end_index": 21
+    },
+    {
+      "title": "Correcting GST errors",
+      "node_id": "0079",
+      "start_index": 21,
+      "end_index": 22,
+      "nodes": [
+        {
+          "title": "What is a GST error",
+          "node_id": "0080",
+          "start_index": 21,
+          "end_index": 22
+        },
+        {
+          "title": "How to correct GST errors",
+          "node_id": "0081",
+          "start_index": 22,
+          "end_index": 22
+        },
+        {
+          "title": "Types of GST errors",
+          "node_id": "0082",
+          "start_index": 22,
+          "end_index": 22
+        },
+        {
+          "title": "Completing your BAS to correct GST errors",
+          "node_id": "0083",
+          "start_index": 22,
+          "end_index": 22
+        },
+        {
+          "title": "GST errors that can't be corrected on a later BAS",
+          "node_id": "0084",
+          "start_index": 22,
+          "end_index": 22
+        },
+        {
+          "title": "Incorrectly charged GST",
+          "node_id": "0085",
+          "start_index": 22,
+          "end_index": 22
+        }
+      ]
+    },
+    {
+      "title": "What is a GST error",
+      "node_id": "0086",
+      "start_index": 22,
+      "end_index": 22
+    },
+    {
+      "title": "About GST errors",
+      "node_id": "0087",
+      "start_index": 22,
+      "end_index": 23,
+      "nodes": [
+        {
+          "title": "Example: GST error",
+          "node_id": "0088",
+          "start_index": 22,
+          "end_index": 23
+        }
+      ]
+    },
+    {
+      "title": "What is not a GST error",
+      "node_id": "0089",
+      "start_index": 23,
+      "end_index": 23,
+      "nodes": [
+        {
+          "title": "Claiming a GST credit on a later BAS",
+          "node_id": "0090",
+          "start_index": 23,
+          "end_index": 23
+        },
+        {
+          "title": "GST adjustments",
+          "node_id": "0091",
+          "start_index": 23,
+          "end_index": 23
+        },
+        {
+          "title": "Incorrectly charged GST",
+          "node_id": "0092",
+          "start_index": 23,
+          "end_index": 23
+        }
+      ]
+    },
+    {
+      "title": "How to correct GST errors",
+      "node_id": "0093",
+      "start_index": 23,
+      "end_index": 24
+    },
+    {
+      "title": "Types of GST errors",
+      "node_id": "0094",
+      "start_index": 24,
+      "end_index": 24
+    },
+    {
+      "title": "Credit error",
+      "node_id": "0095",
+      "start_index": 24,
+      "end_index": 25,
+      "nodes": [
+        {
+          "title": "Credit error time limit",
+          "node_id": "0096",
+          "start_index": 24,
+          "end_index": 25,
+          "nodes": [
+            {
+              "title": "Example: 4-year period of review",
+              "node_id": "0097",
+              "start_index": 24,
+              "end_index": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Debit error",
+      "node_id": "0098",
+      "start_index": 25,
+      "end_index": 30,
+      "nodes": [
+        {
+          "title": "Debit error time limit",
+          "node_id": "0099",
+          "start_index": 25,
+          "end_index": 26,
+          "nodes": [
+            {
+              "title": "Example: debit error is within the debit error time limit",
+              "node_id": "0100",
+              "start_index": 25,
+              "end_index": 26
+            },
+            {
+              "title": "Example: debit error is outside the debit error time limit",
+              "node_id": "0101",
+              "start_index": 26,
+              "end_index": 26
+            }
+          ]
+        },
+        {
+          "title": "Debit error value limit",
+          "node_id": "0102",
+          "start_index": 26,
+          "end_index": 27
+        },
+        {
+          "title": "Single debit error",
+          "node_id": "0103",
+          "start_index": 27,
+          "end_index": 27,
+          "nodes": [
+            {
+              "title": "Example: a debit error that exceeds the debit error value limit",
+              "node_id": "0104",
+              "start_index": 27,
+              "end_index": 27
+            }
+          ]
+        },
+        {
+          "title": "Multiple debit errors",
+          "node_id": "0105",
+          "start_index": 27,
+          "end_index": 27,
+          "nodes": [
+            {
+              "title": "Example: net sum of the debit errors exceeds the debit error value limit",
+              "node_id": "0106",
+              "start_index": 27,
+              "end_index": 27
+            }
+          ]
+        },
+        {
+          "title": "Multiple debit and credit errors",
+          "node_id": "0107",
+          "start_index": 27,
+          "end_index": 29,
+          "nodes": [
+            {
+              "title": "Multiple debit and credit errors (intro)",
+              "start_index": 27,
+              "end_index": 28,
+              "node_id": "0108"
+            },
+            {
+              "title": "Example: net sum of the debit errors is within the debit error value limit",
+              "node_id": "0109",
+              "start_index": 28,
+              "end_index": 28
+            },
+            {
+              "title": "Summary of Mikaela's Tea House's GST errors",
+              "node_id": "0110",
+              "start_index": 28,
+              "end_index": 29,
+              "nodes": [
+                {
+                  "title": "Reporting period",
+                  "node_id": "0111",
+                  "start_index": 28,
+                  "end_index": 28
+                },
+                {
+                  "title": "Example: net sum of the debit errors is not within the debit error value limit",
+                  "node_id": "0112",
+                  "start_index": 28,
+                  "end_index": 29
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "GST groups",
+          "node_id": "0113",
+          "start_index": 29,
+          "end_index": 29,
+          "nodes": [
+            {
+              "title": "Example: GST groups",
+              "node_id": "0114",
+              "start_index": 29,
+              "end_index": 29
+            }
+          ]
+        },
+        {
+          "title": "Recklessness or intentional disregard of a GST law",
+          "node_id": "0115",
+          "start_index": 29,
+          "end_index": 30,
+          "nodes": [
+            {
+              "title": "Recklessness or intentional disregard of a GST law (intro)",
+              "start_index": 29,
+              "end_index": 29,
+              "node_id": "0116"
+            },
+            {
+              "title": "Example: intentional disregard of a GST law",
+              "node_id": "0117",
+              "start_index": 30,
+              "end_index": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Completing your BAS to correct GST errors",
+      "node_id": "0118",
+      "start_index": 30,
+      "end_index": 30
+    },
+    {
+      "title": "How to correct a GST error on your BAS",
+      "node_id": "0119",
+      "start_index": 30,
+      "end_index": 32,
+      "nodes": [
+        {
+          "title": "Example: rules for correcting GST errors",
+          "node_id": "0120",
+          "start_index": 30,
+          "end_index": 32
+        }
+      ]
+    },
+    {
+      "title": "GST errors that can't be corrected on a later BAS",
+      "node_id": "0121",
+      "start_index": 32,
+      "end_index": 33
+    },
+    {
+      "title": "When you can't correct an error on a later BAS",
+      "node_id": "0122",
+      "start_index": 33,
+      "end_index": 33
+    },
+    {
+      "title": "If you are subject to compliance activity",
+      "node_id": "0123",
+      "start_index": 33,
+      "end_index": 34,
+      "nodes": [
+        {
+          "title": "Example: GST errors can't be corrected due to compliance activity",
+          "node_id": "0124",
+          "start_index": 33,
+          "end_index": 34
+        },
+        {
+          "title": "Example: GST error can be corrected despite compliance activity",
+          "node_id": "0125",
+          "start_index": 34,
+          "end_index": 34
+        }
+      ]
+    },
+    {
+      "title": "If you have corrected the GST error in another reporting period",
+      "node_id": "0126",
+      "start_index": 34,
+      "end_index": 34
+    },
+    {
+      "title": "Revising a later lodged BAS",
+      "node_id": "0127",
+      "start_index": 34,
+      "end_index": 34
+    },
+    {
+      "title": "Incorrectly charged GST",
+      "node_id": "0128",
+      "start_index": 34,
+      "end_index": 35,
+      "nodes": [
+        {
+          "title": "Incorrectly charged GST",
+          "node_id": "0129",
+          "start_index": 34,
+          "end_index": 35
+        }
+      ]
+    },
+    {
+      "title": "Passed on GST",
+      "node_id": "0130",
+      "start_index": 35,
+      "end_index": 35
+    },
+    {
+      "title": "Reimbursing customers",
+      "node_id": "0131",
+      "start_index": 35,
+      "end_index": 35
+    },
+    {
+      "title": "Administration fee for reimbursing customers excess GST",
+      "node_id": "0132",
+      "start_index": 35,
+      "end_index": 36
+    },
+    {
+      "title": "Discretion to refund excess GST not reimbursed to customer",
+      "node_id": "0133",
+      "start_index": 36,
+      "end_index": 37,
+      "nodes": [
+        {
+          "title": "Requesting the discretion",
+          "node_id": "0134",
+          "start_index": 36,
+          "end_index": 36
+        },
+        {
+          "title": "Additional information required",
+          "node_id": "0135",
+          "start_index": 36,
+          "end_index": 37
+        },
+        {
+          "title": "How to apply",
+          "node_id": "0136",
+          "start_index": 37,
+          "end_index": 37
+        }
+      ]
+    },
+    {
+      "title": "Making adjustments on your BAS",
+      "node_id": "0137",
+      "start_index": 37,
+      "end_index": 38,
+      "nodes": [
+        {
+          "title": "About GST adjustments",
+          "node_id": "0138",
+          "start_index": 37,
+          "end_index": 37
+        },
+        {
+          "title": "When to make adjustments",
+          "node_id": "0139",
+          "start_index": 37,
+          "end_index": 38
+        },
+        {
+          "title": "Types of adjustments",
+          "node_id": "0140",
+          "start_index": 38,
+          "end_index": 38
+        },
+        {
+          "title": "Adjustment notes",
+          "node_id": "0141",
+          "start_index": 38,
+          "end_index": 38
+        },
+        {
+          "title": "How to make adjustments",
+          "node_id": "0142",
+          "start_index": 38,
+          "end_index": 38
+        }
+      ]
+    },
+    {
+      "title": "About GST adjustments",
+      "node_id": "0143",
+      "start_index": 38,
+      "end_index": 38
+    },
+    {
+      "title": "How GST adjustments work",
+      "node_id": "0144",
+      "start_index": 38,
+      "end_index": 39,
+      "nodes": [
+        {
+          "title": "Example: adjustment due to refunded sales",
+          "node_id": "0145",
+          "start_index": 38,
+          "end_index": 39
+        }
+      ]
+    },
+    {
+      "title": "When to make adjustments",
+      "node_id": "0146",
+      "start_index": 39,
+      "end_index": 39,
+      "nodes": [
+        {
+          "title": "When you need to make an adjustment",
+          "node_id": "0147",
+          "start_index": 39,
+          "end_index": 39
+        },
+        {
+          "title": "Adjustment events for sales",
+          "node_id": "0148",
+          "start_index": 39,
+          "end_index": 39,
+          "nodes": [
+            {
+              "title": "Working out adjustments for sales",
+              "node_id": "0149",
+              "start_index": 39,
+              "end_index": 39
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Adjustment events for purchases",
+      "node_id": "0150",
+      "start_index": 40,
+      "end_index": 40,
+      "nodes": [
+        {
+          "title": "Working out adjustments for purchases",
+          "node_id": "0151",
+          "start_index": 40,
+          "end_index": 40
+        }
+      ]
+    },
+    {
+      "title": "Sales and purchases not yet accounted for",
+      "node_id": "0152",
+      "start_index": 40,
+      "end_index": 40
+    },
+    {
+      "title": "Types of adjustments",
+      "node_id": "0153",
+      "start_index": 40,
+      "end_index": 40
+    },
+    {
+      "title": "Bad debt adjustment",
+      "node_id": "0154",
+      "start_index": 40,
+      "end_index": 41
+    },
+    {
+      "title": "Changes in creditable purpose",
+      "node_id": "0155",
+      "start_index": 41,
+      "end_index": 44,
+      "nodes": [
+        {
+          "title": "Adjustment periods",
+          "node_id": "0156",
+          "start_index": 41,
+          "end_index": 42
+        },
+        {
+          "title": "Working out adjustments for changes in creditable purpose",
+          "node_id": "0157",
+          "start_index": 42,
+          "end_index": 44,
+          "nodes": [
+            {
+              "title": "Working out adjustments for changes in creditable purpose (intro)",
+              "start_index": 42,
+              "end_index": 43,
+              "node_id": "0158"
+            },
+            {
+              "title": "Example: calculating an adjustment for a change in creditable purpose",
+              "node_id": "0159",
+              "start_index": 43,
+              "end_index": 44
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Annual apportionment adjustments",
+      "node_id": "0160",
+      "start_index": 44,
+      "end_index": 44,
+      "nodes": [
+        {
+          "title": "Before your annual apportionment adjustment",
+          "node_id": "0161",
+          "start_index": 44,
+          "end_index": 44
+        },
+        {
+          "title": "After your annual apportionment adjustment",
+          "node_id": "0162",
+          "start_index": 44,
+          "end_index": 44
+        }
+      ]
+    },
+    {
+      "title": "Third-party payments",
+      "node_id": "0163",
+      "start_index": 44,
+      "end_index": 45
+    },
+    {
+      "title": "Company mergers",
+      "node_id": "0164",
+      "start_index": 45,
+      "end_index": 45
+    },
+    {
+      "title": "Change to taxable sale",
+      "node_id": "0165",
+      "start_index": 45,
+      "end_index": 45
+    },
+    {
+      "title": "Purchases of going concerns",
+      "node_id": "0166",
+      "start_index": 45,
+      "end_index": 45
+    },
+    {
+      "title": "Unredeemed vouchers",
+      "node_id": "0167",
+      "start_index": 45,
+      "end_index": 45
+    },
+    {
+      "title": "Tradex scheme goods",
+      "node_id": "0168",
+      "start_index": 45,
+      "end_index": 45
+    },
+    {
+      "title": "GST registration",
+      "node_id": "0169",
+      "start_index": 45,
+      "end_index": 46,
+      "nodes": [
+        {
+          "title": "Registering for GST",
+          "node_id": "0170",
+          "start_index": 45,
+          "end_index": 46
+        },
+        {
+          "title": "Cancelling your GST registration",
+          "node_id": "0171",
+          "start_index": 46,
+          "end_index": 46
+        }
+      ]
+    },
+    {
+      "title": "Gross-up clauses",
+      "node_id": "0172",
+      "start_index": 46,
+      "end_index": 46
+    },
+    {
+      "title": "Adjustment notes",
+      "node_id": "0173",
+      "start_index": 46,
+      "end_index": 47
+    },
+    {
+      "title": "How to make adjustments",
+      "node_id": "0174",
+      "start_index": 47,
+      "end_index": 54,
+      "nodes": [
+        {
+          "title": "Accounts method",
+          "node_id": "0175",
+          "start_index": 47,
+          "end_index": 47
+        },
+        {
+          "title": "Calculation worksheet method",
+          "node_id": "0176",
+          "start_index": 47,
+          "end_index": 47
+        },
+        {
+          "title": "Record your adjustments",
+          "node_id": "0177",
+          "start_index": 47,
+          "end_index": 47
+        },
+        {
+          "title": "Worked example",
+          "node_id": "0178",
+          "start_index": 47,
+          "end_index": 54,
+          "nodes": [
+            {
+              "title": "Worked example (intro)",
+              "start_index": 47,
+              "end_index": 48,
+              "node_id": "0179"
+            },
+            {
+              "title": "Step 1",
+              "node_id": "0180",
+              "start_index": 48,
+              "end_index": 49,
+              "nodes": [
+                {
+                  "title": "Example: sales worksheet",
+                  "node_id": "0181",
+                  "start_index": 48,
+                  "end_index": 48
+                },
+                {
+                  "title": "Sales worksheet",
+                  "node_id": "0182",
+                  "start_index": 48,
+                  "end_index": 49,
+                  "nodes": [
+                    {
+                      "title": "Sales worksheet (intro)",
+                      "start_index": 48,
+                      "end_index": 49,
+                      "node_id": "0183"
+                    },
+                    {
+                      "title": "Notes:",
+                      "node_id": "0184",
+                      "start_index": 49,
+                      "end_index": 49
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Step 2",
+              "node_id": "0185",
+              "start_index": 49,
+              "end_index": 49
+            },
+            {
+              "title": "Step 3",
+              "node_id": "0186",
+              "start_index": 49,
+              "end_index": 50,
+              "nodes": [
+                {
+                  "title": "Example: purchases worksheet",
+                  "node_id": "0187",
+                  "start_index": 49,
+                  "end_index": 49
+                },
+                {
+                  "title": "Purchases worksheet",
+                  "node_id": "0188",
+                  "start_index": 49,
+                  "end_index": 50,
+                  "nodes": [
+                    {
+                      "title": "Purchases worksheet (intro)",
+                      "start_index": 49,
+                      "end_index": 50,
+                      "node_id": "0189"
+                    },
+                    {
+                      "title": "Notes:",
+                      "node_id": "0190",
+                      "start_index": 50,
+                      "end_index": 50
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Step 4",
+              "node_id": "0191",
+              "start_index": 50,
+              "end_index": 50
+            },
+            {
+              "title": "Step 5",
+              "node_id": "0192",
+              "start_index": 50,
+              "end_index": 51,
+              "nodes": [
+                {
+                  "title": "Example: bad debts worksheet",
+                  "node_id": "0193",
+                  "start_index": 50,
+                  "end_index": 50
+                },
+                {
+                  "title": "Bad debts worksheet",
+                  "node_id": "0194",
+                  "start_index": 50,
+                  "end_index": 51
+                }
+              ]
+            },
+            {
+              "title": "Step 6",
+              "node_id": "0195",
+              "start_index": 51,
+              "end_index": 51
+            },
+            {
+              "title": "Step 7",
+              "node_id": "0196",
+              "start_index": 51,
+              "end_index": 52,
+              "nodes": [
+                {
+                  "title": "Example: adjustments for change in extent of creditable purpose",
+                  "node_id": "0197",
+                  "start_index": 51,
+                  "end_index": 52
+                },
+                {
+                  "title": "Creditable purpose worksheet",
+                  "node_id": "0198",
+                  "start_index": 52,
+                  "end_index": 52,
+                  "nodes": [
+                    {
+                      "title": "Notes:",
+                      "node_id": "0199",
+                      "start_index": 52,
+                      "end_index": 52
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Step 8",
+              "node_id": "0200",
+              "start_index": 52,
+              "end_index": 52
+            },
+            {
+              "title": "Step 9",
+              "node_id": "0201",
+              "start_index": 52,
+              "end_index": 52
+            },
+            {
+              "title": "Step 10",
+              "node_id": "0202",
+              "start_index": 53,
+              "end_index": 53
+            },
+            {
+              "title": "Step 11",
+              "node_id": "0203",
+              "start_index": 53,
+              "end_index": 54,
+              "nodes": [
+                {
+                  "title": "Example: adjustments summary worksheet",
+                  "node_id": "0204",
+                  "start_index": 53,
+                  "end_index": 53
+                },
+                {
+                  "title": "Adjustments summary worksheet",
+                  "node_id": "0205",
+                  "start_index": 53,
+                  "end_index": 54
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Step 12",
+      "node_id": "0206",
+      "start_index": 54,
+      "end_index": 54,
+      "nodes": [
+        {
+          "title": "Example: transferring to calculation worksheet",
+          "node_id": "0207",
+          "start_index": 54,
+          "end_index": 54
+        }
+      ]
+    },
+    {
+      "title": "Our commitment to you",
+      "node_id": "0208",
+      "start_index": 54,
+      "end_index": 54
+    },
+    {
+      "title": "Copyright notice",
+      "node_id": "0209",
+      "start_index": 54,
+      "end_index": 54
+    }
+  ]
+}
