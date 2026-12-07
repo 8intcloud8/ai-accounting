@@ -45,12 +45,25 @@ if ($env:OS -eq 'Windows_NT') {
     }
 }
 
+# Install folders, newest first: the classic installer (Programs\Python\Python3xx, or
+# Program Files for all users) and the Python install manager (Python\pythoncore-3.xx-64),
+# whose py/python commands are app aliases Codex often cannot run.
+$folders = @()
 if ($env:LOCALAPPDATA) {
-    $standard = Get-Item -Path (Join-Path $env:LOCALAPPDATA 'Programs/Python/Python*/python.exe') -ErrorAction SilentlyContinue
-    foreach ($exe in $standard) {
-        $path = Resolve-Python $exe.FullName
-        if ($path) { $path; return }
-    }
+    $folders += Join-Path $env:LOCALAPPDATA 'Python/pythoncore-3*/python.exe'
+    $folders += Join-Path $env:LOCALAPPDATA 'Programs/Python/Python3*/python.exe'
+}
+foreach ($root in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
+    if ($root) { $folders += Join-Path $root 'Python3*/python.exe' }
+}
+function Minor-Version($exe) {
+    $match = [regex]::Match($exe.Directory.Name, '3[.]?(\d+)')
+    if ($match.Success) { [int]$match.Groups[1].Value } else { 0 }
+}
+$installed = Get-Item -Path $folders -ErrorAction SilentlyContinue | Sort-Object -Descending { Minor-Version $_ }
+foreach ($exe in $installed) {
+    $path = Resolve-Python $exe.FullName
+    if ($path) { $path; return }
 }
 
 throw 'Codex could not locate a runnable Python 3.11 or newer.'

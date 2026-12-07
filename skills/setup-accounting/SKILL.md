@@ -17,7 +17,7 @@ If `ato-docs` is unavailable, follow [the bundled ATO workflow](../../references
 
 # Set up Accounting
 
-In the commands below, `<python>` means the working interpreter for this session. On Mac and Linux, use `python3`. On Windows, run the bundled `../../scripts/find_python.ps1` in PowerShell and substitute the absolute path it returns. Use PowerShell's call operator with quoted paths, for example `& "<python path>" "<script path>" status`. If the discovery script cannot run, probe `py -3` and `python` separately, then check the installer's `accounting-mcp/python-path.txt` under `CODEX_HOME` (default `~/.codex`) and the Python install folders before stopping.
+In the commands below, `<python>` means the working interpreter for this session. On Mac and Linux, use `python3`. On Windows, run the bundled finder as `powershell -NoProfile -ExecutionPolicy Bypass -File "<absolute path to ../../scripts/find_python.ps1>"` (Windows blocks running `.ps1` files directly by default) and substitute the absolute path it prints. It also finds Python from the newer Python install manager (`%LOCALAPPDATA%\Python\pythoncore-3.*`), whose `py`/`python` commands Codex often cannot run. Use PowerShell's call operator with quoted paths, for example `& "<python path>" "<script path>" status`. If the discovery script cannot run, probe `py -3` and `python` separately, then check the installer's `accounting-mcp/python-path.txt` under `CODEX_HOME` (default `~/.codex`) and the Python install folders before stopping.
 
 ## Check the computer first
 
@@ -25,7 +25,7 @@ Before any question, run `<python> ../../scripts/check_environment.py status` (p
 
 - `python_ok` false: report the Python version found and that 3.11 or newer is required. If Python launches but the setup helper fails, report the helper error. If no verified interpreter can be launched on Windows, say that Codex cannot reach Python and ask the user to fully quit (including the system-tray icon), reopen, and retry. A failed command does not establish that Python is missing.
 - `missing_packages` not empty, `windows_servers_ok` false or `old_plugins` not empty: give its message and ask "OK to fix?" On a yes, run `<python> ../../scripts/check_environment.py install`. It needs the internet, writes to a private folder in the Codex home and removes the old plugins with the Codex command, so request approval for that one command. If it fails, pass on its message. When it returns `restart_codex` true, tell the user to quit and reopen Codex, then continue.
-- `email_ready` false: give the Node message once. Email search and save stay unavailable until Node is installed; continue with everything else.
+- `xero_ready` false: give the Node message once, only if the user wants Xero. Gmail invoices do not need Node; continue with everything else.
 - `ready` true: say nothing about the check and continue.
 
 Never install anything into the system Python, and never ask the user to open a terminal.
