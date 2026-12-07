@@ -9,8 +9,7 @@ computer; nothing is lodged.
 | Skill | What it does |
 |---|---|
 | setup-accounting | Computer check, accounting folder, business name and type |
-| tax-intake | GST, BAS and tax-return questions, asked once |
-| manage-accounting | Walks a BAS or tax period step by step; shows the BAS view |
+| manage-accounting | Checks missing evidence, guides the BAS or return workflow and shows the BAS view |
 | extract-bankstatements | Reads bank statements (CSV, Excel, PDF) |
 | search-email-invoices | Finds Gmail bills and receipts and saves the ones picked |
 | extract-invoices | Reads saved bills, invoices and receipts |

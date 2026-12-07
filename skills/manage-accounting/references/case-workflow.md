@@ -4,7 +4,7 @@ Codex is the agent executing tools; these Python helpers persist state and retur
 
 ## Workspace and period
 
-Reuse the explicitly selected workspace, business and dates. Resolve dates from confirmed reporting frequency. If no workspace is selected, setup-accounting owns its selection. Never treat a test database as production. Use the user's requested goal; BAS and tax use the same ledger. Progress is read from the ledger's `workflow-status` problems, never from a separate checklist. Memory lives at `<folder>/db/memory.db`; ledger remains `<folder>/db/accounting.db`.
+Reuse the explicitly selected workspace, business and dates. Resolve dates from confirmed reporting frequency. If no workspace is selected, setup-accounting owns its selection. Never treat a test database as production. Use the user's requested goal; BAS and tax use the same ledger. Use the ledger's `workflow-status` for BAS progress. For an annual return, use the evidence and annual reviews for that income year. Memory lives at `<folder>/db/memory.db`; ledger remains `<folder>/db/accounting.db`.
 
 ## Learn from the user
 
@@ -18,7 +18,7 @@ Memory is for facts about the business and the user's answers only. Never save w
 
 ## Execute and verify
 
-Follow the loop in SKILL.md: run the skill for the first worker problem, re-read problems, continue. Intake owns missing questions; document collection uses search-email-invoices as needed; review-invoices is optional housekeeping and never blocks the BAS; imports preserve source rows; allocation and classification use evidence; matching records links; reconciliation checks statement coverage; the draft routes to prepare-bas or prepare-tax-report. Each skill retains its approvals and presentation contract. A draft may contain disclosed blockers; completion means the requested draft was produced, never that it is lodgment-ready. Do not lodge or post inferred entries without required approval.
+Follow the loop in SKILL.md: run the skill for the first worker problem, re-read problems, continue. Check missing facts in the current workflow using [tax evidence](../../../references/tax-evidence.md); document collection uses search-email-invoices as needed; review-invoices is optional housekeeping and never blocks the BAS; imports preserve source rows; allocation and classification use evidence; matching records links; reconciliation checks statement coverage; the draft routes to prepare-bas or prepare-tax-report. Each skill retains its approvals and presentation contract. A draft may contain disclosed blockers; completion means the requested draft was produced, never that it is lodgment-ready. Do not lodge or post inferred entries without required approval.
 
 ## Handoff
 

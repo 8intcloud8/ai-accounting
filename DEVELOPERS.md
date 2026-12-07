@@ -34,9 +34,8 @@ ai-accounting/
 |---|---|
 | setup-accounting | Workspace and business setup |
 | ato-docs | Research official ATO guidance with citations and year/entity checks |
-| tax-intake | BAS scope and tax-return intake questions; coverage validation pending |
 | setup-xero-mcp | Optional Xero OAuth setup and automatically refreshed MCP connection |
-| manage-accounting | Resume a period, show the BAS view and what is outstanding |
+| manage-accounting | Resume a BAS or tax period, check missing evidence and show the BAS view |
 | search-email-invoices | Find Gmail documents |
 | review-invoices | Review duplicates and non-invoices; quarantine approved files |
 | upload-invoices-drive | Store invoices in Google Drive invoices/YYYY-MM folders |

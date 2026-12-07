@@ -85,13 +85,14 @@ Just say what you want:
 - "Do my BAS for July to September"
 - "Prepare my tax return"
 
+For BAS or a tax return, AI Accounting checks your saved records and asks only for the missing facts or documents for that period.
+
 ## Included skills
 
 | Skill | What it does |
 | --- | --- |
 | [`setup-accounting`](skills/setup-accounting/SKILL.md) | Set up your accounting folder and business profile. |
-| [`manage-accounting`](skills/manage-accounting/SKILL.md) | Guide you through bookkeeping and review for a BAS or tax period. |
-| [`tax-intake`](skills/tax-intake/SKILL.md) | Ask for missing details and records needed for BAS or income tax. |
+| [`manage-accounting`](skills/manage-accounting/SKILL.md) | Check what's missing and guide you through bookkeeping and review for a BAS or tax period. |
 | [`extract-bankstatements`](skills/extract-bankstatements/SKILL.md) | Combine bank statements into a standard CSV and an Excel review workbook. |
 | [`search-email-invoices`](skills/search-email-invoices/SKILL.md) | Find bills and receipts in Gmail and save the documents you select. |
 | [`review-invoices`](skills/review-invoices/SKILL.md) | Review invoice folders for duplicates and suggest which evidence to keep. |

@@ -21,7 +21,7 @@ On Windows, run every `python3` command in this skill as `py -3` (or `python` if
 
 
 
-Resolve entity and financial-year dates. Run `../../scripts/accounting_store.py tax-report --start YYYY-MM-DD --end YYYY-MM-DD` against the selected workspace. Show account balances, unresolved classifications and saved CSV/JSON.
+Resolve entity and financial-year dates. Reuse the saved evidence checklist. If key facts are missing, use the income tax section of [tax evidence](../../references/tax-evidence.md) in this workflow. Run `../../scripts/accounting_store.py tax-report --start YYYY-MM-DD --end YYYY-MM-DD` against the selected workspace. Show account balances, unresolved classifications and saved CSV/JSON.
 
 The result also has `tax_return`: each account's year total on its return label (sole trader: business schedule P8; company: item 6), from the 2026 ATO instructions in the ATO library, and `tax_return_workbook`, an Excel file with the labels to copy into the return and the accounts behind them. Show the labels and totals in the chat, then go through every `checks` item with the user (for example consultants versus accountants, entertainment add-back, tax depreciation, car method). Pass on `warning` when present. Trusts and partnerships get no labels yet; say so.
 
@@ -66,19 +66,9 @@ per-run output.
 
 Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
 
-## Keep working; stop only when you need the user
+## Finish the annual workpaper
 
-Work autonomously: do the work, keep going, and stop only when you need the user.
-
-1. Commands that change the books return `next_step`. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask everything you need in that one message (numbered, each with your best answer from the records), and make `end_your_reply_with` the last line, word for word. If a command returned none, run `workflow-status --start --end` and decide the same way.
-2. Never show step numbers, step lists or progress summaries. The chat is the one place the user looks: results and decisions go there.
-3. Ask only for what only the user can give: facts, missing documents, and the OK to post. Never ask "shall I…" for work you can do.
-
-Never end a reply with a promise such as "I'll continue with…", "Next I'll…" or "I'll now…". Your turn has ended and nothing happens. Do that work now instead.
-
-Never call anything pending, blocked, under review or unresolved without saying in the same sentence what resolves it and who does it, for example: "$2.73 OpenAI GST is pending: check the invoice; an ARN means no credit, an ABN means claim it." When posting GST as pending, `gst.resolve` must say exactly that; the command refuses pending GST without it.
-
-When nothing is open, prepare the BAS draft and show it.
+Show the saved annual workpaper, open checks and the evidence needed to resolve them. Return the result to the calling workflow. Follow the requested income-year scope when an accounting command returns a BAS `next_step`.
 
 ## Passing input to commands
 

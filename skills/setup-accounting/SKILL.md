@@ -1,6 +1,6 @@
 ---
 name: setup-accounting
-description: Set up the computer and the accounting folder once (Python check, folder, business name and type). Tax questions belong to tax-intake.
+description: Set up the computer and the accounting folder once (Python check, folder, business name and type).
 ---
 
 ## Shared case memory
@@ -33,7 +33,7 @@ Never install anything into the system Python, and never ask the user to open a 
 
 
 
-Ask for the accounting folder, legal business name and entity type; make the stable business ID from the name. Reuse known details. Do not ask about GST, BAS or any other tax question: save `gst_registered` null and `gst_basis` unknown, and tax-intake asks them next. One business per workspace. Support AUD initially.
+Ask for the accounting folder, legal business name and entity type; make the stable business ID from the name. Reuse known details. Do not ask about GST, BAS or any other tax question: save `gst_registered` null and `gst_basis` unknown for a new profile. One business per workspace. Support AUD initially.
 
 Ask once for the root folder (the workspace); never ask for separate input or output folders. Setup creates inside it `bankstatements/` (user drops statements here), `invoices/` (bills, invoices, receipts), `output/` (all reports and exports, under `output/YYYY-MM-DD/reports/`), plus internal `db/`, `documents/` (verified copies) and `backups/`. Tell the user the three folder paths. Use `<python> ../../scripts/accounting_store.py --db <folder>/db/accounting.db setup-accounting --request <profile.json>`; paths are relative to this skill. Profile example:
 ```json
@@ -56,25 +56,7 @@ Never turn it on without a yes. To turn it off later: `<python> ../../scripts/en
 
 ## After setup
 
-Setup asks no tax questions. When the folder and profile are saved, go straight to tax-intake for GST, the BAS method and which BAS sections apply.
-
-## Showing transactions
-
-Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
-
-## Keep working; stop only when you need the user
-
-Work autonomously: do the work, keep going, and stop only when you need the user.
-
-1. Commands that change the books return `next_step`. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask everything you need in that one message (numbered, each with your best answer from the records), and make `end_your_reply_with` the last line, word for word. If a command returned none, run `workflow-status --start --end` and decide the same way.
-2. Never show step numbers, step lists or progress summaries. The chat is the one place the user looks: results and decisions go there.
-3. Ask only for what only the user can give: facts, missing documents, and the OK to post. Never ask "shall I…" for work you can do.
-
-Never end a reply with a promise such as "I'll continue with…", "Next I'll…" or "I'll now…". Your turn has ended and nothing happens. Do that work now instead.
-
-Never call anything pending, blocked, under review or unresolved without saying in the same sentence what resolves it and who does it, for example: "$2.73 OpenAI GST is pending: check the invoice; an ARN means no credit, an ABN means claim it." When posting GST as pending, `gst.resolve` must say exactly that; the command refuses pending GST without it.
-
-When nothing is open, prepare the BAS draft and show it.
+Setup asks no tax questions. After saving the folder and profile, resume the requested BAS or return workflow in manage-accounting if the user requested tax work. Pass the requested task, entity and period.
 
 ## Passing input to commands
 

@@ -29,6 +29,7 @@ class BasDashboardTests(unittest.TestCase):
         self.assertEqual(steps["BAS draft"]["state"], "blocked")
         self.assertEqual(steps["BAS draft"]["request"], "")
         self.assertTrue(steps["Payroll and BAS items"]["needs_user"])
+        self.assertIn("$manage-accounting", steps["Payroll and BAS items"]["request"])
         self.assertIn("questions to answer", steps["Payroll and BAS items"]["lines"][0])
         self.assertIn(f"{START} to {END}", data["continue_request"])
 

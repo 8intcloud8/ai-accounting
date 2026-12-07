@@ -28,7 +28,7 @@ STEP_NAMES = ("Setup", "Bank statements", "Invoices", "Transactions",
 BAS_STEP = len(STEP_NAMES)
 # What to paste into Codex to clear each kind of open problem.
 REQUESTS = {
-    "intake_question": "$tax-intake Ask me the open questions for my BAS, {period}.",
+    "intake_question": "$manage-accounting Ask me the open questions for my BAS, {period}.",
     "bank_missing": "$extract-bankstatements Import the bank statements in bankstatements/ for {period}.",
     "statements_unread": "$extract-bankstatements Import the new bank statements in bankstatements/ for {period}.",
     "invoices_unread": "$extract-invoices Read the new invoices in invoices/ for {period}.",

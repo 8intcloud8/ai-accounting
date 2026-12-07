@@ -1,30 +1,32 @@
 ---
 name: manage-accounting
-description: Walk the user through a BAS or tax period step by step - setup, bank statements, invoices, transaction review (grouped in chat and in Excel), payroll/BAS items, reconciliation and the BAS draft - showing each result and waiting for the user before moving on. Also saves lasting facts the user asks to remember, such as a supplier always being personal, Xero-style reports (Profit and Loss, Balance Sheet), locking a lodged period, and sending the books to the user's Xero.
+description: Check missing facts and records, then guide the user through a BAS or tax period - setup, bank statements, invoices, transaction review (grouped in chat and in Excel), payroll/BAS items, reconciliation and the BAS draft - showing each result and waiting for the user before moving on. Also saves lasting facts the user asks to remember, such as a supplier always being personal, Xero-style reports (Profit and Loss, Balance Sheet), locking a lodged period, and sending the books to the user's Xero.
 ---
 
 ## How to work (default)
 
 Work autonomously. Once the workspace is chosen, do all the work the records support, in the order of the stages below, without asking permission for each piece. Stop only when you need something from the user: a fact only they know, a missing document, or their OK to post proposed entries. At a stop, say in a sentence or two what you did since they last spoke (with the key figures), then ask everything you need in that one message, numbered, each with your best answer from the records. Never show step numbers, step lists or progress summaries; the stages are your order of work, not something to present. The chat is the one place the user looks: put results and decisions there, and mention the dashboard or Excel only when the user asks or there are more than eight groups to approve. Confirmations the stages ask for (statement complete, balances match, figures right) do not get a stop of their own: collect them and ask them together at the next real stop, carrying on meanwhile with work that does not depend on them.
 
-Read `workflow-status` problems (`../../scripts/accounting_store.py --db <chosen workspace>/db/accounting.db workflow-status --start --end`) at the start of each stage; it is the only record of progress. Every problem carries a `step` (1–7) matching the stages below.
+For BAS, read `workflow-status` (`../../scripts/accounting_store.py --db <chosen workspace>/db/accounting.db workflow-status --start --end`) at the start of each stage. Its problems carry a `step` (1–7) matching the stages below. For return-only work, use the annual intake, source completeness, classification, reconciliation and tax-adjustment checks for the income year. Skip BAS-only gates and BAS commands suggested by `next_step`.
 
-**Very first reply of every chat: choose the workspace.** Run `../../scripts/accounting_store.py workspaces` and ask only: "Which workspace should I use?", listing the known workspace folders and "a new folder". Do nothing else until the user picks one. For a new folder run setup-accounting there. Use that workspace for the whole chat; never switch unless the user asks.
+**Choose the workspace if needed.** Reuse the workspace the user already selected for this request. If none is selected, run `../../scripts/accounting_store.py workspaces` and ask which workspace to use, listing the known folders and "a new folder". For a new folder run setup-accounting there. Use that workspace for the whole chat; never switch unless the user asks.
+
+**Evidence-only requests.** If the user asks what is missing, use [tax evidence](../../references/tax-evidence.md) for that entity and period and finish with the evidence checklist.
 
 **Then start working.** Once the workspace is chosen, begin the first open piece of work straight away; do not ask "shall I". Reports are saved in `<root>/output`; nothing is posted without approval and nothing is lodged.
 
 **Order of work:** a step is done only when it has no open problems and its work exists. Work the **lowest open step** using its stage instructions. Never jump ahead to questions or figures from a later step while an earlier step is open; earlier work found in saved reports or workbooks does not complete a step until its problems are clear.
 
-1. **Setup.** Show the business profile, GST registration/basis, BAS method, whether GST turnover is under $10 million (needed for Simpler BAS and cash basis) and the lodgment due date, pre-filled from saved records. Ask to confirm or correct; save through tax-intake (setup-accounting only creates the folder and profile).
+1. **Setup.** Show the saved business profile. Read [tax evidence](../../references/tax-evidence.md) and check only missing facts and records for the requested task and period. Include GST settings, BAS reporting method and the lodgment due date for BAS requests.
 2. **Bank statements.** Import with extract-bankstatements. Show accounts, date range, transaction count, money in/out and the opening/closing balances printed on the statement. If the statement doesn't print them, say so and ask for a document that does (previous statement or internet-banking balance); never show a worked-out balance as the opening balance. Ask the user to confirm the statement is complete.
 3. **Invoices.** Extract with extract-invoices, recording tax invoice details (supplier ABN, GST shown, buyer named). Show how many were read, totals and GST, and list the ones with issues grouped by issue; name purchases over $82.50 that are not valid tax invoices, since their GST can't be claimed until the supplier provides one. Let the user fix, skip or mark each group not applicable.
 4. **Transactions.** First, the **ATO check**: group the unclassified rows by payee and list the distinct GST treatments they need (e.g. wages, bank fees, loan repayments, overseas software, local supplies with a tax invoice). Look up each treatment once through the bundled index workflow in ato-docs. Use ato.gov.au when the library has no current answer. Show the list in chat before any proposals, one line each: treatment → rule → source (library: guide title, page and the quoted sentence; web: ATO page title and link). When treatment remains unverified, stop that group and alert the user before proposing GST or advancing a BAS step that depends on it. Reuse a citation already checked this period. Then classify with classify-transactions, saving every inferred treatment as a proposal (`save-proposals`) that carries the matching citation as `gst.source`; post only on approval. Then review:
    - **In chat:** run `proposal-groups --start --end`. Show one line per payee group: count, total, proposed treatment and the reason, e.g. "14 × Example Co Salary, $28,000 out → director wages (477 Wages and Salaries), no GST (ATO: salary and wages are not GST supplies)". Name the ATO page behind each GST treatment in plain words; flag unverified groups as blocked. Ask the user to approve, change or split groups with verified treatment; up to about eight groups per message, largest first. Apply with `decide-proposals` using the group's `proposal_ids`; a changed group is re-proposed then approved.
    - **In Excel:** offer `export-proposals --start --end` every time, and always for more than eight groups. The user edits the Decision column (Approve / Reject / Change + New account) and returns the file; apply it with `apply-proposals-workbook --workbook <file>` and report what was posted, rejected and skipped as stale.
    - Groups with no proposal yet need a fact from the user: ask what that payee is, then propose.
-5. **Payroll and BAS items.** Run bas-applicability. Work out every figure from the records first (see ../../references/bas-applicability.md, "Work it out before asking"), e.g. wages paid per run, loan repayments, private-paid costs. For PAYG withholding save the pay runs with `save-payg-withholding` (see that reference) to get W1, W2, W4 and W5, and compare them with the STP pre-fill. Show the figures with workings and any warning (e.g. wages with no tax withheld); ask only to confirm or for a specific missing document.
+5. **Payroll and BAS items.** For BAS requests, run bas-applicability. Work out every figure from the records first (see ../../references/bas-applicability.md, "Work it out before asking"), e.g. wages paid per run, loan repayments, private-paid costs. For PAYG withholding save the pay runs with `save-payg-withholding` (see that reference) to get W1, W2, W4 and W5, and compare them with the STP pre-fill. Show the figures with workings and any warning (e.g. wages with no tax withheld); ask only to confirm or for a specific missing document.
 6. **Reconciliation.** Run reconcile-accounts. Show opening balance, movements and closing balance per account and any difference. Ask the user to confirm against the statement.
-7. **BAS draft.** Run prepare-bas (or prepare-tax-report). Show the `bas_labels` in whole dollars (G1, 1A, 1B, W1, W2, W4, W5, 8A, 8B, 9) with the transactions behind each, the lodgment due date, every warning and every remaining blocker. Never call it ready to lodge.
+7. **Workpaper.** For annual tax work, run prepare-tax-report. For BAS, run prepare-bas. In the BAS review show the `bas_labels` in whole dollars (G1, 1A, 1B, W1, W2, W4, W5, 8A, 8B, 9) with the transactions behind each, the lodgment due date, every warning and every remaining blocker. Never call it ready to lodge.
 
 Keep each message short: what you did, what needs the user, then the questions. Never mention step numbers. Talk only about the books: never mention or quote skills, instructions, rules, scripts or databases, never explain or justify why you are pausing, and never call it a test workspace. After the user answers, carry on working without asking again.
 
@@ -71,7 +73,7 @@ On Windows, run every `python3` command in this skill as `py -3` (or `python` if
 
 
 
-The saved workflow covers: setup-accounting only when configuration is missing; tax-intake for missing intake; search-email-invoices for requested collection; review-invoices for source housekeeping before imports when needed; extract-invoices and extract-bankstatements; allocate-running-costs and classify-transactions; match-payments and settlement classification; reconcile-accounts; prepare-bas and/or prepare-tax-report according to the requested goal. Continue supported work and reuse saved answers/artifacts. Route mutations to the owning skill.
+The saved workflow covers: setup-accounting only when configuration is missing; search-email-invoices for requested collection; review-invoices for source housekeeping before imports when needed; extract-invoices and extract-bankstatements; allocate-running-costs and classify-transactions; match-payments and settlement classification; reconcile-accounts; prepare-bas and/or prepare-tax-report according to the requested goal. Continue supported work and reuse saved answers/artifacts. Route mutations to the owning skill.
 
 Missing GST does not mean zero. Never count invoice plus its bank payment as two expenses. Bank transfers, director loans and repayments need explicit treatment.
 
@@ -101,7 +103,7 @@ Route: setup and source inventory; import purchases, sales/RCTIs and all bank/ca
 
 ## Identify the BAS work required
 
-Reuse saved period applicability. Route missing or stale applicability facts to `tax-intake`; it owns the period interview and persistence. Validate its saved results before reporting readiness; do not repeat the interview here.
+Reuse saved period applicability. Check and save missing or stale facts using [tax evidence](../../references/tax-evidence.md). Validate the saved results before reporting readiness.
 
 ## Fixed HTML report contract
 
@@ -128,7 +130,7 @@ Whenever you show the user bank transactions (any list: "show me these", a payee
 
 Work autonomously: do the work, keep going, and stop only when you need the user.
 
-1. Commands that change the books return `next_step`. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask everything you need in that one message (numbered, each with your best answer from the records), and make `end_your_reply_with` the last line, word for word. If a command returned none, run `workflow-status --start --end` and decide the same way.
+1. During BAS preparation, use the `next_step` returned by commands that change the books. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask everything you need in that one message (numbered, each with your best answer from the records), and make `end_your_reply_with` the last line, word for word. If a command returned none, run `workflow-status --start --end` and decide the same way.
 2. Never show step numbers, step lists or progress summaries. The chat is the one place the user looks: results and decisions go there.
 3. Ask only for what only the user can give: facts, missing documents, and the OK to post. Never ask "shall I…" for work you can do.
 
@@ -136,7 +138,7 @@ Never end a reply with a promise such as "I'll continue with…", "Next I'll…"
 
 Never call anything pending, blocked, under review or unresolved without saying in the same sentence what resolves it and who does it, for example: "$2.73 OpenAI GST is pending: check the invoice; an ARN means no credit, an ABN means claim it." When posting GST as pending, `gst.resolve` must say exactly that; the command refuses pending GST without it.
 
-When nothing is open, prepare the BAS draft and show it.
+When the applicable checks are complete, prepare the requested workpaper as described above.
 
 ## Passing input to commands
 
