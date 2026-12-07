@@ -1,5 +1,6 @@
 """Fresh install/package tests isolated from personal Codex settings."""
 
+import gzip
 import hashlib
 import io
 import json
@@ -123,7 +124,8 @@ class ReleaseTests(unittest.TestCase):
         )
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             prefix = "ai-accounting-main/ato-library/"
-            guides = json.loads(archive.read(prefix + "library.json"))["guides"]
+            self.assertNotIn(prefix + "library.json", archive.namelist())
+            guides = json.loads(gzip.decompress(archive.read(prefix + "search-index.json.gz")))["guides"]
             self.assertTrue(guides)
             sources = set()
             for guide in guides:
@@ -134,7 +136,7 @@ class ReleaseTests(unittest.TestCase):
                 sources.add(filename)
             self.assertEqual(sources, {
                 name for name in archive.namelist()
-                if name.startswith(prefix) and not name.endswith(("/", "/README.md", "/library.json", "/pageindex.json"))
+                if name.startswith(prefix) and not name.endswith(("/", "/README.md", "/search-index.json.gz", "/pageindex.json"))
             })
             if (ROOT / "ato-library/pageindex.json").is_file():
                 outlines = json.loads(archive.read(prefix + "pageindex.json"))

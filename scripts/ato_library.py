@@ -1,6 +1,6 @@
-"""ATO reference library shipped with the code: ATO guides (PDF, HTML, text) kept in the
-plugin's ato-library/ folder, their text extracted once into library.json. Offline word search and exact-quote checks for citations."""
+"""Offline word search and exact-quote checks for bundled ATO guides."""
 
+import gzip
 import hashlib
 import html.parser
 import json
@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 SUFFIXES = (".pdf", ".html", ".htm", ".txt", ".md")
 STALE_DAYS = 365
 SNIPPET_TOKENS = 40
-MANIFEST = "library.json"
+MANIFEST = "search-index.json.gz"
 OUTLINES = "pageindex.json"
 
 
@@ -29,9 +29,11 @@ def library_dir():
 
 def load():
     path = library_dir() / MANIFEST
-    if not path.exists():
-        return []
-    return json.loads(path.read_text(encoding="utf-8"))["guides"]
+    if path.is_file():
+        with gzip.open(path, "rt", encoding="utf-8") as index:
+            return json.load(index)["guides"]
+    legacy = path.with_name("library.json")
+    return json.loads(legacy.read_text(encoding="utf-8"))["guides"] if legacy.is_file() else []
 
 
 def _save(guides):
@@ -39,7 +41,8 @@ def _save(guides):
     folder.mkdir(parents=True, exist_ok=True)
     guides = sorted(guides, key=lambda g: (g["title"].lower(), g["sha256"]))
     tmp = folder / (MANIFEST + ".tmp")
-    tmp.write_text(json.dumps({"version": 1, "guides": guides}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    content = json.dumps({"version": 1, "guides": guides}, ensure_ascii=False, separators=(",", ":"))
+    tmp.write_bytes(gzip.compress(content.encode("utf-8"), mtime=0))
     tmp.replace(folder / MANIFEST)
 
 
@@ -162,7 +165,7 @@ def _iso(value, name):
 
 def add(file, title=None, url=None, issued=None, applies_from=None, applies_to=None):
     """Maintainer command: copy a guide into the code's ato-library/ and extract its pages
-    into library.json. Re-adding the same file updates its details."""
+    into the search index. Re-adding the same file updates its details."""
     source = Path(file).expanduser().resolve(strict=True)
     if url and not url.startswith("https://"):
         raise ValueError("url must be the https address the guide came from")
@@ -189,7 +192,7 @@ def add(file, title=None, url=None, issued=None, applies_from=None, applies_to=N
 
 
 def sync():
-    """Maintainer command: extract every guide file in ato-library/ not yet in library.json."""
+    """Maintainer command: extract every guide file in ato-library/ not yet indexed."""
     folder = library_dir()
     folder.mkdir(parents=True, exist_ok=True)
     known = {g["sha256"] for g in load()}

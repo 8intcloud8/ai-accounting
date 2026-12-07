@@ -27,7 +27,7 @@ def main():
         guide = guides[filename]
         path = folder / filename
         if hashlib.sha256(path.read_bytes()).hexdigest() != guide["sha256"]:
-            raise ValueError(f"{filename} does not match library.json. Update the library first.")
+            raise ValueError(f"{filename} does not match the ATO search index. Update the library first.")
         result = page_index_flash(path, summary=False, optimize=False)
         if result["toc_source"] in {"pages", "unreadable"} or not result["structure"]:
             raise ValueError(f"No section hierarchy found in {filename}")

@@ -273,7 +273,7 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
 
 <section aria-labelledby="ato">
   <h2 id="ato">The ATO library</h2>
-  <p>Guides in the plugin's <code>ato-library/</code> are added with <code>ato-add</code>, which extracts each page's text into <code>library.json</code>. Searches split pages into passages at their headings and rank them with SQLite full-text search (BM25, word stemming). Results carry the guide, page, a link that opens the PDF at that page, and warnings for stale guides or guides cited outside the period they cover.</p>
+  <p>Guides in the plugin's <code>ato-library/</code> are added with <code>ato-add</code>, which stores each page's text in the compressed search index. Searches split pages into passages at their headings and rank them with SQLite full-text search (BM25, word stemming). Results carry the guide, page, a link that opens the PDF at that page, and warnings for stale guides.</p>
 </section>
 
 <section aria-labelledby="layout">
@@ -284,7 +284,7 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
 ├─ .mcp.json          <span class="c"># bas + Gmail servers</span>
 ├─ scripts/           <span class="c"># shared code and developer tools</span>
 ├─ references/  assets/
-├─ ato-library/       <span class="c"># guides + library.json</span>
+├─ ato-library/       <span class="c"># guides, search index and PageIndex outlines</span>
 ├─ skills/&lt;name&gt;/SKILL.md
 ├─ mcp-server/        <span class="c"># Gmail server</span>
 ├─ tests/

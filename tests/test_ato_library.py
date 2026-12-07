@@ -170,9 +170,9 @@ class LibraryTest(unittest.TestCase):
         self.assertEqual("Tax invoices", json.loads(out.stdout)["results"][0]["heading"])
 
     def test_bundled_copy_works_without_original_files(self):
-        """Plugins ship only library.json; search and quote checks must not need the PDFs."""
+        """Search and quote checks can use the bundled text without opening a PDF."""
         for f in self.lib.iterdir():
-            if f.name != "library.json":
+            if f.name != ato_library.MANIFEST:
                 f.unlink()
         hit = ato_library.search("tax invoice")["results"][0]
         self.assertEqual(("Tax invoices", None), (hit["heading"], hit["link"]))
