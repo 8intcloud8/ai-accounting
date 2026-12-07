@@ -115,6 +115,7 @@ Nothing to do: it updates itself when Codex starts. To get a new version right a
 - **Skills show up twice:** an older version is still installed. Type **Set up my accounting** and say yes when it offers to remove it.
 - **"Python was not found" or "too old":** paste the install line again (step 2), then quit Codex completely and open it again.
 - **"failed to run git clone … program not found" (Windows):** Git for Windows is missing, or Codex was open when it was installed. Paste the install line again (step 2), then quit Codex completely (including its icon near the clock) and open it again.
+- **Gmail connects but the invoice checklist is unavailable (Windows):** Run the Windows install line in step 2 and install Node.js when offered. Quit Codex completely, including its icon near the clock, then reopen it and retry the search in a new chat.
 - **Anything else:** ask Codex in the chat, or [open an issue](https://github.com/8intcloud8/ai-accounting/issues). Never post your bank statements, invoices or tax details there.
 
 Developers: see [DEVELOPERS.md](DEVELOPERS.md).

@@ -6,7 +6,7 @@ jobs:
   gmail-server:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -28,9 +28,13 @@ jobs:
       - run: npm run test --if-present
       - run: npm run build
       - name: Validate extracted plugin package (both servers)
+        if: runner.os != 'Windows'
         run: >-
           python ../scripts/check_mcp_package.py .. --output /tmp/ai-accounting.zip
           --expected-tool search_email_invoices --expected-tool save_invoices --expected-tool show_bas
+      - name: Verify Windows launcher registration
+        if: runner.os == 'Windows'
+        run: python -m unittest discover -s ../tests -p test_mcp_package.py
 
   accounting:
     strategy:

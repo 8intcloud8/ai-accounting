@@ -87,6 +87,26 @@ if (-not ((Test-Python) -and (Test-Git))) {
     Write-Host 'Install the missing programs above, then run this line again.'
     return  # not exit: under 'irm | iex' exit would close the PowerShell window
 }
+
+# Codex Desktop can add the marketplace without a CLI on PATH. Register the
+# Windows launchers in either case so the checklist works before a setup chat.
+$helperDir = Join-Path ([IO.Path]::GetTempPath()) ("accounting-mcp-" + [Guid]::NewGuid())
+try {
+    New-Item -ItemType Directory -Path $helperDir | Out-Null
+    foreach ($file in @('windows_mcp.py', 'check_environment.py')) {
+        Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/$Repo/main/scripts/$file" -OutFile (Join-Path $helperDir $file)
+    }
+    $launcher = Join-Path $helperDir 'windows_mcp.py'
+    if (Test-Run 'py' @('-3', '-c', 'import sys; sys.exit(sys.version_info < (3, 11))')) {
+        & py -3 $launcher apply | Out-Null
+    } else {
+        & python $launcher apply | Out-Null
+    }
+    if ($LASTEXITCODE -ne 0) { throw 'Could not configure the Windows invoice checklist and BAS launchers.' }
+} finally {
+    if (Test-Path $helperDir) { Remove-Item -LiteralPath $helperDir -Recurse -Force }
+}
+
 $codex = Get-Command codex -ErrorAction SilentlyContinue
 if ($codex) {
     Write-Host 'Adding AI Accounting to Codex...'

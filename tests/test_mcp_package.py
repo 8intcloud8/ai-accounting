@@ -2,6 +2,7 @@
 import json
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -81,6 +82,23 @@ class McpPackageTests(unittest.TestCase):
 
 
 class WindowsRetiredServerTests(unittest.TestCase):
+    def test_installer_registers_windows_launchers_before_first_use(self):
+        import windows_mcp
+
+        with tempfile.TemporaryDirectory(prefix="Accounting install ") as temp:
+            self.assertTrue(windows_mcp.apply(temp))
+            config = tomllib.loads((Path(temp) / "config.toml").read_text())
+            entry = config["mcp_servers"]["bill-search-app"]
+            self.assertEqual(sys.executable, entry["command"])
+            self.assertEqual([str(Path(temp) / "accounting-mcp/windows_mcp.py"), "launch", "bill-search-app"],
+                             entry["args"])
+            self.assertEqual(180, entry["startup_timeout_sec"])
+            switches = config["plugins"]["ai-accounting@ai-accounting"]["mcp_servers"]
+            self.assertFalse(switches["bill-search-app"]["enabled"])
+            self.assertFalse(switches["bas"]["enabled"])
+            self.assertTrue(windows_mcp.status(temp))
+            self.assertFalse(windows_mcp.apply(temp))
+
     def test_old_save_invoices_server_is_removed(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
         import windows_mcp

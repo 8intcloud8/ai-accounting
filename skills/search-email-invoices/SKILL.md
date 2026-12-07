@@ -57,6 +57,8 @@ Never mention the browser policy, sandbox, plugins, services, MCP, metadata, tra
 **Save selected** sends the save request into the chat as the user's message (step 5). A typed "save", "approved", "yes" or "ok" without such a request, and "save all", mean every invoice in the checklist, to the prefilled folder. If Codex then needs the user's OK, ask the saving question above once. A "yes" to it is the approval; don't ask again.
 ## 1. Confirm Gmail
 
+First check that the invoice checklist tool `search_email_invoices` is available. On Windows, if it is missing, run `py -3 ../../scripts/check_environment.py status` (relative to this skill, or use `python` if `py` is missing). If the Windows launchers are unconfigured, tell the user to run **Set up my accounting**, then fully quit and reopen Codex, including its system-tray icon. If Node.js is missing, direct them to the Windows installer in the README. Stop before asking for dates or searching Gmail if the checklist tool is unavailable. Say what needs fixing before a retry.
+
 Make one minimal Gmail search and note the connected account's address. If no account is connected, say so ("No Gmail account is connected; connect one before I can search for bills.") and stop.
 
 ## 2. Ask for missing inputs, in one message
@@ -64,7 +66,7 @@ Make one minimal Gmail search and note the connected account's address. If no ac
 Bills are business by default (`category: "business"`; business runs drop personal vendors inside `search_email_invoices`). Never ask business or personal; use `personal` only if the user asks for personal bills.
 
 
-- The period (accept "FY25", "last quarter" or dates; normalise to `YYYY-MM-DD`).
+- The period (accept "FY25", "last quarter" or dates; normalise to `YYYY-MM-DD`). Treat "all time" or "all the time" as all dates through today. Use `1970-01-01` to today for the checklist's required dates and omit the Gmail `after:` filter.
 - Where to save, only if not settled in this chat: read `$CODEX_HOME/accounting-workspaces.json` (default `~/.codex`).
   - Workspaces listed: ask "Which workspace should I use?". Never ask for a separate save folder.
   - No workspaces (the email plugins are installed on their own): ask "Which folder should I save the invoices to?" and use the answer as the folder for this run.
@@ -73,7 +75,7 @@ With a workspace, invoices are saved under `<workspace>/invoices/` (`save_invoic
 
 ## 3. Search (no questions, no narration)
 
-Every query: `after:YYYY/MM/DD before:YYYY/MM/DD` (`before:` is the day after the last day) and `-in:spam -in:trash`. Use the Gmail connector's search tool (Codex: `gmail_search_emails`) and page to the end. The search results are the candidate metadata; do not read messages one by one.
+Every query: `after:YYYY/MM/DD before:YYYY/MM/DD` (omit `after:` for all time; `before:` is the day after the last day) and `-in:spam -in:trash`. Use the Gmail connector's search tool (Codex: `gmail_search_emails`) and page to the end. The search results are the candidate metadata; do not read messages one by one.
 
 Round 1:
 1. `{invoice receipt bill "tax invoice" statement "payment received" "order confirmation" renewal subscription remittance "amount due" "GST invoice"}`

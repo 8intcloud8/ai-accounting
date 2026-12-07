@@ -2,7 +2,7 @@
 
 Plugins declare their servers with `/bin/sh` (it finds Python/Node from a GUI app's bare
 PATH on a Mac). Windows has no /bin/sh, and a plugin cannot declare a per-OS command.
-So on Windows, setup turns each plugin server off in the Codex config and registers the
+So on Windows, the installer or setup turns each plugin server off in the Codex config and registers the
 same server name with this file as the launcher, run by the Python that ran setup.
 
 The launcher is copied to a fixed folder in the Codex home, and finds the newest
@@ -75,9 +75,16 @@ def run_node(server, folder):
     code = os.path.join(folder, "mcp-server")
     entry = os.path.join(code, "dist", "server.mjs")
     if not os.path.isfile(entry):  # A marketplace install ships source only: build once.
-        npm = shutil.which("npm") or os.path.join(os.path.dirname(node), "npm.cmd")
+        npm_name = "npm.cmd" if os.name == "nt" else "npm"
+        npm = os.path.join(os.path.dirname(node), npm_name)
+        if not os.path.isfile(npm):
+            npm = shutil.which(npm_name)
+        if not npm:
+            fail(server + ": npm is missing; reinstall Node.js LTS")
+        env = dict(os.environ)
+        env["PATH"] = os.path.dirname(node) + os.pathsep + env.get("PATH", "")
         for step in (["ci", "--no-audit", "--no-fund"], ["run", "build"]):
-            if subprocess.run([npm] + step, cwd=code, stdout=sys.stderr).returncode:
+            if subprocess.run([npm] + step, cwd=code, stdout=sys.stderr, env=env).returncode:
                 fail(server + ": first-run build failed (npm " + step[0] + ")")
     # Same as the plugins' launch.sh: stdio transport, not the HTTP port.
     sys.exit(subprocess.run([node, entry, "--stdio"] + sys.argv[3:]).returncode)
@@ -128,8 +135,11 @@ def planned_config(text, python, launcher):
     added = []
     for server in SERVERS:
         if server not in existing.get("mcp_servers", {}):
-            added.append("[mcp_servers.%s]\ncommand = %s\nargs = [%s, \"launch\", %s]\n" % (
-                toml_string(server), toml_string(python), toml_string(launcher), toml_string(server)))
+            block = "[mcp_servers.%s]\ncommand = %s\nargs = [%s, \"launch\", %s]\n" % (
+                toml_string(server), toml_string(python), toml_string(launcher), toml_string(server))
+            if server == "bill-search-app":
+                block += "startup_timeout_sec = 180\n"
+            added.append(block)
         key = PLUGIN + "@" + MARKETPLACE
         if "enabled" not in existing.get("plugins", {}).get(key, {}).get("mcp_servers", {}).get(server, {}):
             added.append("[plugins.%s.mcp_servers.%s]\nenabled = false\n" % (
