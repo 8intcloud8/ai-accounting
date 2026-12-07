@@ -90,6 +90,7 @@ class WindowsRetiredServerTests(unittest.TestCase):
             config = tomllib.loads((Path(temp) / "config.toml").read_text())
             entry = config["mcp_servers"]["bill-search-app"]
             self.assertEqual(sys.executable, entry["command"])
+            self.assertEqual(sys.executable, (Path(temp) / "accounting-mcp/python-path.txt").read_text().strip())
             self.assertEqual([str(Path(temp) / "accounting-mcp/windows_mcp.py"), "launch", "bill-search-app"],
                              entry["args"])
             self.assertEqual(180, entry["startup_timeout_sec"])

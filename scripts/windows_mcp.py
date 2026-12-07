@@ -193,6 +193,8 @@ def apply(home=None):
     here = os.path.dirname(os.path.abspath(__file__))
     for name in LAUNCHER_FILES:
         shutil.copyfile(os.path.join(here, name), os.path.join(folder, name))
+    with open(os.path.join(folder, "python-path.txt"), "w", encoding="utf-8") as handle:
+        handle.write(sys.executable + "\n")
     path = os.path.join(home, "config.toml")
     try:
         with open(path, encoding="utf-8") as handle:

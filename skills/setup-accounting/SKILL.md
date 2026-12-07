@@ -17,14 +17,14 @@ If `ato-docs` is unavailable, follow [the bundled ATO workflow](../../references
 
 # Set up Accounting
 
-On Windows, run every `python3` command in this skill as `py -3` (or `python` if `py` is missing).
+In the commands below, `<python>` means the working interpreter for this session. On Mac and Linux, use `python3`. On Windows, run the bundled `../../scripts/find_python.ps1` in PowerShell and substitute the absolute path it returns. Use PowerShell's call operator with quoted paths, for example `& "<python path>" "<script path>" status`. If the discovery script cannot run, probe `py -3` and `python` separately, then check the installer's `accounting-mcp/python-path.txt` under `CODEX_HOME` (default `~/.codex`) and the Python install folders before stopping.
 
 ## Check the computer first
 
-Before any question, run `python3 ../../scripts/check_environment.py status` (paths are relative to this skill). It prints JSON; `messages` are already in plain words for the user.
+Before any question, run `<python> ../../scripts/check_environment.py status` (paths are relative to this skill). It prints JSON; `messages` are already in plain words for the user.
 
-- `python_ok` false, or the command fails to start: give the Python message (download from python.org/downloads, then start a new chat) and stop.
-- `missing_packages` not empty, `windows_servers_ok` false or `old_plugins` not empty: give its message and ask "OK to fix?" On a yes, run `python3 ../../scripts/check_environment.py install`. It needs the internet, writes to a private folder in the Codex home and removes the old plugins with the Codex command, so request approval for that one command. If it fails, pass on its message. When it returns `restart_codex` true, tell the user to quit and reopen Codex, then continue.
+- `python_ok` false: report the Python version found and that 3.11 or newer is required. If Python launches but the setup helper fails, report the helper error. If no verified interpreter can be launched on Windows, say that Codex cannot reach Python and ask the user to fully quit (including the system-tray icon), reopen, and retry. A failed command does not establish that Python is missing.
+- `missing_packages` not empty, `windows_servers_ok` false or `old_plugins` not empty: give its message and ask "OK to fix?" On a yes, run `<python> ../../scripts/check_environment.py install`. It needs the internet, writes to a private folder in the Codex home and removes the old plugins with the Codex command, so request approval for that one command. If it fails, pass on its message. When it returns `restart_codex` true, tell the user to quit and reopen Codex, then continue.
 - `email_ready` false: give the Node message once. Email search and save stay unavailable until Node is installed; continue with everything else.
 - `ready` true: say nothing about the check and continue.
 
@@ -34,7 +34,7 @@ Never install anything into the system Python, and never ask the user to open a 
 
 Ask for the accounting folder, legal business name and entity type; make the stable business ID from the name. Reuse known details. Do not ask about GST, BAS or any other tax question: save `gst_registered` null and `gst_basis` unknown, and tax-intake asks them next. One business per workspace. Support AUD initially.
 
-Ask once for the root folder (the workspace); never ask for separate input or output folders. Setup creates inside it `bankstatements/` (user drops statements here), `invoices/` (bills, invoices, receipts), `output/` (all reports and exports, under `output/YYYY-MM-DD/reports/`), plus internal `db/`, `documents/` (verified copies) and `backups/`. Tell the user the three folder paths. Use `../../scripts/accounting_store.py --db <folder>/db/accounting.db setup-accounting --request <profile.json>`; paths are relative to this skill. Profile example:
+Ask once for the root folder (the workspace); never ask for separate input or output folders. Setup creates inside it `bankstatements/` (user drops statements here), `invoices/` (bills, invoices, receipts), `output/` (all reports and exports, under `output/YYYY-MM-DD/reports/`), plus internal `db/`, `documents/` (verified copies) and `backups/`. Tell the user the three folder paths. Use `<python> ../../scripts/accounting_store.py --db <folder>/db/accounting.db setup-accounting --request <profile.json>`; paths are relative to this skill. Profile example:
 ```json
 {"business_id":"example-business","legal_name":"Example Business","entity_type":"sole_trader","gst_registered":null,"gst_basis":"unknown"}
 ```
@@ -44,14 +44,14 @@ Plugins are normally added from the Codex plugin list, which needs no installer.
 
 ## Local server (page buttons)
 
-The review pages have buttons (Save selection, Choose folder, move to quarantine) that Codex blocks by default. Run `../../scripts/enable_local_server.py status`. If `on` is false and `asked` is false, ask once, in these words:
+The review pages have buttons (Save selection, Choose folder, move to quarantine) that Codex blocks by default. Run `<python> ../../scripts/enable_local_server.py status`. If `on` is false and `asked` is false, ask once, in these words:
 
 > Turn on the buttons in the review pages? Without them you copy a line from the page and paste it into the chat. Turning them on lets commands Codex runs use the internet. You can turn it off later.
 
-- Yes: run `../../scripts/enable_local_server.py on`. It edits the Codex config outside the workspace, so request approval for that one command. Then say: "Done. Quit and reopen Codex to finish." If it prints hand-edit instructions, pass them on as written.
-- No: run `../../scripts/enable_local_server.py decline` and do not ask again. Everything still works by copy and paste.
+- Yes: run `<python> ../../scripts/enable_local_server.py on`. It edits the Codex config outside the workspace, so request approval for that one command. Then say: "Done. Quit and reopen Codex to finish." If it prints hand-edit instructions, pass them on as written.
+- No: run `<python> ../../scripts/enable_local_server.py decline` and do not ask again. Everything still works by copy and paste.
 
-Never turn it on without a yes. To turn it off later: `../../scripts/enable_local_server.py off`.
+Never turn it on without a yes. To turn it off later: `<python> ../../scripts/enable_local_server.py off`.
 
 ## After setup
 
