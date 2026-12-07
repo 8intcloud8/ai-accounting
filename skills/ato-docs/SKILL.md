@@ -1,6 +1,6 @@
 ---
 name: ato-docs
-description: Research official Australian Taxation Office guidance for BAS, GST, income tax, deductions, recordkeeping and tax-return preparation. Use for tax interpretation and source verification alongside accounting skills.
+description: Always use for questions about Australian BAS, GST and tax returns, including tax deductions, reporting labels and tax-return preparation. Consult the bundled ATO index before answering or searching the web.
 ---
 
 ## Shared case memory
@@ -13,9 +13,13 @@ Provide current, cited ATO guidance applicable to the taxpayer and reporting per
 
 ## ATO library first
 
-The plugin bundles ATO guides and a search index in `../../ato-library/`. The same library serves every workspace and needs no `--db`. Search it before the web: `../../scripts/accounting_store.py ato-search "<2-6 essential terms>" --period-end YYYY-MM-DD`. Plain words must all match; use `"exact phrase"` or `OR` for synonyms (e.g. `car OR "motor vehicle"`) and retry with other ATO wording before giving up. Results give guide, page, heading, a passage and warnings. Read the whole page with `ato-page --guide <sha256> --page <n>` before relying on it; `ato-guides` lists the library. Never run `ato-add` or `ato-sync`: they are maintainer commands for the codebase.
+For every Australian BAS or tax-return question about rules, labels, timing, or what to report, look up the bundled ATO library automatically. Use it for standalone questions and when another accounting skill needs guidance. Run the commands below via `../../scripts/accounting_store.py`. They need no workspace or `--db`.
 
-When the user asks to browse a guide by section or try the PageIndex pilot, use `ato-outline --period-end YYYY-MM-DD` to list the indexed guides, then add `--guide <sha256>` for section titles and PDF page ranges. Add `--section <id>` to see that section's children. Read the relevant pages with `ato-page`, including adjacent pages if the rule continues. Outline titles guide navigation. Cite the verified page text.
+1. Run `ato-outline --period-end YYYY-MM-DD` using the relevant BAS period or income year. For a relevant guide, add `--guide <sha256>` to get section titles and page ranges, and `--section <id>` when you need its subheadings. The PageIndex outline covers the GST BAS guide and the 2026 company tax return instructions.
+2. If the outline doesn't cover the entity, period, or topic, use `ato-search "<2-6 essential terms>" --period-end YYYY-MM-DD` across the full library, including individual and sole-trader guides. Use quotes for a phrase or `OR` for synonyms. If the period is unclear, use an unfiltered keyword search to identify likely guidance and establish the applicable period before making year-specific claims.
+3. Read the full supporting page with `ato-page --guide <sha256> --page <n>`, including adjacent pages if the rule continues. Cite the page text and check any warnings. Use current official ATO guidance online when the library cannot establish an applicable answer.
+
+`ato-guides` lists the full library. `ato-add` and `ato-sync` are maintainer commands.
 
 When answering from the library, show the source as a link to the guide itself, not the web page: `[<guide title>, p.<n>](<link>)` using the `link` field from `ato-search`/`ato-page` (it opens the PDF at that page), then the exact quoted sentence on its own line, then the ATO address as "Source: <url>". If `link` is empty, name the guide and page without a link. Do not fetch the web page just to confirm a library answer; check the web only when a warning says the guide may be out of date.
 
