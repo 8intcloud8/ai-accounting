@@ -180,13 +180,13 @@ def status():
     }
 
 
-def install():
+def install(*, remove_retired=True):
     """Install the missing packages into the private folder; return the new status."""
     before = status()
     if not before["python_ok"]:
         raise SystemExit(before["messages"][0])
     restart = False
-    if before["old_plugins"]:
+    if remove_retired and before["old_plugins"]:
         left = remove_old_plugins(before["old_plugins"])
         restart = True
         if left:
@@ -221,9 +221,10 @@ def install():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("status", "install"))
+    parser.add_argument("action", choices=("status", "install", "bootstrap"))
     args = parser.parse_args()
-    print(json.dumps(status() if args.action == "status" else install(), indent=2))
+    result = status() if args.action == "status" else install(remove_retired=args.action == "install")
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

@@ -88,21 +88,22 @@ if (-not ((Test-Python) -and (Test-Git))) {
     return  # not exit: under 'irm | iex' exit would close the PowerShell window
 }
 
-# Codex Desktop can add the marketplace without a CLI on PATH. Register the
-# Windows launchers in either case so the checklist works before a setup chat.
+# Prepare the private Python packages and BAS launcher before the first chat,
+# including when the marketplace will be added later through Codex Desktop.
 $helperDir = Join-Path ([IO.Path]::GetTempPath()) ("accounting-mcp-" + [Guid]::NewGuid())
 try {
     New-Item -ItemType Directory -Path $helperDir | Out-Null
     foreach ($file in @('windows_mcp.py', 'check_environment.py')) {
         Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/$Repo/main/scripts/$file" -OutFile (Join-Path $helperDir $file)
     }
-    $launcher = Join-Path $helperDir 'windows_mcp.py'
+    $setup = Join-Path $helperDir 'check_environment.py'
+    Write-Host 'Preparing the accounting helper packages and BAS view...'
     if (Test-Run 'py' @('-3', '-c', 'import sys; sys.exit(sys.version_info < (3, 11))')) {
-        & py -3 $launcher apply | Out-Null
+        & py -3 $setup bootstrap | Out-Null
     } else {
-        & python $launcher apply | Out-Null
+        & python $setup bootstrap | Out-Null
     }
-    if ($LASTEXITCODE -ne 0) { throw 'Could not configure the Windows invoice checklist and BAS launchers.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Accounting setup failed. See the error above before running the installer again.' }
 } finally {
     if (Test-Path $helperDir) { Remove-Item -LiteralPath $helperDir -Recurse -Force }
 }

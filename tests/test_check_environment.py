@@ -104,3 +104,26 @@ class CheckEnvironmentTests(unittest.TestCase):
     def test_package_pins_match_requirements_file(self):
         wanted = {line.strip() for line in (ROOT / "requirements.txt").read_text().splitlines() if line.strip()}
         self.assertEqual(set(check.PACKAGES.values()), wanted)
+
+    def test_windows_bootstrap_prepares_packages_and_bas_before_chat(self):
+        import windows_mcp
+
+        available = set()
+        def finish_install(command, **_):
+            if command[1:3] == ["-m", "pip"]:
+                available.update(check.PACKAGES)
+
+        with mock.patch.object(check, "WINDOWS", True), \
+                mock.patch.object(check, "has_package", side_effect=lambda name: name in available), \
+                mock.patch.object(check, "old_plugins", return_value=["prepare-bas"]), \
+                mock.patch.object(check, "remove_old_plugins") as remove, \
+                mock.patch.object(check.subprocess, "run", side_effect=finish_install) as run:
+            first = check.install(remove_retired=False)
+            second = check.install(remove_retired=False)
+
+        self.assertTrue(windows_mcp.status(self.home.name))
+        self.assertTrue(first["restart_codex"])
+        self.assertFalse(second["restart_codex"])
+        self.assertEqual([], second["missing_packages"])
+        self.assertEqual(2, run.call_count)  # One venv creation and one pip invocation.
+        remove.assert_not_called()

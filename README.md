@@ -25,7 +25,8 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
   irm https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install.ps1 | iex
   ```
 
-  Click **Yes** if Windows asks for permission.
+  Click **Yes** if Windows asks for permission. The installer also prepares
+  the private Python packages and the BAS view before your first setup chat.
 
 Node.js 22.12+ is needed only for Xero. Gmail uses Codex's own Gmail plugin.
 
