@@ -101,6 +101,17 @@ class ChecklistTest(unittest.TestCase):
         fragment = ei.checklist(run_for(hits, "/ws/invoices"))
         self.assertEqual(2, fragment.count("data-group>"))
         self.assertIn("3 from 2 senders", fragment)
+
+    def test_sender_heading_shows_gmail_account(self):
+        hits = [dict(hit("t1", "m1", name="Alpha"), account="Work@Example.com"),
+                dict(hit("t2", "m2", name="Alpha"), account="me@example.com"),
+                hit("t3", "m3", name="Beta")]
+        run = run_for(hits, "/ws/invoices")
+        fragment = ei.checklist(run)
+        self.assertIn("· work@example.com, me@example.com</span>", fragment)
+        self.assertNotIn("· 2</span>", fragment)
+        run["accounts"] = ["solo@example.com"]
+        self.assertIn("· solo@example.com</span>", ei.checklist(run))
         for number in (1, 2, 3):
             self.assertIn(f'data-row value="{number}"', fragment)
 

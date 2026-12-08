@@ -122,6 +122,7 @@ def check_candidate(candidate: dict) -> dict:
         "sender": {"name": str(sender.get("name") or ""), "email": str(sender.get("email") or "")},
         "attachmentFilenames": [str(f) for f in candidate.get("attachmentFilenames") or []],
         "foundVia": str(candidate.get("foundVia") or "gmail"),
+        "account": str(candidate.get("account") or "").strip().lower(),
     }
 
 
@@ -142,6 +143,7 @@ def bill_row(thread_id: str, message: list[dict], message_ids: list[str]) -> dic
         "attachments": attachments,
         "isInline": not attachments,
         "foundVia": unique(e["foundVia"] for e in message),
+        "accounts": unique(e["account"] for e in message if e["account"]),
         "gmailLink": f"https://mail.google.com/mail/u/0/#all/{thread_id}",
     }
 
@@ -223,17 +225,24 @@ def checklist(run: dict) -> str:
     bills = run["result"]["bills"]
     if not bills:
         raise ValueError("No invoices to review")
+    searched = [str(a) for a in run.get("accounts") or [] if a]
     groups: dict[str, list[str]] = {}
+    group_accounts: dict[str, list[str]] = {}
     for number, bill in enumerate(bills, 1):
-        groups.setdefault(str(bill.get("vendor") or "Unknown sender"), []).append(checklist_row(number, bill))
+        vendor = str(bill.get("vendor") or "Unknown sender")
+        groups.setdefault(vendor, []).append(checklist_row(number, bill))
+        accounts = bill.get("accounts") or (searched if len(searched) == 1 else [])
+        group_accounts[vendor] = unique(group_accounts.get(vendor, []) + [str(a) for a in accounts])
     sections = []
     for vendor, rows in groups.items():
+        accounts = ", ".join(group_accounts[vendor])
+        where = f' <span class="text-muted">· {html.escape(accounts)}</span>' if accounts else ""
         sections.append(
             '<div class="invoice-group" data-group>'
             '<label class="form-check">'
             '<input type="checkbox" class="form-check-input" data-group-all checked>'
-            f'<span class="form-check-label"><strong class="invoice-sender">{html.escape(vendor)}</strong> '
-            f'<span class="text-muted">· {len(rows)}</span></span></label>'
+            f'<span class="form-check-label"><strong class="invoice-sender">{html.escape(vendor)}</strong>'
+            f'{where}</span></label>'
             + "".join(rows) + '</div>'
         )
     with_files = sum(1 for bill in bills if bill.get("attachments"))
