@@ -1,9 +1,15 @@
 # AI Accounting
 
-Do your bookkeeping, BAS and tax return by chatting with Codex.
+Bookkeeping, BAS and tax return preparation for Australian small businesses and sole traders, done by chatting with Codex.
 
 - Your files stay on your computer.
 - It never lodges anything. You or your accountant check it and lodge.
+- It is not tax advice. Have a registered tax or BAS agent review anything before you lodge.
+
+**Covers:** Simpler BAS GST (G1, 1A, 1B), PAYG withholding (W1–W5), PAYG instalments, bank reconciliation, Profit and Loss, Balance Sheet, and annual tax workpapers.
+**Doesn't cover:** FBT, fuel tax credits, WET and LCT. If these apply, it flags the BAS as not ready.
+
+**You need:** a ChatGPT plan that includes Codex. Long BAS runs can hit Codex usage limits; if that happens, continue when the limit resets.
 
 ## Install in Codex Desktop
 
@@ -25,10 +31,11 @@ Do your bookkeeping, BAS and tax return by chatting with Codex.
   irm https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install.ps1 | iex
   ```
 
-  Click **Yes** if Windows asks for permission. The installer also prepares
-  the private Python packages and the BAS view before your first setup chat.
+  Click **Yes** if Windows asks for permission.
 
-Node.js 22.12+ is needed only for Xero. Gmail uses Codex's own Gmail plugin.
+Node.js 22.12+ is needed only for Xero.
+
+**Finding invoices in Gmail (optional):** in Codex open **Plugins**, install **Gmail** and sign in, and install **Visualize** (it shows the invoice checklist).
 
 <details>
 <summary>Rather install the programs yourself?</summary>
@@ -87,7 +94,15 @@ Just say what you want:
 
 For BAS or a tax return, AI Accounting checks your saved records and asks only for the missing facts or documents for that period.
 
+Setup creates an accounting folder you choose:
+
+- `bankstatements/`: put bank statements here (PDF or CSV).
+- `invoices/`: bills and receipts, including ones saved from Gmail.
+- `output/`: Excel workbooks and BAS and tax workpapers it produces.
+
 ## Included skills
+
+You don't call these directly. Just chat; Codex picks the right one.
 
 | Skill | What it does |
 | --- | --- |
@@ -117,7 +132,7 @@ Nothing to do: it updates itself when Codex starts. To get a new version right a
 - **Skills show up twice:** an older version is still installed. Type **Set up my accounting** and say yes when it offers to remove it.
 - **"Python was not found" or "too old":** paste the install line again (step 2), then quit Codex completely and open it again.
 - **"failed to run git clone … program not found" (Windows):** Git for Windows is missing, or Codex was open when it was installed. Paste the install line again (step 2), then quit Codex completely (including its icon near the clock) and open it again.
-- **Codex can't search Gmail:** in Codex open **Plugins**, install **Gmail** and sign in, then ask again in a new chat.
+- **Codex can't search Gmail or show the invoice checklist:** in Codex open **Plugins**, install **Gmail** (sign in) and **Visualize**, then ask again in a new chat.
 - **Anything else:** ask Codex in the chat, or [open an issue](https://github.com/8intcloud8/ai-accounting/issues). Never post your bank statements, invoices or tax details there.
 
 Developers: see [DEVELOPERS.md](DEVELOPERS.md).

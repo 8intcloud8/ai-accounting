@@ -1,17 +1,28 @@
 <section id="invoice-review-__RUN__" aria-label="Invoices">
   <style>
-    #invoice-review-__RUN__ label { overflow-wrap: anywhere; }
-    #invoice-review-__RUN__ .invoice-actions { margin-block: var(--spacing, 1rem); }
+    #invoice-review-__RUN__ .invoice-head { margin-block-end: calc(var(--font-size-base) * 0.5); }
+    #invoice-review-__RUN__ .invoice-actions { margin-block-start: var(--font-size-base); }
+    #invoice-review-__RUN__ td:first-child { width: 1%; }
+    #invoice-review-__RUN__ td:nth-child(2) { width: 1%; }
+    #invoice-review-__RUN__ .invoice-sender th { padding-block-start: var(--font-size-base); }
+    #invoice-review-__RUN__ td:nth-child(4) { overflow-wrap: anywhere; }
   </style>
-  <h2>Invoices</h2>
+  <div class="invoice-head">
+    <h2>Invoices</h2>
+    <p class="text-muted">__SUMMARY__</p>
+  </div>
   <label class="form-check">
     <input type="checkbox" class="form-check-input" data-all checked>
     <span class="form-check-label">Select all</span>
   </label>
-  __ROWS__
+  <div class="table-responsive">
+    <table class="table table-sm">
+    __ROWS__
+    </table>
+  </div>
   <div class="viz-row invoice-actions">
     <button type="button" class="btn btn-primary" data-save>Save selected</button>
-    <span data-count aria-live="polite"></span>
+    <span class="text-muted" data-count aria-live="polite"></span>
   </div>
   <label class="form-label" data-fallback hidden>
     Copy this request into the chat
@@ -21,15 +32,24 @@
     (() => {
       const root = document.getElementById("invoice-review-__RUN__");
       const rows = [...root.querySelectorAll("[data-row]")];
+      const groups = [...root.querySelectorAll("[data-group]")].map(body => ({
+        toggle: body.querySelector("[data-group-all]"),
+        rows: [...body.querySelectorAll("[data-row]")],
+      }));
       const all = root.querySelector("[data-all]");
       const save = root.querySelector("[data-save]");
       const count = root.querySelector("[data-count]");
       const fallback = root.querySelector("[data-fallback]");
       const selected = () => rows.filter(row => row.checked);
+      function mark(box, items) {
+        const size = items.filter(row => row.checked).length;
+        box.checked = size === items.length;
+        box.indeterminate = size > 0 && size < items.length;
+      }
       function update() {
         const size = selected().length;
-        all.checked = size === rows.length;
-        all.indeterminate = size > 0 && size < rows.length;
+        mark(all, rows);
+        groups.forEach(group => mark(group.toggle, group.rows));
         save.disabled = size === 0;
         count.textContent = size + " of " + rows.length + " selected";
         fallback.hidden = true;
@@ -38,6 +58,10 @@
         rows.forEach(row => { row.checked = all.checked; });
         update();
       });
+      groups.forEach(group => group.toggle.addEventListener("change", () => {
+        group.rows.forEach(row => { row.checked = group.toggle.checked; });
+        update();
+      }));
       rows.forEach(row => row.addEventListener("change", update));
       save.addEventListener("click", async () => {
         const numbers = selected().map(row => row.value);

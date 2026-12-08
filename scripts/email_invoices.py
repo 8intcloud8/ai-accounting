@@ -177,6 +177,31 @@ def consolidate(candidates: list[dict], category: str, date_from: str, date_to: 
 
 # ---------- checklist ----------
 
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def short_date(value: str) -> str:
+    """2026-10-22 -> 22 Oct 2026; anything else is shown as given."""
+    match = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", value or "")
+    if not match or not 1 <= int(match[2]) <= 12:
+        return value or ""
+    return f"{int(match[3])} {MONTHS[int(match[2]) - 1]} {match[1]}"
+
+
+def checklist_row(number: int, bill: dict) -> str:
+    files = len(bill.get("attachments") or [])
+    detail = (f'<span class="viz-badge">{files} file{"s" if files != 1 else ""}</span>' if files
+              else '<span class="text-muted">email only</span>')
+    subject = html.escape(str(bill.get("subject") or "(no subject)"))
+    return (
+        f'<tr><td><input type="checkbox" class="form-check-input" data-row value="{number}" '
+        f'aria-label="Row {number}" checked></td>'
+        f'<td class="text-muted text-end">{number}</td>'
+        f'<td class="text-nowrap">{html.escape(short_date(str(bill.get("date") or "")))}</td>'
+        f'<td>{subject}</td><td class="text-end text-nowrap">{detail}</td></tr>'
+    )
+
+
 def checklist(run: dict) -> str:
     run_id = run.get("run_id", "")
     if not RUN_ID.fullmatch(run_id):
@@ -184,19 +209,25 @@ def checklist(run: dict) -> str:
     bills = run["result"]["bills"]
     if not bills:
         raise ValueError("No invoices to review")
-    rows = []
+    groups: dict[str, list[str]] = {}
     for number, bill in enumerate(bills, 1):
-        label = " · ".join(str(bill[k]) for k in ("date", "vendor", "subject") if bill.get(k))
-        files = len(bill.get("attachments") or [])
-        detail = f"{files} file{'s' if files != 1 else ''}" if files else "email only"
-        rows.append(
-            '<label class="form-check">'
-            f'<input type="checkbox" class="form-check-input" data-row value="{number}" checked>'
-            f'<span class="form-check-label">{number}. {html.escape(label)}'
-            f' <span class="text-small">({detail})</span></span></label>'
+        groups.setdefault(str(bill.get("vendor") or "Unknown sender"), []).append(checklist_row(number, bill))
+    sections = []
+    for vendor, rows in groups.items():
+        sections.append(
+            '<tbody data-group>'
+            '<tr class="invoice-sender"><td><input type="checkbox" class="form-check-input" data-group-all '
+            f'aria-label="All from {html.escape(vendor)}" checked></td>'
+            f'<th colspan="4" scope="rowgroup">{html.escape(vendor)} '
+            f'<span class="text-muted">· {len(rows)}</span></th></tr>'
+            + "".join(rows) + '</tbody>'
         )
+    with_files = sum(1 for bill in bills if bill.get("attachments"))
+    summary = (f"{len(bills)} from {len(groups)} sender{'s' if len(groups) != 1 else ''} · "
+               f"{with_files} with files · {len(bills) - with_files} email only")
     fragment = TEMPLATE.read_text(encoding="utf-8").replace("__RUN__", run_id)
-    fragment = fragment.replace("__ROWS__", "\n  ".join(rows))
+    fragment = fragment.replace("__SUMMARY__", html.escape(summary))
+    fragment = fragment.replace("__ROWS__", "\n    ".join(sections))
     if len(fragment.encode("utf-8")) > MAX_FRAGMENT_BYTES:
         raise ValueError("Too many invoices for one checklist; split the period")
     return fragment

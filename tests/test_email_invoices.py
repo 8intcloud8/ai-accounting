@@ -69,8 +69,18 @@ class ChecklistTest(unittest.TestCase):
         self.assertNotIn("<b>Evil</b>", fragment)
         self.assertIn('data-row value="1"', fragment)
         self.assertIn("invoice-review-" + "a" * 32, fragment)
-        self.assertIn("(1 file)", fragment)
+        self.assertIn('<span class="viz-badge">1 file</span>', fragment)
+        self.assertIn("2 Aug 2026", fragment)
+        self.assertIn("data-group-all", fragment)
         self.assertNotIn("__", fragment)
+
+    def test_rows_are_grouped_by_sender_in_order(self):
+        hits = [hit("t1", "m1", name="Alpha"), hit("t2", "m2", name="Beta"), hit("t3", "m3", name="Alpha")]
+        fragment = ei.checklist(run_for(hits, "/ws/invoices"))
+        self.assertEqual(2, fragment.count("<tbody data-group>"))
+        self.assertIn("3 from 2 senders", fragment)
+        for number in (1, 2, 3):
+            self.assertIn(f'data-row value="{number}"', fragment)
 
     def test_rejects_bad_run_id(self):
         run = run_for([hit("t1", "m1")], "/ws")
