@@ -53,24 +53,36 @@ SAFE_HTML_HEAD = (
 
 # ---------- consolidate ----------
 
-def codex_home() -> Path:
-    return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser()
-
-
-def personal_vendors() -> list[str]:
-    """The user's personal-vendor list (kept outside the plugin), minus suppressed entries."""
-    try:
-        data = json.loads((codex_home() / "accounting-personal-vendors.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+def personal_vendors(workspace: str | Path | None, on: str) -> list[str]:
+    """Suppliers the user said are personal, from the workspace's case memory
+    (topic supplier.<name>.purpose = Personal, user confirmed, current on `on`)."""
+    if not workspace:
         return []
-    off = {str(v).strip().lower() for v in data.get("suppressed") or []}
-    seen, out = set(), []
-    for entry in (str(v).strip() for v in data.get("personalVendors") or []):
-        key = entry.lower()
-        if len(entry) >= MIN_VENDOR_ENTRY and key not in off and key not in seen:
-            seen.add(key)
-            out.append(entry)
-    return out
+    import sqlite3
+    from contextlib import closing
+    import memory_store
+    root = Path(workspace).expanduser().resolve()
+    books = root / "db" / "accounting.db"
+    try:
+        with closing(sqlite3.connect(books.as_uri() + "?mode=ro", uri=True)) as db:
+            row = db.execute("SELECT business_id FROM workspace_profile WHERE id=1").fetchone()
+        if not row:
+            return []
+        facts = memory_store.read(root, row[0], on=on)["facts"]
+    except (ValueError, OSError, sqlite3.Error):
+        return []
+    names: list[str] = []
+    for fact in facts:
+        parts = fact["topic"].split(".")
+        value = fact["value"].get("purpose") if isinstance(fact["value"], dict) else fact["value"]
+        if (len(parts) != 3 or parts[0] != "supplier" or parts[2] != "purpose"
+                or fact["status"] != "user_confirmed" or str(value or "").strip().lower() != "personal"):
+            continue
+        words = parts[1].replace("-", "_").lower().split("_")
+        for name in unique([" ".join(words), "".join(words)]):
+            if len(name) >= MIN_VENDOR_ENTRY:
+                names.append(name)
+    return unique(names)
 
 
 def matched_vendor(sender: dict, vendors: list[str]) -> str | None:
@@ -134,7 +146,8 @@ def bill_row(thread_id: str, message: list[dict], message_ids: list[str]) -> dic
     }
 
 
-def consolidate(candidates: list[dict], category: str, date_from: str, date_to: str) -> dict:
+def consolidate(candidates: list[dict], category: str, date_from: str, date_to: str,
+                vendors: list[str] | None = None) -> dict:
     if category not in CATEGORIES:
         raise ValueError("Category must be business, personal or bills")
     if not (ISO_DATE.fullmatch(date_from) and ISO_DATE.fullmatch(date_to)) or date_from > date_to:
@@ -146,7 +159,7 @@ def consolidate(candidates: list[dict], category: str, date_from: str, date_to: 
             out_of_range += 1
             continue
         by_thread.setdefault(candidate["threadId"], []).append(candidate)
-    vendors = personal_vendors() if category == "business" else []
+    vendors = (vendors or []) if category == "business" else []
     bills, excluded = [], []
     for thread_id, entries in by_thread.items():
         message_ids = unique(e["messageId"] for e in entries)
@@ -440,6 +453,7 @@ def main(argv: list[str]) -> dict:
     merge.add_argument("--to", dest="date_to", required=True)
     merge.add_argument("--destination", required=True)
     merge.add_argument("--account", action="append", default=[])
+    merge.add_argument("--workspace", help="accounting folder; its personal suppliers are dropped")
     show = commands.add_parser("checklist")
     show.add_argument("run", type=Path)
     show.add_argument("fragment", type=Path)
@@ -450,7 +464,8 @@ def main(argv: list[str]) -> dict:
     args = parser.parse_args(argv)
 
     if args.command == "consolidate":
-        result = consolidate(read_json(args.candidates), args.category, args.date_from, args.date_to)
+        vendors = personal_vendors(args.workspace, args.date_to)
+        result = consolidate(read_json(args.candidates), args.category, args.date_from, args.date_to, vendors)
         run = {"run_id": secrets.token_hex(16), "result": result,
                "accounts": args.account, "destination": args.destination}
         write_json(args.run, run)

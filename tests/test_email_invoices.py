@@ -41,19 +41,41 @@ class ConsolidateTest(unittest.TestCase):
         self.assertTrue(result["bills"][0]["isInline"])
 
     def test_drops_out_of_period_and_personal_vendors(self):
-        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, {"CODEX_HOME": home}):
-            (Path(home) / "accounting-personal-vendors.json").write_text(
-                json.dumps({"personalVendors": ["netflix", "ab"], "suppressed": []}))
-            result = ei.consolidate([
-                hit("t1", "m1", date="2026-06-30"),
-                hit("t2", "m2", name="Netflix", email="info@netflix.com"),
-                hit("t3", "m3"),
-            ], "business", "2026-07-01", "2026-09-30")
-            self.assertEqual(["t3"], [b["threadId"] for b in result["bills"]])
-            self.assertEqual(1, result["counts"]["outOfRange"])
-            self.assertEqual("netflix", result["excluded"][0]["matchedRule"])
-            personal = ei.consolidate([hit("t2", "m2", name="Netflix")], "personal", "2026-07-01", "2026-09-30")
-            self.assertEqual(1, personal["counts"]["total"])
+        result = ei.consolidate([
+            hit("t1", "m1", date="2026-06-30"),
+            hit("t2", "m2", name="Netflix", email="info@netflix.com"),
+            hit("t3", "m3"),
+        ], "business", "2026-07-01", "2026-09-30", ["netflix"])
+        self.assertEqual(["t3"], [b["threadId"] for b in result["bills"]])
+        self.assertEqual(1, result["counts"]["outOfRange"])
+        self.assertEqual("netflix", result["excluded"][0]["matchedRule"])
+        personal = ei.consolidate([hit("t2", "m2", name="Netflix")], "personal", "2026-07-01", "2026-09-30",
+                                  ["netflix"])
+        self.assertEqual(1, personal["counts"]["total"])
+
+    def test_personal_suppliers_come_from_workspace_memory(self):
+        import sqlite3
+        import memory_store
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "db").mkdir()
+            with sqlite3.connect(root / "db" / "accounting.db") as db:
+                db.execute("CREATE TABLE workspace_profile (id INTEGER PRIMARY KEY, business_id TEXT)")
+                db.execute("INSERT INTO workspace_profile VALUES (1, 'biz')")
+            def remember(topic, value, status="user_confirmed"):
+                memory_store.save(root, {"entity": "biz", "topic": topic, "value": value, "status": status,
+                                         "effective_from": "2026-01-01", "source": "user", "reason": "test"})
+            remember("supplier.superloop.purpose", "Personal")
+            remember("supplier.tpg_telecom.purpose", {"purpose": "personal"})
+            remember("supplier.telstra.purpose", "Business")
+            remember("supplier.aldi.purpose", "Personal", status="provisional")
+            vendors = ei.personal_vendors(root, "2026-09-30")
+            self.assertEqual(["superloop", "tpg telecom", "tpgtelecom"], vendors)
+            self.assertEqual([], ei.personal_vendors(root, "2025-12-31"))
+            self.assertEqual([], ei.personal_vendors(None, "2026-09-30"))
+            result = ei.consolidate([hit("t1", "m1", name="Superloop", email="billing@superloop.com")],
+                                    "business", "2026-07-01", "2026-09-30", vendors)
+            self.assertEqual(0, result["counts"]["total"])
 
     def test_rejects_bad_input(self):
         with self.assertRaises(ValueError):

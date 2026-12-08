@@ -109,7 +109,7 @@ Keep kept/dropped counts and reasons in the orchestration. If the user disputes 
 Use a run folder outside the save folder: `<workspace>/output/<YYYY-MM-DD>/reports/email-invoices/` (no workspace: `<folder>/reports/email-invoices/`).
 
 1. Write the kept candidates to `<run folder>/candidates.json`, then run:
-   `<python> <plugin>/scripts/email_invoices.py consolidate <run folder>/candidates.json <run folder>/run.json --category business --from <date_from> --to <date_to> --destination <absolute destination> --account <searched address>`
+   `<python> <plugin>/scripts/email_invoices.py consolidate <run folder>/candidates.json <run folder>/run.json --category business --from <date_from> --to <date_to> --destination <absolute destination> --account <searched address> --workspace <workspace>`
    It merges repeats, gives each message with files its own row (a thread with no files saves its latest message), drops out-of-period dates and personal vendors, and prints `run_id` and counts. Delete `candidates.json` afterwards.
 2. If the total is 0, say no invoices were found for the period and stop.
 3. Read and follow the built-in Visualize skill's file rules (where its fragments go). Write the checklist fragment there with `<python> <plugin>/scripts/email_invoices.py checklist <run folder>/run.json <visualization folder>/invoice-checklist.html`. Do not edit the fragment.
@@ -133,7 +133,7 @@ Terminal fallback only: with a served page, **Save selection** writes `selection
 
 ## Personal-vendor exclusions (business runs)
 
-Kept in `$CODEX_HOME/accounting-personal-vendors.json` (default `~/.codex`), outside the plugin, so upgrades keep them. Example: `{"personalVendors": ["woolworths", "netflix.com"], "suppressed": []}`. On the user's explicit request, edit the file and preserve other entries. Matching is a case-insensitive substring of the sender name or email; entries under 3 characters are ignored. Show exclusions only when asked (they are in the run file's `result.excluded`).
+Read from the workspace database: suppliers saved in case memory as personal (`supplier.<name>.purpose` = Personal, user confirmed; see manage-accounting's `references/case-workflow.md`). When the user says a sender is personal ("Superloop is personal"), save it there; there is no separate list. Matching is a case-insensitive substring of the sender name or email; names under 3 characters are ignored. Show exclusions only when asked (they are in the run file's `result.excluded`).
 
 ## Notes
 
