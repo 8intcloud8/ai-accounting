@@ -219,7 +219,7 @@ def checklist(run: dict) -> str:
             '<div class="invoice-group" data-group>'
             '<label class="form-check">'
             '<input type="checkbox" class="form-check-input" data-group-all checked>'
-            f'<span class="form-check-label"><strong>{html.escape(vendor)}</strong> '
+            f'<span class="form-check-label"><strong class="invoice-sender">{html.escape(vendor)}</strong> '
             f'<span class="text-muted">· {len(rows)}</span></span></label>'
             + "".join(rows) + '</div>'
         )
