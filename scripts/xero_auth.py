@@ -129,7 +129,9 @@ def exchange(cfg, form):
 def setup(args):
     with locked():
         previous = load()
-        cid = input('Xero Client ID (local input): ').strip()
+        cid = (getattr(args, 'client_id', None) or '').strip()
+        if not cid and sys.stdin.isatty():
+            cid = input('Xero Client ID (Enter keeps the saved one): ').strip()
         if not cid:
             cid = previous.get('XERO_CLIENT_ID', '')
         if not cid:
@@ -200,6 +202,15 @@ def setup(args):
     if not tenants:
         raise RuntimeError(NO_ORGANISATION)
     print('Done. Quit Codex completely and open it again to use Xero.')
+
+
+def status():
+    """What Codex needs to know: signed in, and which organisations are connected."""
+    if not connected():
+        return {'signed_in': False, 'organisations': []}
+    access = refresh_access()['access_token']
+    tenants = request('https://api.xero.com/connections', headers={'Authorization': 'Bearer ' + access})
+    return {'signed_in': True, 'organisations': [t.get('tenantName', '(unnamed)') for t in tenants]}
 
 
 def refresh_access():
@@ -301,11 +312,15 @@ def run_server(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Xero OAuth setup and MCP launcher')
-    parser.add_argument('mode', choices=['setup', 'serve', 'token'])
+    parser.add_argument('mode', choices=['setup', 'serve', 'token', 'status'])
+    parser.add_argument('--client-id', help='Xero app Client ID (not a secret); omit to keep the saved one')
     parser.add_argument('--web-app', action='store_true', help='Use an existing confidential Web App instead of PKCE')
     parser.add_argument('--scopes', default=SCOPES, help='Explicit space-separated scopes; defaults to read-only accounting')
     args = parser.parse_args(argv)
     try:
+        if args.mode == 'status':
+            print(json.dumps(status()))
+            return 0
         if args.mode == 'token':
             print(json.dumps(refresh_access()))
             return 0

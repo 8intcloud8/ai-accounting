@@ -43,6 +43,17 @@ class NotReadyServerTests(unittest.TestCase):
             xero_auth.run_server(None)
         self.assertIn("No Xero organisation", not_ready.call_args.args[0])
 
+    def test_status_without_sign_in(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)):
+            self.assertEqual({"signed_in": False, "organisations": []}, xero_auth.status())
+
+    def test_status_names_organisations(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), \
+                patch.object(xero_auth, "refresh_access", return_value={"access_token": "x"}), \
+                patch.object(xero_auth, "request", return_value=[{"tenantName": "Demo Co"}]):
+            (Path(temp) / "state.json").write_text("{}")
+            self.assertEqual(["Demo Co"], xero_auth.status()["organisations"])
+
     def test_organisation_check_ignores_network_failure(self):
         with patch.object(xero_auth, "refresh_access", side_effect=RuntimeError("offline")):
             self.assertFalse(xero_auth.organisations_missing())

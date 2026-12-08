@@ -37,6 +37,8 @@ Node.js 22.12+ is needed only for Xero.
 
 **Finding invoices in Gmail (optional):** in Codex open **Plugins**, install **Gmail** and sign in, and install **Visualize** (it shows the invoice checklist).
 
+**Connecting Xero (optional):** needs Node.js. Type **Set up Xero** in a chat. Codex walks you through making a free Xero app (about 2 minutes), then you pick your organisation and click **Allow access**.
+
 <details>
 <summary>Rather install the programs yourself?</summary>
 

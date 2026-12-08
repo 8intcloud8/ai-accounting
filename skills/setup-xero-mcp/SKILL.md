@@ -22,11 +22,18 @@ Use the bundled scripts on the user's desktop computer. Resolve `../../scripts/`
 
 ## Setup
 
-1. Check Python 3 and, for the local MCP server, Node.js/npm (`npx`). Check the host's existing Xero tools first: an existing connector is separate from this plugin and may already work. Do not overwrite it.
-2. For a new developer app use Xero's **Auth Code with PKCE** grant type, with redirect URI exactly `http://localhost:8000/callback`. PKCE needs a Client ID and no client secret. For an existing Web App, use the legacy `--web-app` option; the script asks for its secret locally with hidden input. Never distribute a shared client secret.
-3. Launch `python3 <plugin>/scripts/oauth-setup.py` in a visible local terminal (Windows: `py -3`). User enters Client ID there and approves Xero access in their browser. For an existing Web App append `--web-app`; pressing Enter at the secret prompt keeps the saved secret for the same Client ID. A double-click launcher may invoke this script by absolute path but must not embed credentials. Keep the complete scripts directory together.
-4. Default scopes are read-only accounting plus `offline_access`. Explain these permissions. If the user needs writes, choose only the required scopes from current Xero documentation and pass `--scopes "... offline_access"` during reauthorization. Allocation of scopes does not authorize financial writes.
-5. Script validates random callback state and PKCE, limits the wait to five minutes, saves credentials and the rotating refresh token atomically, then lists connected organisations. Identify the intended organisation explicitly when more than one exists. Do not claim an organisation is connected unless the connections query succeeds.
+Do every step yourself in the chat; the user only creates the Xero app, pastes its Client ID, and clicks Allow. Run these commands outside the sandbox (they open the browser, listen on port 8000 and write `~/.xero_mcp`); request that permission once. Use `py -3` for `python3` on Windows.
+
+1. Check first: `python3 <plugin>/scripts/xero_auth.py status`. If `signed_in` is true and `organisations` is not empty, name them and stop: Xero is ready. If Node.js 22.12+ is missing, tell the user to install the LTS from nodejs.org and continue; the Xero tools need it, setup does not.
+2. If there is no saved sign-in, the user needs a free Xero app (one time). Send exactly these steps:
+   1. Open https://developer.xero.com/app/manage and sign in with your Xero login.
+   2. Click **New app**. Name: anything (e.g. "My accounting"). Integration type: **Mobile or desktop app**. Company or application URL: `http://localhost`. Redirect URI: `http://localhost:8000/callback`. Tick the terms, click **Create app**.
+   3. Copy the **Client ID** and paste it here. (It is not a password; there is no secret for this kind of app.)
+3. Run `python3 <plugin>/scripts/xero_auth.py setup --client-id <Client ID>`. Tell the user: "A Xero page is opening. Pick your organisation, then click **Allow access**." It waits up to 5 minutes. To reconnect with the saved app, omit `--client-id`. A saved legacy Web App needs `--web-app` (its saved secret is reused).
+4. If it says no organisation is connected, run step 3 again and tell the user to pick the organisation on the Xero page.
+5. Run `status` again and name the connected organisations. Then tell the user to quit Codex completely and open it again so the Xero tools load.
+
+Never ask for a password, client secret or token in chat. Default scopes are read-only accounting plus `offline_access`; explain that. If the user needs writes, pass only the needed scopes from current Xero documentation with `--scopes "... offline_access"`; scopes alone do not authorize posting.
 
 ## Local storage
 
