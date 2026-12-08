@@ -25,13 +25,16 @@ WRITE_COMMANDS = frozenset({
     "save-bank-rule", "end-bank-rule", "apply-bank-rules", "set-lock-date", "recode",
 })
 LINE_LIMIT = 320
+BAS_SCOPE = "Follow this guidance only when the user has requested BAS preparation and it is still in scope. "
 KEEP_GOING = (
+    f"{BAS_SCOPE}"
     "Do not stop and do not ask permission: do do_next now, then keep working through the rest "
     "of the period in BAS order. Stop only when you need a fact only the user knows, a missing "
     "document, or the user's OK to post. Never end a reply with a promise such as \"I'll continue "
     "with...\": do the work instead. Never show step numbers, step lists or progress summaries."
 )
 STOP = (
+    f"{BAS_SCOPE}"
     "You need the user now. Say in one or two sentences what you did since they last spoke, then "
     "ask everything you need in this one message (numbered if more than one, each with your best "
     "answer from the records), and make end_your_reply_with, word for word, the last line. "

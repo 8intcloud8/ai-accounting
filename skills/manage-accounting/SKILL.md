@@ -136,7 +136,8 @@ Work autonomously: do the work, keep going, and stop only when you need the user
 
 Never end a reply with a promise such as "I'll continue with…", "Next I'll…" or "I'll now…". Your turn has ended and nothing happens. Do that work now instead.
 
-Never call anything pending, blocked, under review or unresolved without saying in the same sentence what resolves it and who does it, for example: "$2.73 OpenAI GST is pending: check the invoice; an ARN means no credit, an ABN means claim it." When posting GST as pending, `gst.resolve` must say exactly that; the command refuses pending GST without it.
+For unresolved items, say what evidence or decision will resolve each one and who can provide it.
+When posting GST as pending, set `gst.resolve` to what resolves it and who does it; the command refuses pending GST without it.
 
 When the applicable checks are complete, prepare the requested workpaper as described above.
 

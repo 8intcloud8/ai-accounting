@@ -21,6 +21,8 @@ On Windows, run every `python3` command in this skill as `py -3` (or `python` if
 
 
 
+For lock-date changes or recoding, hand off to [manage-accounting](../manage-accounting/SKILL.md). Use that workflow for those requests and finish with its result.
+
 If direct web-fetch fails, follow that reference's browser fallback before declaring official guidance unavailable. For an advice-only or read-only assessment, do not run reporting or save commands that write accounting records; use supplied facts as assumptions and identify any unverified client facts.
 
 Resolve workspace, entity and reporting period. Read references/ato-guidance.md and refresh official guidance before tax treatment. Confirm registration and cash/accrual basis from the stored profile. It covers Simpler BAS GST (G1, 1A, 1B), PAYG withholding (W1, W2, W3, W4, W5 from pay runs saved with `save-payg-withholding`), PAYG instalments (T7, or T1 x T2 = T11, carried to 5A/5B; saved with `save-payg-instalment` from the ATO notice, see ../../references/bas-applicability.md) and the summary labels 4, 8A, 8B and 9. FBT, fuel tax credits, WET and LCT are not calculated and block readiness when they apply.
@@ -36,12 +38,6 @@ GST on purchases over $82.50 with no tax invoice linked is counted in 1B and fla
 ## GST reconciliation (like Xero)
 
 The BAS result has `gst_reconciliation`: the GST account (820) movement for the period against the BAS net GST (1A less 1B), with every journal that differs and why. ATO payments (`settlement`) and `timing` (booked in one period, GST counted in another) explain a difference; `pending` and `mismatch` items must be resolved before the BAS matches the books. When `reconciled` is false, say which journals and how to fix them. Run `gst-reconciliation --start --end` on its own when the user asks whether the GST account agrees with the BAS; the master workbook has a GST Reconciliation sheet.
-
-## Lock date and recoding (like Xero)
-
-When the user says a BAS is lodged, offer once to lock the books to the period end: `../../scripts/accounting_store.py --db <db> set-lock-date --request '{"date": "<period end>", "reason": "<period> BAS lodged"}'`. Posting or reversing anything dated on or before the lock date is then refused. If a change to a locked period is truly needed, explain that it may mean revising the lodged BAS, and move the lock (`"date": null` or an earlier date, with a reason) only on the user's OK.
-
-For "move all X from account A to B" (Xero's find and recode), run `recode --request '{"from_account": "493", "to_account": "494", "match": "<word, optional>", "start": "...", "end": "..."}'` to list what would change, show the list, then repeat with `"confirm": true, "reason": "..."` on the user's OK. Each journal is reversed and posted again with the new account; GST, sources and invoice links are kept.
 
 ## Show the review table in Codex
 
@@ -84,19 +80,9 @@ per-run output.
 
 Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
 
-## Keep working; stop only when you need the user
+## Finish the BAS task
 
-Work autonomously: do the work, keep going, and stop only when you need the user.
-
-1. Commands that change the books return `next_step`. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask everything you need in that one message (numbered, each with your best answer from the records), and make `end_your_reply_with` the last line, word for word. If a command returned none, run `workflow-status --start --end` and decide the same way.
-2. Never show step numbers, step lists or progress summaries. The chat is the one place the user looks: results and decisions go there.
-3. Ask only for what only the user can give: facts, missing documents, and the OK to post. Never ask "shall I…" for work you can do.
-
-Never end a reply with a promise such as "I'll continue with…", "Next I'll…" or "I'll now…". Your turn has ended and nothing happens. Do that work now instead.
-
-Never call anything pending, blocked, under review or unresolved without saying in the same sentence what resolves it and who does it, for example: "$2.73 OpenAI GST is pending: check the invoice; an ARN means no credit, an ABN means claim it." When posting GST as pending, `gst.resolve` must say exactly that; the command refuses pending GST without it.
-
-When nothing is open, prepare the BAS draft and show it.
+For a preparation request, show the saved draft and the evidence needed to clear each blocker. For a standalone GST reconciliation or advice request, report that result. Return the result to the calling workflow.
 
 ## Passing input to commands
 

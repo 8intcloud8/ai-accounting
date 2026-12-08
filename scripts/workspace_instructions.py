@@ -1,8 +1,8 @@
 """The accounting rules Codex reads on every turn, kept in the workspace AGENTS.md.
 
 Skills are read only when started, so a quick follow-up ("drop that bill") runs
-without them. AGENTS.md is loaded for every turn in the workspace, so the rule that
-every reply ends with the open steps and one next question lives here too. Only the
+without them. AGENTS.md is loaded for every turn in the workspace and explains
+when to use BAS guidance returned by helpers. Only the
 block between the markers is ours; anything else in the file is the user's.
 """
 
@@ -15,7 +15,7 @@ BLOCK = f"""{START}
 
 Work autonomously: do all the work the records support without asking permission, and stop only for a fact only the user knows, a missing document, or their OK to post.
 
-- Commands that change the books return `next_step`: when `keep_going` is true, do `do_next` now; when false, ask everything you need in one message and end with `end_your_reply_with`.
+- Follow the helper's BAS `next_step` only when the user has requested BAS preparation and it is still in scope. In that workflow, act on `do_next` when `keep_going` is true. When false, ask for the missing evidence or approval. For other tasks, treat it as status and finish the requested work.
 - Never show step numbers, step lists or progress summaries. Results and decisions go in the chat.
 - Never ask "shall I…" for work you can do, and never end with a promise such as "I'll continue with…".
 - On Windows, run `python3` commands as `py -3` (or `python` if `py` is missing).
