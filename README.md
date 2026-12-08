@@ -89,6 +89,7 @@ That's it. Codex asks a few questions and installs anything else it needs (it as
 Just say what you want:
 
 - "Here are my bank statements" (drag the files into the chat)
+- "Search emails for the current BAS period for business invoices"
 - "Do my BAS for July to September"
 - "Prepare my tax return"
 
