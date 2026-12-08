@@ -1,5 +1,6 @@
 """Local Xero OAuth and MCP launcher. Never log credentials or token responses."""
 import argparse
+import asyncio
 import base64
 import contextlib
 import getpass
@@ -129,19 +130,20 @@ def exchange(cfg, form):
 def setup(args):
     with locked():
         previous = load()
-        cid = (getattr(args, 'client_id', None) or '').strip()
+        cid = (getattr(args, 'client_id', None) or previous.get('XERO_CLIENT_ID', '')).strip()
         if not cid and sys.stdin.isatty():
-            cid = input('Xero Client ID (Enter keeps the saved one): ').strip()
-        if not cid:
-            cid = previous.get('XERO_CLIENT_ID', '')
+            cid = input('Xero Client ID: ').strip()
         if not cid:
             raise RuntimeError('Client ID required.')
         cfg = {'XERO_CLIENT_ID': cid}
+        if not args.web_app and not previous:
+            save(cfg)
         if args.web_app:
-            cfg['XERO_CLIENT_SECRET'] = getpass.getpass('Xero Web App secret (hidden; Enter keeps the saved one): ').strip()
-            if not cfg['XERO_CLIENT_SECRET'] and previous.get('XERO_CLIENT_ID') == cid:
+            if previous.get('XERO_CLIENT_ID') == cid:
                 cfg['XERO_CLIENT_SECRET'] = previous.get('XERO_CLIENT_SECRET', '')
-            if not cfg['XERO_CLIENT_SECRET']:
+            if not cfg.get('XERO_CLIENT_SECRET') and sys.stdin.isatty():
+                cfg['XERO_CLIENT_SECRET'] = getpass.getpass('Xero Web App secret (hidden): ').strip()
+            if not cfg.get('XERO_CLIENT_SECRET'):
                 raise RuntimeError('Web App secret required.')
         state = secrets.token_urlsafe(32)
         verifier = secrets.token_urlsafe(64)
@@ -180,7 +182,7 @@ def setup(args):
         with http.server.HTTPServer(('127.0.0.1', 8000), Callback) as server:
             server.timeout = 1
             url = 'https://login.xero.com/identity/connect/authorize?' + urllib.parse.urlencode(params)
-            print('Opening Xero. Authorize the required organisation. Waiting up to 5 minutes.')
+            print('Opening Xero. Select your organisation and click Allow access. Waiting up to 5 minutes.', flush=True)
             if not webbrowser.open(url):
                 raise RuntimeError('Browser did not open. Run setup in your desktop session.')
             deadline = time.monotonic() + 300
@@ -195,29 +197,33 @@ def setup(args):
             form['code_verifier'] = verifier
         access = exchange(cfg, form)
     tenants = request('https://api.xero.com/connections', headers={'Authorization': 'Bearer ' + access})
-    print('Authorization saved to ~/.xero_mcp/state.json.')
-    print('Connected organisations:')
-    for tenant in tenants:
-        print(' -', tenant.get('tenantName', '(unnamed)'), tenant.get('tenantId', ''))
     if not tenants:
         raise RuntimeError(NO_ORGANISATION)
-    print('Done. Quit Codex completely and open it again to use Xero.')
+    print('Local authorization confirmed for: ' + ', '.join(t.get('tenantName', '(unnamed)') for t in tenants))
 
 
 def status():
     """What Codex needs to know: signed in, and which organisations are connected."""
-    if not connected():
-        return {'signed_in': False, 'organisations': []}
+    cfg = load()
+    result = {
+        'app_configured': bool(cfg.get('XERO_CLIENT_ID')),
+        'legacy_web_app': bool(cfg.get('XERO_CLIENT_SECRET')),
+        'signed_in': bool(cfg.get('refresh_token')),
+        'organisations': [],
+    }
+    if not result['signed_in']:
+        return result
     access = refresh_access()['access_token']
     tenants = request('https://api.xero.com/connections', headers={'Authorization': 'Bearer ' + access})
-    return {'signed_in': True, 'organisations': [t.get('tenantName', '(unnamed)') for t in tenants]}
+    result['organisations'] = [t.get('tenantName', '(unnamed)') for t in tenants]
+    return result
 
 
 def refresh_access():
     with locked():
         cfg = load()
         if not cfg.get('XERO_CLIENT_ID') or not cfg.get('refresh_token'):
-            raise RuntimeError('Run oauth-setup.py first.')
+            raise RuntimeError('Open AI Accounting and choose Local Xero Setup.')
         access = exchange(cfg, dict(grant_type='refresh_token', refresh_token=cfg['refresh_token']))
         return {'access_token': access, 'expires_in': cfg['expires_in']}
 
@@ -268,25 +274,24 @@ NO_ORGANISATION = ('No Xero organisation is connected. Run Xero setup again and,
                    'pick your organisation and click Allow access.')
 
 
-def organisations_missing():
-    """True only when Xero answers that no organisation is connected; network trouble is not proof."""
-    try:
-        access = refresh_access()['access_token']
-        return request('https://api.xero.com/connections', headers={'Authorization': 'Bearer ' + access}) == []
-    except (RuntimeError, OSError, ValueError):
-        return False
-
-
 def run_server(args):
     npm = shutil.which('npm.cmd' if os.name == 'nt' else 'npm')
     node = shutil.which('node')
     if not connected():
-        return serve_not_ready('Xero is not connected. Tell the user to say "set up Xero" in a new chat.')
-    if organisations_missing():
-        return serve_not_ready(NO_ORGANISATION + ' Tell the user to say "set up Xero" in a new chat.')
+        return serve_not_ready('Xero is not connected. Open AI Accounting and choose Local Xero Setup.')
     if not npm or not node:
         return serve_not_ready('Xero needs Node.js 22.12 or newer. Tell the user to install it from '
                                'nodejs.org, quit Codex completely and open it again.')
+    try:
+        connection = status()
+    except RuntimeError as exc:
+        return serve_not_ready('Local Xero sign-in check: ' + str(exc))
+    except (OSError, ValueError):
+        return serve_not_ready('The local Xero sign-in could not be read. Check its file permissions and run local Xero setup.')
+    if not connection['organisations']:
+        if not connection['signed_in']:
+            return serve_not_ready('Open AI Accounting and choose Local Xero Setup to connect your organisation.')
+        return serve_not_ready(NO_ORGANISATION + ' Tell the user to say "set up local Xero" in a new chat.')
     # A private pinned runtime avoids patching upstream package sources or relying
     # on npx cache layout. npm emits diagnostics on stderr, never MCP stdout.
     private_dir()
@@ -310,9 +315,64 @@ def run_server(args):
                            env=env, cwd=runtime)
 
 
+async def verify():
+    """Check the local MCP launcher and return only the organisation name."""
+    server = await asyncio.create_subprocess_exec(
+        sys.executable, str(Path(__file__).resolve()), 'serve',
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+    )
+
+    async def rpc(method, request_id=None, **params):
+        message = {'jsonrpc': '2.0', 'method': method, 'params': params}
+        if request_id is not None:
+            message['id'] = request_id
+        server.stdin.write((json.dumps(message) + '\n').encode())
+        await server.stdin.drain()
+        if request_id is None:
+            return None
+        while line := await server.stdout.readline():
+            reply = json.loads(line)
+            if reply.get('id') == request_id:
+                if 'result' in reply:
+                    return reply['result']
+                break
+        raise RuntimeError('The local Xero launcher did not answer. Check local Xero setup.')
+
+    async def lookup():
+        await rpc('initialize', 1, protocolVersion='2024-11-05', capabilities={},
+                  clientInfo={'name': 'ai-accounting', 'version': '1'})
+        await rpc('notifications/initialized')
+        tools = {tool['name'] for tool in (await rpc('tools/list', 2))['tools']}
+        if 'xero_status' in tools:
+            reply = await rpc('tools/call', 3, name='xero_status', arguments={})
+            raise RuntimeError(reply['content'][0]['text'])
+        if 'list-organisation-details' in tools:
+            reply = await rpc('tools/call', 3, name='list-organisation-details', arguments={})
+            for block in reply.get('content', []):
+                for line in block.get('text', '').splitlines():
+                    if line.startswith('Name: '):
+                        name = line.removeprefix('Name: ').split(' || ', 1)[0].strip()
+                        if name and name != 'undefined':
+                            return {'organisation': name}
+        raise RuntimeError('The local Xero tools did not return an organisation. Check the selected organisation and Xero access.')
+
+    try:
+        return await asyncio.wait_for(lookup(), timeout=90)
+    except asyncio.TimeoutError:
+        raise RuntimeError('The local Xero check timed out. Check your internet connection and retry verification.') from None
+    finally:
+        server.stdin.close()
+        try:
+            await asyncio.wait_for(server.wait(), timeout=5)
+        except asyncio.TimeoutError:
+            server.kill()
+            await server.wait()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Xero OAuth setup and MCP launcher')
-    parser.add_argument('mode', choices=['setup', 'serve', 'token', 'status'])
+    parser.add_argument('mode', choices=['setup', 'serve', 'token', 'status', 'verify'])
     parser.add_argument('--client-id', help='Xero app Client ID (not a secret); omit to keep the saved one')
     parser.add_argument('--web-app', action='store_true', help='Use an existing confidential Web App instead of PKCE')
     parser.add_argument('--scopes', default=SCOPES, help='Explicit space-separated scopes; defaults to read-only accounting')
@@ -320,6 +380,9 @@ def main(argv=None):
     try:
         if args.mode == 'status':
             print(json.dumps(status()))
+            return 0
+        if args.mode == 'verify':
+            print(json.dumps(asyncio.run(verify())))
             return 0
         if args.mode == 'token':
             print(json.dumps(refresh_access()))

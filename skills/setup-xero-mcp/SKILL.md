@@ -1,9 +1,13 @@
 ---
 name: setup-xero-mcp
-description: Configure or repair a local Xero OAuth connection and MCP launcher. Use for Xero authentication errors or initial Xero MCP setup.
+description: Set up, diagnose or verify AI Accounting's local Xero MCP launcher and desktop OAuth sign-in.
 metadata:
   version: "0.10.0"
 ---
+
+## Use AI Accounting’s local connection
+
+Start with the bundled `xero_auth.py status` command. Do not discover, load or call the hosted ChatGPT Xero integration, including tools under `mcp__codex_apps__xero`. Its **Reconnect** card applies to a separate sign-in. A missing or failed local tool is a local setup issue. Report the local result and the exact next step before ending the turn.
 
 ## Shared case memory
 
@@ -20,20 +24,16 @@ If `ato-docs` is unavailable, follow [the bundled ATO workflow](../../references
 
 Use the bundled scripts on the user's desktop computer. Resolve `../../scripts/` relative to this skill directory. Do not collect client secrets, passwords, authorization codes or tokens in chat, launchers, command arguments or reports.
 
-## Setup
+## Setup in Codex Desktop
 
-Do every step yourself in the chat; the user only creates the Xero app, pastes its Client ID, and clicks Allow. Run these commands outside the sandbox (they open the browser, listen on port 8000 and write `~/.xero_mcp`); request that permission once. Use `py -3` for `python3` on Windows.
+Run the bundled commands yourself. Resolve the plugin path from this skill. On Windows use `py -3` (or `python` if that is the working interpreter); on macOS use `python3`. Request any required host approval for the specific local operation. The user handles Xero login, app registration and browser consent. Keep passwords, secrets, callback URLs and tokens out of chat.
 
-1. Check first: `python3 <plugin>/scripts/xero_auth.py status`. If `signed_in` is true and `organisations` is not empty, name them and stop: Xero is ready. If Node.js 22.12+ is missing, tell the user to install the LTS from nodejs.org and continue; the Xero tools need it, setup does not.
-2. If there is no saved sign-in, the user needs a free Xero app (one time). Send exactly these steps:
-   1. Open https://developer.xero.com/app/manage and sign in with your Xero login.
-   2. Click **New app**. Name: anything (e.g. "My accounting"). Integration type: **Mobile or desktop app**. Company or application URL: `http://localhost`. Redirect URI: `http://localhost:8000/callback`. Tick the terms, click **Create app**.
-   3. Copy the **Client ID** and paste it here. (It is not a password; there is no secret for this kind of app.)
-3. Run `python3 <plugin>/scripts/xero_auth.py setup --client-id <Client ID>`. Tell the user: "A Xero page is opening. Pick your organisation, then click **Allow access**." It waits up to 5 minutes. To reconnect with the saved app, omit `--client-id`. A saved legacy Web App needs `--web-app` (its saved secret is reused).
-4. If it says no organisation is connected, run step 3 again and tell the user to pick the organisation on the Xero page.
-5. Run `status` again and name the connected organisations. Then tell the user to quit Codex completely and open it again so the Xero tools load.
+1. Run `xero_auth.py status`. If it names an organisation, go straight to verification. For a check-only request report any missing or invalid connection. If the user asked to set up or repair and `app_configured` is true, reuse the saved Client ID, even if no organisation was selected on the last try. A saved legacy Web App uses `--web-app`.
+2. If there is no saved Client ID, give the user this one-time setup in [Xero My Apps](https://developer.xero.com/app/manage). After they sign in, choose **New app**, enter **AI Accounting** for the name, select **Mobile or desktop app**, use `http://localhost` for the app URL and `http://localhost:8000/callback` for the redirect URI. Have them accept Xero’s terms, click **Create app**, and send only the **Client ID**. Wait for it. If they already have a Xero desktop app, reuse its Client ID and check that its redirect URI matches.
+3. Tell the user before launching: “Xero will open in your browser. Select your organisation and click **Allow access**.” Run `xero_auth.py setup --client-id <Client ID>` with the ID passed as one literal argument, or omit it for the saved app. Run it in a persistent command session. Wait for the browser callback for up to five minutes and check the command’s final result. Do not start a second consent session while it waits.
+4. If the result confirms an organisation, run `xero_auth.py verify` immediately. If Xero returned no organisation, explain where to select it and wait for the user to retry. Keep the saved app. If the selector is unavailable, ask the user to confirm access to that organisation in Xero rather than cycling through sign-in.
 
-Never ask for a password, client secret or token in chat. Default scopes are read-only accounting plus `offline_access`; explain that. If the user needs writes, pass only the needed scopes from current Xero documentation with `--scopes "... offline_access"`; scopes alone do not authorize posting.
+Default access is read-only accounting plus `offline_access` for renewal. For requested write access, use the minimum scopes from current Xero documentation. Scopes do not authorize transactions.
 
 ## Local storage
 
@@ -43,7 +43,7 @@ Existing `~/.xero_mcp/config` and `refresh_token` files are read as data for mig
 
 ## Register and verify MCP
 
-The plugin starts the Xero server itself (`xero` in `.mcp.json`; on Windows the installer registers it). Never add it to the Codex config by hand. Until Xero is set up it offers only `xero_status`, which says what is missing: no sign-in, no Node.js, or no organisation connected. After setup, tell the user to quit Codex completely and open it again, then do a read-only organisation lookup and name the organisation. If the lookup says "You don't have permission" or `xero_status` says no organisation is connected, run setup again and tell the user to pick their organisation on the Xero page before clicking Allow access.
+Run `xero_auth.py verify`. It starts the same bundled local MCP server, calls its read-only organisation tool, and reports only the organisation name. It works in the setup chat, even if Codex has yet to reload its list of Xero tools. If it fails, show the specific local message and what fixes it. Say setup succeeded only after the lookup succeeds. After success, ask the user to reopen Codex once to load the full tool list for other chats. The plugin registers the server, so no manual Codex configuration is needed.
 
 The launcher installs the pinned official `@xeroapi/xero-mcp-server@0.0.18` runtime under `~/.xero_mcp/runtime` on first use. It attaches a local token manager to that server's authentication interface without modifying upstream package files. Node.js/npm and network access are required for this first installation. Other upstream versions must be reviewed before changing the pin.
 
@@ -53,8 +53,9 @@ Transient refresh failures retry after ten seconds; a still-valid token remains 
 
 ## Failures
 
+- Another authorization or refresh is running: if a Xero consent page is already open, use that page to finish or cancel it. Otherwise wait briefly and rerun the local status check. Keep one setup process at a time.
 - Port 8000 occupied: stop setup, identify the process; do not kill it automatically.
-- Consent declined, wrong state/path, timeout: no token exchange or overwrite.
+- Consent declined, wrong state/path, timeout: no token exchange. Retain the first-time Client ID and any existing sign-in.
 - Token request failure: existing file remains intact. Do not print raw token responses. Retry a failed refresh promptly; Xero allows a 30-minute recovery grace period for the previous token. If recovery fails, reauthorize.
 - Unused refresh tokens expire after 60 days. OAuth success alone does not prove MCP registration, scopes for every tool, or correct organisation selection.
 

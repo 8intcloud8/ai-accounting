@@ -37,7 +37,7 @@ Node.js 22.12+ is needed only for Xero.
 
 **Finding invoices in Gmail (optional):** in Codex open **Plugins**, install **Gmail** and sign in, and install **Visualize** (it shows the invoice checklist).
 
-**Connecting Xero (optional):** needs Node.js. Type **Set up Xero** in a chat. Codex walks you through making a free Xero app (about 2 minutes), then you pick your organisation and click **Allow access**.
+**Connecting Xero (optional):** needs Node.js. Choose **Local Xero Setup** under the **AI Accounting** plugin, or type **Set up my local Xero connection using AI Accounting**. The ChatGPT Xero connector has its own sign-in. Codex guides the one-time Xero app setup, opens the consent page and checks the connection. You provide the Client ID once, then choose your organisation and click **Allow access**.
 
 <details>
 <summary>Rather install the programs yourself?</summary>
@@ -123,7 +123,7 @@ You don't call these directly. Just chat; Codex picks the right one.
 | [`prepare-tax-report`](skills/prepare-tax-report/SKILL.md) | Prepare a trial balance and income and expense workpaper for annual tax review. |
 | [`ato-docs`](skills/ato-docs/SKILL.md) | Find official ATO guidance for BAS, GST, deductions and income tax. |
 | [`upload-invoices-drive`](skills/upload-invoices-drive/SKILL.md) | Upload invoices and receipts to Google Drive and organise them by month. |
-| [`setup-xero-mcp`](skills/setup-xero-mcp/SKILL.md) | Set up or repair the connection to Xero. |
+| [`setup-xero-mcp`](skills/setup-xero-mcp/SKILL.md) | Set up or repair AI Accounting's local Xero connection. |
 
 ## Update
 

@@ -90,6 +90,13 @@ class AuthTests(unittest.TestCase):
                 auth.exchange(auth.load(), {'grant_type': 'refresh_token', 'refresh_token': 'old'})
         self.assertEqual(auth.load()['refresh_token'], 'old')
 
+    def test_first_setup_preserves_app_id_if_browser_does_not_open(self):
+        with patch.object(auth.http.server, 'HTTPServer'), patch.object(auth.webbrowser, 'open', return_value=False):
+            with self.assertRaisesRegex(RuntimeError, 'Browser did not open'):
+                auth.setup(type('Args', (), {'web_app': False, 'scopes': auth.SCOPES, 'client_id': 'first-app'})())
+        self.assertTrue(auth.status()['app_configured'])
+        self.assertFalse(auth.status()['signed_in'])
+
     def test_nested_lock_rejects_concurrent_rotation(self):
         with auth.locked():
             with self.assertRaises(RuntimeError):

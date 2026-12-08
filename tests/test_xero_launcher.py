@@ -1,11 +1,12 @@
 """The Xero MCP server always starts, and says what to do when Xero is not ready."""
+import asyncio
 import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import xero_auth  # noqa: E402
@@ -37,7 +38,8 @@ class NotReadyServerTests(unittest.TestCase):
 
     def test_serve_with_no_organisation_says_so(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), \
-                patch.object(xero_auth, "organisations_missing", return_value=True), \
+                patch.object(xero_auth.shutil, "which", return_value="/test/runtime"), \
+                patch.object(xero_auth, "status", return_value={"signed_in": True, "organisations": []}), \
                 patch.object(xero_auth, "serve_not_ready", return_value=0) as not_ready:
             (Path(temp) / "state.json").write_text("{}")
             xero_auth.run_server(None)
@@ -45,18 +47,43 @@ class NotReadyServerTests(unittest.TestCase):
 
     def test_status_without_sign_in(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)):
-            self.assertEqual({"signed_in": False, "organisations": []}, xero_auth.status())
+            self.assertEqual({"app_configured": False, "legacy_web_app": False,
+                              "signed_in": False, "organisations": []}, xero_auth.status())
 
     def test_status_names_organisations(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), \
                 patch.object(xero_auth, "refresh_access", return_value={"access_token": "x"}), \
                 patch.object(xero_auth, "request", return_value=[{"tenantName": "Demo Co"}]):
-            (Path(temp) / "state.json").write_text("{}")
+            (Path(temp) / "state.json").write_text('{"XERO_CLIENT_ID":"app","refresh_token":"saved"}')
             self.assertEqual(["Demo Co"], xero_auth.status()["organisations"])
 
-    def test_organisation_check_ignores_network_failure(self):
-        with patch.object(xero_auth, "refresh_access", side_effect=RuntimeError("offline")):
-            self.assertFalse(xero_auth.organisations_missing())
+    def test_serve_reports_local_sign_in_failure_without_starting_node(self):
+        for reason in ("Another Xero authorization or refresh is running.", "Xero network request failed."):
+            with self.subTest(reason=reason), patch.object(xero_auth, "connected", return_value=True), \
+                    patch.object(xero_auth.shutil, "which", return_value="/test/runtime"), \
+                    patch.object(xero_auth, "status", side_effect=RuntimeError(reason)), \
+                    patch.object(xero_auth, "serve_not_ready", return_value=0) as not_ready, \
+                    patch.object(xero_auth.subprocess, "call") as start_node:
+                self.assertEqual(0, xero_auth.run_server(None))
+                self.assertIn(reason, not_ready.call_args.args[0])
+                start_node.assert_not_called()
+
+    def test_verify_uses_local_mcp_and_keeps_only_organisation_name(self):
+        stdin = Mock(drain=AsyncMock())
+        replies = [
+            {"id": 1, "result": {}},
+            {"id": 2, "result": {"tools": [{"name": "list-organisation-details"}]}},
+            {"id": 3, "result": {"content": [{"text": "Name: Demo Co\nAddress: private"}]}},
+        ]
+        server = Mock(stdin=stdin, stdout=Mock(readline=AsyncMock(
+            side_effect=[json.dumps(reply).encode() for reply in replies]
+        )), wait=AsyncMock())
+        with patch.object(xero_auth.asyncio, "create_subprocess_exec", return_value=server) as spawn:
+            self.assertEqual({"organisation": "Demo Co"}, asyncio.run(xero_auth.verify()))
+        self.assertEqual("serve", spawn.call_args.args[-1])
+        request = json.loads(stdin.write.call_args.args[0])
+        self.assertEqual("list-organisation-details", request["params"]["name"])
+        stdin.close.assert_called_once()
 
 
 if __name__ == "__main__":
