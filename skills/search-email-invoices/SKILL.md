@@ -91,7 +91,7 @@ Round 2 onward, once each: synonyms `{"tax receipt" "order summary" "payment con
 
 Sender expansion, every round: `from:<domain>` for each sender domain kept as a bill and not yet searched. Skip personal mail providers: gmail.com, googlemail.com, outlook.com, hotmail.com, live.com, yahoo.com, icloud.com, me.com, bigpond.com, optusnet.com.au. Stop when a round adds no new bill, or after 3 expansion rounds.
 
-For each kept message record `{threadId, messageId, date (YYYY-MM-DD), sender {name, email}, subject, attachmentFilenames, foundVia, account}` (`foundVia` names the pass, e.g. `"keyword"`, `"sender:aws.amazon.com"`; `account` is the Gmail address it was found in). Repeats across passes are fine: the script merges them. Read a full body only for a genuinely borderline item.
+For each kept message record `{threadId, messageId, date (YYYY-MM-DD), sender {name, email}, subject, attachmentFilenames, foundVia, account}` (`foundVia` names the pass, e.g. `"keyword"`, `"sender:aws.amazon.com"`; `account` is the Gmail address it was found in; required when more than one account is searched). Never write or edit `run.json` yourself: only `consolidate` makes it. Repeats across passes are fine: the script merges them. Read a full body only for a genuinely borderline item.
 
 ### Keep only real bills
 

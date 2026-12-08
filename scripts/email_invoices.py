@@ -231,7 +231,8 @@ def checklist(run: dict) -> str:
     for number, bill in enumerate(bills, 1):
         vendor = str(bill.get("vendor") or "Unknown sender")
         groups.setdefault(vendor, []).append(checklist_row(number, bill))
-        accounts = bill.get("accounts") or (searched if len(searched) == 1 else [])
+        accounts = (bill.get("accounts") or ([bill["account"]] if bill.get("account") else [])
+                    or (searched if len(searched) == 1 else []))
         group_accounts[vendor] = unique(group_accounts.get(vendor, []) + [str(a) for a in accounts])
     sections = []
     for vendor, rows in groups.items():
@@ -474,7 +475,10 @@ def main(argv: list[str]) -> dict:
 
     if args.command == "consolidate":
         vendors = personal_vendors(args.workspace, args.date_to)
-        result = consolidate(read_json(args.candidates), args.category, args.date_from, args.date_to, vendors)
+        candidates = read_json(args.candidates)
+        if len(args.account) > 1 and any(not str(c.get("account") or "").strip() for c in candidates):
+            raise ValueError("Several Gmail accounts were searched: give every candidate its account")
+        result = consolidate(candidates, args.category, args.date_from, args.date_to, vendors)
         run = {"run_id": secrets.token_hex(16), "result": result,
                "accounts": args.account, "destination": args.destination}
         write_json(args.run, run)

@@ -110,6 +110,9 @@ class ChecklistTest(unittest.TestCase):
         fragment = ei.checklist(run)
         self.assertIn("· work@example.com, me@example.com</span>", fragment)
         self.assertNotIn("· 2</span>", fragment)
+        run["result"]["bills"][-1]["account"] = "hand@example.com"
+        self.assertIn("· hand@example.com</span>", ei.checklist(run))
+        del run["result"]["bills"][-1]["account"]
         run["accounts"] = ["solo@example.com"]
         self.assertIn("· solo@example.com</span>", ei.checklist(run))
         for number in (1, 2, 3):
@@ -196,6 +199,15 @@ class SaveTest(unittest.TestCase):
 
 
 class CommandLineTest(unittest.TestCase):
+    def test_several_accounts_need_account_on_each_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp)
+            (temp / "c.json").write_text(json.dumps([hit("t1", "m1")]))
+            with self.assertRaisesRegex(ValueError, "account"):
+                ei.main(["consolidate", str(temp / "c.json"), str(temp / "run.json"),
+                         "--from", "2026-07-01", "--to", "2026-09-30", "--destination", str(temp),
+                         "--account", "a@example.com", "--account", "b@example.com"])
+
     def test_consolidate_then_checklist(self):
         with tempfile.TemporaryDirectory() as temp:
             temp = Path(temp)
