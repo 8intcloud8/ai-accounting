@@ -194,11 +194,12 @@ def checklist_row(number: int, bill: dict) -> str:
               else '<span class="text-muted">email only</span>')
     subject = html.escape(str(bill.get("subject") or "(no subject)"))
     return (
-        f'<tr><td><input type="checkbox" class="form-check-input" data-row value="{number}" '
-        f'aria-label="Row {number}" checked></td>'
-        f'<td class="text-muted text-end">{number}</td>'
-        f'<td class="text-nowrap">{html.escape(short_date(str(bill.get("date") or "")))}</td>'
-        f'<td>{subject}</td><td class="text-end text-nowrap">{detail}</td></tr>'
+        '<label class="form-check invoice-row">'
+        f'<input type="checkbox" class="form-check-input" data-row value="{number}" checked>'
+        '<span class="form-check-label invoice-line">'
+        f'<span class="text-muted invoice-date">{number}. '
+        f'{html.escape(short_date(str(bill.get("date") or "")))}</span>'
+        f'<span class="invoice-subject">{subject}</span>{detail}</span></label>'
     )
 
 
@@ -215,12 +216,12 @@ def checklist(run: dict) -> str:
     sections = []
     for vendor, rows in groups.items():
         sections.append(
-            '<tbody data-group>'
-            '<tr class="invoice-sender"><td><input type="checkbox" class="form-check-input" data-group-all '
-            f'aria-label="All from {html.escape(vendor)}" checked></td>'
-            f'<th colspan="4" scope="rowgroup">{html.escape(vendor)} '
-            f'<span class="text-muted">· {len(rows)}</span></th></tr>'
-            + "".join(rows) + '</tbody>'
+            '<div class="invoice-group" data-group>'
+            '<label class="form-check">'
+            '<input type="checkbox" class="form-check-input" data-group-all checked>'
+            f'<span class="form-check-label"><strong>{html.escape(vendor)}</strong> '
+            f'<span class="text-muted">· {len(rows)}</span></span></label>'
+            + "".join(rows) + '</div>'
         )
     with_files = sum(1 for bill in bills if bill.get("attachments"))
     summary = (f"{len(bills)} from {len(groups)} sender{'s' if len(groups) != 1 else ''} · "

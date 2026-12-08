@@ -1,11 +1,13 @@
 <section id="invoice-review-__RUN__" aria-label="Invoices">
   <style>
     #invoice-review-__RUN__ .invoice-head { margin-block-end: calc(var(--font-size-base) * 0.5); }
+    #invoice-review-__RUN__ .invoice-group { margin-block-start: calc(var(--font-size-base) * 0.75); }
+    #invoice-review-__RUN__ .invoice-row { margin-inline-start: calc(var(--font-size-base) * 1.5); }
+    #invoice-review-__RUN__ .invoice-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--font-size-base) * 0.75); width: 100%; }
+    #invoice-review-__RUN__ .invoice-date { min-width: 8.5em; font-variant-numeric: tabular-nums; }
+    #invoice-review-__RUN__ .invoice-subject { flex: 1 1 12em; overflow-wrap: anywhere; }
     #invoice-review-__RUN__ .invoice-actions { margin-block-start: var(--font-size-base); }
-    #invoice-review-__RUN__ td:first-child { width: 1%; }
-    #invoice-review-__RUN__ td:nth-child(2) { width: 1%; }
-    #invoice-review-__RUN__ .invoice-sender th { padding-block-start: var(--font-size-base); }
-    #invoice-review-__RUN__ td:nth-child(4) { overflow-wrap: anywhere; }
+    #invoice-review-__RUN__ [hidden] { display: none !important; }
   </style>
   <div class="invoice-head">
     <h2>Invoices</h2>
@@ -15,11 +17,7 @@
     <input type="checkbox" class="form-check-input" data-all checked>
     <span class="form-check-label">Select all</span>
   </label>
-  <div class="table-responsive">
-    <table class="table table-sm">
-    __ROWS__
-    </table>
-  </div>
+  __ROWS__
   <div class="viz-row invoice-actions">
     <button type="button" class="btn btn-primary" data-save>Save selected</button>
     <span class="text-muted" data-count aria-live="polite"></span>
