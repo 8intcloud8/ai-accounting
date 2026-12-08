@@ -37,7 +37,7 @@ Node.js 22.12+ is needed only for Xero.
 
 **Finding invoices in Gmail (optional):** in Codex open **Plugins**, install **Gmail** and sign in, and install **Visualize** (it shows the invoice checklist).
 
-**Connecting Xero (optional):** needs Node.js. Choose **Local Xero Setup** under the **AI Accounting** plugin, or type **Set up my local Xero connection using AI Accounting**. The ChatGPT Xero connector has its own sign-in. Codex guides the one-time Xero app setup, opens the consent page and checks the connection. You provide the Client ID once, then choose your organisation and click **Allow access**.
+**Connecting Xero (optional):** needs Node.js. Choose **Local Xero Setup** under the **AI Accounting** plugin, or type **Set up my local Xero connection using AI Accounting**. The ChatGPT Xero connector has its own sign-in. Codex guides the one-time Xero app setup, opens the consent page, provides a clickable link if the browser stays closed, and checks the connection. You provide the Client ID once, then choose your organisation and click **Allow access**.
 
 <details>
 <summary>Rather install the programs yourself?</summary>

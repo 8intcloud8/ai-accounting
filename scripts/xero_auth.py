@@ -14,15 +14,18 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
 
-ROOT = Path.home() / '.xero_mcp'
+# Own folder: ~/.xero_mcp is shared with other Xero tools that rotate the same refresh token.
+ROOT = Path.home() / '.ai-accounting' / 'xero'
+LEGACY = Path.home() / '.xero_mcp'
 REDIRECT = 'http://localhost:8000/callback'
-SCOPES = 'offline_access accounting.invoices.read accounting.payments.read accounting.banktransactions.read accounting.contacts.read accounting.settings.read accounting.manualjournals.read accounting.reports.profitandloss.read accounting.reports.balancesheet.read accounting.reports.aged.read accounting.reports.trialbalance.read'
+SCOPES = 'offline_access accounting.invoices.read accounting.payments.read accounting.banktransactions accounting.contacts accounting.settings.read accounting.manualjournals.read accounting.reports.profitandloss.read accounting.reports.balancesheet.read accounting.reports.aged.read accounting.reports.trialbalance.read'
 
 
 def private_dir():
@@ -82,18 +85,28 @@ def load():
         if os.name != 'nt':
             path.chmod(0o600)
         return json.loads(path.read_text())
-    # Read previous config as data; never execute it as shell code.
-    cfg = {}
-    old = ROOT / 'config'
-    if old.exists():
-        for line in old.read_text().splitlines():
-            key, sep, value = line.partition('=')
-            if sep and key.strip() in ('XERO_CLIENT_ID', 'XERO_CLIENT_SECRET'):
-                cfg[key.strip()] = value.strip().strip('"')
-    token = ROOT / 'refresh_token'
-    if token.exists():
-        cfg['refresh_token'] = token.read_text().strip()
-    return cfg
+    return legacy_app()
+
+
+def legacy_app():
+    """Reuse only the Xero app from ~/.xero_mcp, never its tokens: another tool rotates those."""
+    keys = ('XERO_CLIENT_ID', 'XERO_CLIENT_SECRET')
+    try:
+        state = LEGACY / 'state.json'
+        if state.is_file() and not state.is_symlink():
+            data = json.loads(state.read_text())
+            return {k: data[k] for k in keys if isinstance(data.get(k), str) and data[k]}
+        cfg = {}
+        old = LEGACY / 'config'
+        if old.is_file() and not old.is_symlink():
+            # Read as data; never execute it as shell code.
+            for line in old.read_text().splitlines():
+                key, sep, value = line.partition('=')
+                if sep and key.strip() in keys and value.strip().strip('"'):
+                    cfg[key.strip()] = value.strip().strip('"')
+        return cfg
+    except (OSError, ValueError):
+        return {}
 
 
 def request(url, form=None, headers=None):
@@ -127,6 +140,22 @@ def exchange(cfg, form):
     return result['access_token']
 
 
+def open_consent_page(url):
+    """Use the desktop browser, with the printed link available as a fallback."""
+    if sys.platform == 'darwin':
+        try:
+            result = subprocess.run(['/usr/bin/open', url], stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL, timeout=5)
+            if result.returncode == 0:
+                return
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    try:
+        webbrowser.open(url)
+    except (OSError, webbrowser.Error):
+        pass
+
+
 def setup(args):
     with locked():
         previous = load()
@@ -152,11 +181,20 @@ def setup(args):
                       scope=args.scopes, state=state)
         if not args.web_app:
             params.update(code_challenge=challenge, code_challenge_method='S256')
+        authorize_url = 'https://login.xero.com/identity/connect/authorize?' + urllib.parse.urlencode(params)
+        start_path = '/start/' + secrets.token_urlsafe(24)
         outcome = {}
 
         class Callback(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
                 parsed = urllib.parse.urlparse(self.path)
+                if parsed.path == start_path:
+                    self.send_response(302)
+                    self.send_header('Location', authorize_url)
+                    self.send_header('Cache-Control', 'no-store')
+                    self.send_header('Referrer-Policy', 'no-referrer')
+                    self.end_headers()
+                    return
                 query = urllib.parse.parse_qs(parsed.query)
                 valid = (parsed.path == '/callback' and len(query.get('state', [])) == 1
                          and secrets.compare_digest(query['state'][0], state))
@@ -181,10 +219,10 @@ def setup(args):
 
         with http.server.HTTPServer(('127.0.0.1', 8000), Callback) as server:
             server.timeout = 1
-            url = 'https://login.xero.com/identity/connect/authorize?' + urllib.parse.urlencode(params)
-            print('Opening Xero. Select your organisation and click Allow access. Waiting up to 5 minutes.', flush=True)
-            if not webbrowser.open(url):
-                raise RuntimeError('Browser did not open. Run setup in your desktop session.')
+            start_url = f'http://127.0.0.1:8000{start_path}'
+            print(f'Open Xero consent: {start_url}', flush=True)
+            print('Select your organisation and click Allow access. This link works for up to 5 minutes.', flush=True)
+            threading.Thread(target=open_consent_page, args=(start_url,), daemon=True).start()
             deadline = time.monotonic() + 300
             while not outcome and time.monotonic() < deadline:
                 server.handle_request()
@@ -236,8 +274,8 @@ NOT_READY_TOOL = {
 
 
 def connected():
-    """True when a Xero sign-in has been saved (new state file or the older files)."""
-    return any((ROOT / name).is_file() for name in ('state.json', 'config'))
+    """True when this plugin has saved a Xero sign-in of its own."""
+    return (ROOT / 'state.json').is_file()
 
 
 def serve_not_ready(reason, stdin=None, stdout=None):
@@ -375,7 +413,7 @@ def main(argv=None):
     parser.add_argument('mode', choices=['setup', 'serve', 'token', 'status', 'verify'])
     parser.add_argument('--client-id', help='Xero app Client ID (not a secret); omit to keep the saved one')
     parser.add_argument('--web-app', action='store_true', help='Use an existing confidential Web App instead of PKCE')
-    parser.add_argument('--scopes', default=SCOPES, help='Explicit space-separated scopes; defaults to read-only accounting')
+    parser.add_argument('--scopes', default=SCOPES, help='Explicit space-separated scopes; defaults to accounting reads plus bank transactions and contacts')
     args = parser.parse_args(argv)
     try:
         if args.mode == 'status':

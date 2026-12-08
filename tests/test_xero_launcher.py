@@ -31,13 +31,13 @@ class NotReadyServerTests(unittest.TestCase):
         self.assertIn("set up Xero", replies[2]["result"]["content"][0]["text"])
 
     def test_serve_without_sign_in_uses_status_server(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), \
+        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), patch.object(xero_auth, "LEGACY", Path(temp) / "shared"), \
                 patch.object(xero_auth, "serve_not_ready", return_value=0) as not_ready:
             self.assertEqual(0, xero_auth.run_server(None))
         self.assertIn("not connected", not_ready.call_args.args[0])
 
     def test_serve_with_no_organisation_says_so(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), \
+        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), patch.object(xero_auth, "LEGACY", Path(temp) / "shared"), \
                 patch.object(xero_auth.shutil, "which", return_value="/test/runtime"), \
                 patch.object(xero_auth, "status", return_value={"signed_in": True, "organisations": []}), \
                 patch.object(xero_auth, "serve_not_ready", return_value=0) as not_ready:
@@ -46,12 +46,12 @@ class NotReadyServerTests(unittest.TestCase):
         self.assertIn("No Xero organisation", not_ready.call_args.args[0])
 
     def test_status_without_sign_in(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)):
+        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), patch.object(xero_auth, "LEGACY", Path(temp) / "shared"):
             self.assertEqual({"app_configured": False, "legacy_web_app": False,
                               "signed_in": False, "organisations": []}, xero_auth.status())
 
     def test_status_names_organisations(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), \
+        with tempfile.TemporaryDirectory() as temp, patch.object(xero_auth, "ROOT", Path(temp)), patch.object(xero_auth, "LEGACY", Path(temp) / "shared"), \
                 patch.object(xero_auth, "refresh_access", return_value={"access_token": "x"}), \
                 patch.object(xero_auth, "request", return_value=[{"tenantName": "Demo Co"}]):
             (Path(temp) / "state.json").write_text('{"XERO_CLIENT_ID":"app","refresh_token":"saved"}')
