@@ -136,7 +136,9 @@ def setup(args):
             raise RuntimeError('Client ID required.')
         cfg = {'XERO_CLIENT_ID': cid}
         if args.web_app:
-            cfg['XERO_CLIENT_SECRET'] = getpass.getpass('Xero Web App secret (hidden): ').strip()
+            cfg['XERO_CLIENT_SECRET'] = getpass.getpass('Xero Web App secret (hidden; Enter keeps the saved one): ').strip()
+            if not cfg['XERO_CLIENT_SECRET'] and previous.get('XERO_CLIENT_ID') == cid:
+                cfg['XERO_CLIENT_SECRET'] = previous.get('XERO_CLIENT_SECRET', '')
             if not cfg['XERO_CLIENT_SECRET']:
                 raise RuntimeError('Web App secret required.')
         state = secrets.token_urlsafe(32)
@@ -195,7 +197,9 @@ def setup(args):
     print('Connected organisations:')
     for tenant in tenants:
         print(' -', tenant.get('tenantName', '(unnamed)'), tenant.get('tenantId', ''))
-    print('Choose the intended organisation before accessing records. MCP registration is a separate step.')
+    if not tenants:
+        raise RuntimeError(NO_ORGANISATION)
+    print('Done. Quit Codex completely and open it again to use Xero.')
 
 
 def refresh_access():
@@ -207,11 +211,71 @@ def refresh_access():
         return {'access_token': access, 'expires_in': cfg['expires_in']}
 
 
+NOT_READY_TOOL = {
+    'name': 'xero_status',
+    'description': 'Xero is not connected yet. Call this to learn what the user must do.',
+    'inputSchema': {'type': 'object', 'properties': {}},
+}
+
+
+def connected():
+    """True when a Xero sign-in has been saved (new state file or the older files)."""
+    return any((ROOT / name).is_file() for name in ('state.json', 'config'))
+
+
+def serve_not_ready(reason, stdin=None, stdout=None):
+    """A minimal MCP server with one status tool, so Codex starts cleanly before Xero is set up."""
+    stdin, stdout = stdin or sys.stdin, stdout or sys.stdout
+    for line in stdin:
+        try:
+            message = json.loads(line)
+        except ValueError:
+            continue
+        method, ident = message.get('method'), message.get('id')
+        if ident is None:
+            continue
+        if method == 'initialize':
+            result = {'protocolVersion': (message.get('params') or {}).get('protocolVersion', '2024-11-05'),
+                      'capabilities': {'tools': {}}, 'serverInfo': {'name': 'xero', 'version': '1.0.0'}}
+        elif method == 'tools/list':
+            result = {'tools': [NOT_READY_TOOL]}
+        elif method == 'tools/call':
+            result = {'content': [{'type': 'text', 'text': reason}], 'isError': True}
+        elif method == 'ping':
+            result = {}
+        else:
+            reply = {'jsonrpc': '2.0', 'id': ident, 'error': {'code': -32601, 'message': 'Unknown method'}}
+            stdout.write(json.dumps(reply) + '\n')
+            stdout.flush()
+            continue
+        stdout.write(json.dumps({'jsonrpc': '2.0', 'id': ident, 'result': result}) + '\n')
+        stdout.flush()
+    return 0
+
+
+NO_ORGANISATION = ('No Xero organisation is connected. Run Xero setup again and, on the Xero page, '
+                   'pick your organisation and click Allow access.')
+
+
+def organisations_missing():
+    """True only when Xero answers that no organisation is connected; network trouble is not proof."""
+    try:
+        access = refresh_access()['access_token']
+        return request('https://api.xero.com/connections', headers={'Authorization': 'Bearer ' + access}) == []
+    except (RuntimeError, OSError, ValueError):
+        return False
+
+
 def run_server(args):
     npm = shutil.which('npm.cmd' if os.name == 'nt' else 'npm')
     node = shutil.which('node')
+    if not connected():
+        return serve_not_ready('Xero is not connected. Tell the user to say "set up Xero" in a new chat.')
+    if organisations_missing():
+        return serve_not_ready(NO_ORGANISATION + ' Tell the user to say "set up Xero" in a new chat.')
     if not npm or not node:
-        raise RuntimeError('Node.js/npm required.')
+        return serve_not_ready('Xero needs Node.js 22.12 or newer. Tell the user to install it from '
+                               'nodejs.org, quit Codex completely and open it again.')
     # A private pinned runtime avoids patching upstream package sources or relying
     # on npx cache layout. npm emits diagnostics on stderr, never MCP stdout.
     private_dir()
@@ -219,9 +283,13 @@ def run_server(args):
     package = runtime / 'node_modules/@xeroapi/xero-mcp-server'
     manifest = package / 'package.json'
     if not manifest.exists() or json.loads(manifest.read_text()).get('version') != '0.0.18':
-        subprocess.run([npm, 'install', '--prefix', str(runtime), '--ignore-scripts',
-                        '--no-audit', '--no-fund', '@xeroapi/xero-mcp-server@0.0.18'],
-                       stdout=sys.stderr, check=True)
+        try:
+            subprocess.run([npm, 'install', '--prefix', str(runtime), '--ignore-scripts',
+                            '--no-audit', '--no-fund', '@xeroapi/xero-mcp-server@0.0.18'],
+                           stdout=sys.stderr, check=True)
+        except (OSError, subprocess.SubprocessError):
+            return serve_not_ready('The Xero tools could not be downloaded (no internet?). '
+                                   'Tell the user to check the connection, then quit and reopen Codex.')
     env = {k: v for k, v in os.environ.items() if k not in
            ('XERO_CLIENT_ID', 'XERO_CLIENT_SECRET', 'XERO_CLIENT_BEARER_TOKEN')}
     env['XERO_CLIENT_BEARER_TOKEN'] = 'managed-by-local-token-manager'

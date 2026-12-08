@@ -6,6 +6,13 @@
         "bas-mcp.sh"
       ],
       "cwd": "."
+    },
+    "xero": {
+      "command": "/bin/sh",
+      "args": [
+        "xero-mcp.sh"
+      ],
+      "cwd": "."
     }
   }
 }

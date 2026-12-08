@@ -73,7 +73,7 @@ class AuthTests(unittest.TestCase):
         def browser(url):
             opened['url'] = url
             return True
-        with patch.object(auth.http.server, 'HTTPServer', Server), patch.object(auth.webbrowser, 'open', browser), patch('builtins.input', return_value='client'), patch.object(auth, 'exchange', return_value='access') as exchange, patch.object(auth, 'request', return_value=[]):
+        with patch.object(auth.http.server, 'HTTPServer', Server), patch.object(auth.webbrowser, 'open', browser), patch('builtins.input', return_value='client'), patch.object(auth, 'exchange', return_value='access') as exchange, patch.object(auth, 'request', return_value=[{'tenantName': 'Demo', 'tenantId': 't1'}]):
             auth.setup(type('Args', (), {'web_app': False, 'scopes': auth.SCOPES})())
         self.assertEqual(errors, [400, 400])
         form = exchange.call_args.args[1]

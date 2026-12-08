@@ -19,8 +19,8 @@ import sys
 
 MARKETPLACE = "ai-accounting"
 PLUGIN = "ai-accounting"
-# server name -> how it runs
-SERVERS = {"bas": "python"}
+# server name -> the bundled script and its fixed arguments
+SERVERS = {"bas": ("bas_mcp.py",), "xero": ("xero_auth.py", "serve")}
 # Entries from older versions, removed from the config so Codex does not try to start
 # them: retired servers (the Gmail server became built-in Gmail), and (plugin, server) switches.
 RETIRED_SERVERS = ("save-invoices", "bill-search-app")
@@ -57,12 +57,13 @@ def fail(text):
     sys.exit(127)
 
 
-def run_python(folder):
+def run_python(folder, server="bas"):
     scripts = os.path.join(folder, "scripts")
     sys.path.insert(0, scripts)
     import check_environment  # the copy bundled with the plugin
     check_environment.activate()
-    sys.argv = [os.path.join(scripts, "bas_mcp.py")] + sys.argv[3:]
+    script, *fixed = SERVERS[server]
+    sys.argv = [os.path.join(scripts, script)] + fixed + sys.argv[3:]
     runpy.run_path(sys.argv[0], run_name="__main__")
 
 
@@ -72,7 +73,7 @@ def launch(server):
     folder = newest()
     if not folder:
         fail(PLUGIN + " is not installed")
-    run_python(folder)
+    run_python(folder, server)
 
 
 def toml_string(text):

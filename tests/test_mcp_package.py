@@ -75,7 +75,7 @@ class McpPackageTests(unittest.TestCase):
     def test_current_plugins_use_portable_launchers(self):
         root = Path(__file__).resolve().parents[1]
         servers = validate(root)
-        self.assertEqual({'bas'}, set(servers))
+        self.assertEqual({'bas', 'xero'}, set(servers))
 
 
 class WindowsRetiredServerTests(unittest.TestCase):
@@ -93,6 +93,8 @@ class WindowsRetiredServerTests(unittest.TestCase):
             self.assertNotIn("bill-search-app", config["mcp_servers"])
             switches = config["plugins"]["ai-accounting@ai-accounting"]["mcp_servers"]
             self.assertFalse(switches["bas"]["enabled"])
+            self.assertFalse(switches["xero"]["enabled"])
+            self.assertEqual("xero", config["mcp_servers"]["xero"]["args"][-1])
             self.assertTrue(windows_mcp.status(temp))
             self.assertFalse(windows_mcp.apply(temp))
 
