@@ -57,6 +57,8 @@ Write for someone who is not technical. Use these messages, filling in the brack
 
 Never mention plugins, scripts, Visualize, JSON, MCP, metadata, payloads, sandbox or "approval review".
 
+Use only Gmail tools for this search. Never call Xero or any other connector, and never ask the user to connect or reconnect one, unless they named it.
+
 **Save selected** sends `Save invoice review <run_id>, rows 1, 3, 4.` into the chat as the user's message (step 5). A typed "save", "yes", "ok" or "save all" with no such message means every row of the checklist. If Codex then needs the user's OK, ask the saving question above once. A "yes" to it is the approval; don't ask again.
 
 ## 1. Confirm Gmail
