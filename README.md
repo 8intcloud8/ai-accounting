@@ -11,7 +11,9 @@ Bookkeeping, BAS and tax return preparation for Australian small businesses and 
 
 **You need:** a ChatGPT plan that includes Codex. Long BAS runs can hit Codex usage limits; if that happens, continue when the limit resets.
 
-## Install in Codex Desktop
+## Install in Codex Desktop on Windows or macOS
+
+Use the Codex Desktop app for AI Accounting. The web ChatGPT chat runs separately from this local plugin.
 
 **1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
 
@@ -135,7 +137,8 @@ Nothing to do: it updates itself when Codex starts. To get a new version right a
 - **Skills show up twice:** an older version is still installed. Type **Set up my accounting** and say yes when it offers to remove it.
 - **"Python was not found" or "too old":** paste the install line again (step 2), then quit Codex completely and open it again.
 - **"failed to run git clone … program not found" (Windows):** Git for Windows is missing, or Codex was open when it was installed. Paste the install line again (step 2), then quit Codex completely (including its icon near the clock) and open it again.
-- **Codex can't search Gmail or show the invoice checklist:** in Codex open **Plugins**, install **Gmail** (sign in) and **Visualize**, then ask again in a new chat.
+- **Codex can't search Gmail:** open **Plugins** in Codex, install **Gmail**, and sign in.
+- **Invoice checklist missing:** say **the checklist didn't appear** in the same chat. Codex can recover the existing search and offer text selection. Once saved, the reply gives the verified folder link.
 - **Anything else:** ask Codex in the chat, or [open an issue](https://github.com/8intcloud8/ai-accounting/issues). Never post your bank statements, invoices or tax details there.
 
 Developers: see [DEVELOPERS.md](DEVELOPERS.md).

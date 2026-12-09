@@ -21,10 +21,12 @@ In the commands below, `<python>` means the working interpreter for this session
 
 ## Check the computer first
 
-Before any question, run `<python> ../../scripts/check_environment.py status` (paths are relative to this skill). It prints JSON; `messages` are already in plain words for the user.
+Before asking for business details, run `<python> ../../scripts/check_environment.py status` (paths are relative to this skill). If an opening update is required, say “I’ll check whether your computer is ready for accounting setup.” Keep command details out of the chat unless the user asks.
 
-- On Windows, if the finder fails, returns no path, or the discovered executable fails to launch, request approval to rerun the Python discovery and version check outside the sandbox. This is a read-only check. A per-user Python in `AppData` may be inaccessible from the current sandbox. If the approved check finds Python 3.11 or newer, use that interpreter to continue setup and request only the access each command needs.
-- `python_ok` false: report the Python version found and that 3.11 or newer is required. If Python launches but the setup helper fails, report the helper's actual error. If the Windows retry fails, is unavailable, or is declined, report which command failed and its error, or that the check could not run. A failed or blocked check does not establish that Python is missing. Recommend an install or upgrade only when the available evidence supports it.
+- On Windows, try the discovery fallbacks above before requesting access. If none can verify Python and access may be the cause, make one approval request for the read-only Python check. Use this exact text as the approval question in the tool call: “Can Codex check whether Python is installed? This won’t change anything.” Let the approval card ask the question. Skip the separate explanation or chat confirmation. Leave any command details the app displays in the approval card.
+- If the check finds Python 3.11 or newer, continue setup. If Python launches and the setup helper fails, explain the specific blocker in plain language.
+- If a completed check on Windows or macOS finds no Python installation, say “Python wasn’t found. Here’s how to install it.” If it finds only an older version, say which version was found, explain that AI Accounting needs 3.11 or newer, and give the same steps. Use the steps for the user’s operating system. If the check was blocked or declined, say “I couldn’t check whether Python is installed.” If the user knows it’s missing, give the steps below.
+
 - `missing_packages` not empty, `windows_servers_ok` false or `old_plugins` not empty: give its message and ask "OK to fix?" On a yes, run `<python> ../../scripts/check_environment.py install`. It needs the internet, writes to a private folder in the Codex home and removes the old plugins with the Codex command, so request approval for that one command. If it fails, pass on its message. When it returns `restart_codex` true, tell the user to quit and reopen Codex, then continue.
 - `xero_ready` false: give the Node message once, only if the user wants Xero. Gmail invoices do not need Node; continue with everything else.
 - `ready` true: say nothing about the check and continue.
@@ -32,6 +34,20 @@ Before any question, run `<python> ../../scripts/check_environment.py status` (p
 Never install anything into the system Python, and never ask the user to open a terminal.
 
 
+
+### Install Python on Windows
+
+1. Open [Python downloads for Windows](https://www.python.org/downloads/windows/). Under a stable Python 3.14 release, choose **Windows installer (64-bit)** for an Intel or AMD PC, or **Windows installer (ARM64)** for a Windows on Arm PC.
+2. Open the file from **Downloads**. Tick **Add python.exe to PATH**, click **Install Now**, then click **Close**.
+3. Quit Codex completely, including its icon near the clock. Reopen Codex and type **Set up my accounting**. Check Python again before continuing.
+
+### Install Python on Mac
+
+1. Open [Python downloads for macOS](https://www.python.org/downloads/macos/). Under a stable Python 3.14 release, click **macOS installer**.
+2. Open the downloaded **.pkg** from **Downloads**. Follow the installer through **Continue**, **Agree**, and **Install**. When it finishes, double-click **Install Certificates.command** in **Applications → Python 3.14**.
+3. Quit Codex with **⌘Q**, reopen it, and type **Set up my accounting**. Check Python again before continuing.
+
+The user runs the installer on their computer.
 
 Ask for the accounting folder, legal business name and entity type; make the stable business ID from the name. Reuse known details. Do not ask about GST, BAS or any other tax question: save `gst_registered` null and `gst_basis` unknown for a new profile. One business per workspace. Support AUD initially.
 

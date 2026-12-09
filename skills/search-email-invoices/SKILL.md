@@ -13,7 +13,7 @@ description: >
   or BAS, use this skill. Use Xero only when the user names Xero or asks what
   is owed, outstanding, or overdue. If ambiguous, ask first.
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 ## Shared case memory
@@ -42,15 +42,15 @@ Everything runs on Codex's built-in tools and one local script; there is no invo
 
 ## Output rules
 
-- The only results view is the inline checklist. After a save, give saved/failed counts and the folder and manifest paths. Never put invoice lists, tables, exclusions or summaries in chat.
-- Tool output is chat output. Never print Gmail results, candidate or bill arrays, raw bodies, MIME, file bytes or download links. Keep Gmail data inside the tool orchestration (Codex `functions.exec`) and in local JSON files; emit only progress counts and real blockers.
+- Prefer the inline checklist. Use the numbered text fallback below when inline display is unavailable or the user reports it missing. After a save, give verified counts and the folder and manifest paths.
+- Tool output is chat output. Never print raw Gmail results, candidate or bill arrays, raw bodies, MIME, file bytes or download links. The numbered text fallback uses only the allowed fields below. Keep Gmail data inside the tool orchestration (Codex `functions.exec`) and in local JSON files; emit only progress counts and real blockers.
 - If orchestration state is lost, reload the run file; do not rerun searches.
 
 ## What to say
 
 Write for someone who is not technical. Use these messages, filling in the brackets; add nothing else.
 
-- Checklist ready (with the inline checklist): "Here are your [September 2026] invoices. Untick anything you don't want and click **Save selected**, or reply **save all**."
+- Search complete: "Found [N] invoices in Gmail. Reply **save all** to save them." Append the content reference when available. Creating the fragment or including its reference does not prove the user can see it. Avoid referring to a checklist as visible or above the message without evidence.
 - Saving needs the user's OK: "OK to save [12] invoices from Gmail into [<workspace>/invoices]? Reply **yes**."
 - Saved: "Saved [12] invoices to [folder link]. List: [manifest.csv link]." If some failed, add: "[2] couldn't be saved: [Vendor] ([reason in plain words, e.g. the email has no file])."
 - Something failed: say what didn't happen and what the user can do, in one sentence.
@@ -114,11 +114,15 @@ Use a run folder outside the save folder: `<workspace>/output/<YYYY-MM-DD>/repor
 2. If the total is 0, say no invoices were found for the period and stop.
 3. Read and follow the built-in Visualize skill's file rules (where its fragments go). Write the checklist fragment there with `<python> <plugin>/scripts/email_invoices.py checklist <run folder>/run.json <visualization folder>/invoice-checklist.html`. Do not edit the fragment.
 4. Final message: the ready line from "What to say", then the Visualize content reference for that file on its own line. Showing it does not authorise saving or posting anything.
-5. Terminal fallback, only when this host cannot show inline visuals: `<python> <plugin>/scripts/render_checklist.py <run folder>/run.json <run folder>/index.html`, serve it with `<python> <plugin>/scripts/serve_checklist.py <run folder>` (it prints `checklist_url` and `selection_file`; if loopback is blocked open the file instead), open it and give one link. Never do this in Codex Desktop.
+5. If inline display is unavailable, creating the fragment fails, or the user says they cannot see the checklist, use the existing run for a numbered text fallback. Show only row number, vendor and date, using the original row numbers from `result.bills`. If there are many results, show the total and offer pages or vendor filtering with the same row numbers. Tell the user they can reply **save rows 1, 3** or **save all**. The fallback itself grants no permission to save.
+
+### Answer “Where are the invoices?”
+
+Use the active run and inspect its destination and manifest before answering. For saved files, check that the manifest entries marked saved still exist, and give the full folder path and manifest link. If the search has results pending save, state the pending count and offer to show them again or use the text fallback. If files from earlier runs are present, distinguish those from pending results. If the relevant run cannot be recovered, say so and offer a new search. A location question never authorizes saving.
 
 ## 5. Save the selection
 
-The selection arrives as `Save invoice review <run_id>, rows …` (or the user names rows or vendors in words; map them to row numbers of the current checklist). Load the run file whose `run_id` matches; row N is `result.bills[N-1]`. If the run file is missing, say the checklist has expired and offer to search again.
+The selection arrives as `Save invoice review <run_id>, rows …` (or the user types `save rows …` or names vendors; resolve the selection against the active run). Load the run file whose `run_id` matches; row N is `result.bills[N-1]`. If the run file is missing, say the checklist has expired and offer to search again.
 
 1. For each selected row, inside one orchestration:
    - Row with `attachments`: call `gmail_read_attachment` with that row's `messageId` and each attachment (ID or exact filename). Keep only `structuredContent.file_uri.download_url` and the filename.
@@ -128,8 +132,6 @@ The selection arrives as `Save invoice review <run_id>, rows …` (or the user n
 3. Report from its JSON: `savedCount`, `failedCount`, `folderPath`, `manifestPath`, and each `failed` vendor and reason in plain words. Count files, not rows. Never report a failed item as saved.
 
 Attachments are saved as they came. Emails with no file are saved as `.html` pages with scripts and remote images blocked; extraction reads them like any other invoice.
-
-Terminal fallback only: with a served page, **Save selection** writes `selection_file` (`threads` of `{threadId, messageId}`); map each to its row in the run file.
 
 ## Personal-vendor exclusions (business runs)
 
