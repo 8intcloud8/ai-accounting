@@ -3,6 +3,10 @@ name: allocate-running-costs
 description: Calculate the business portion of electricity, internet and phone costs; assess ATO actual-cost and fixed-rate methods using bills, usage and hours evidence. Use for home-office running costs, utility allocations and method comparisons.
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Allocate Running Costs skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -95,7 +99,7 @@ Store a JSON allocation record and a readable CSV/report with: business ID, invo
 
 ## Persistent workflow
 
-Use the bundled helper `../../scripts/accounting_store.py`, resolved relative to this skill directory. Reuse the same database location and business ID as the imported invoices; pass `--db` for the workspace chosen in this chat. Do not create a parallel database for an existing workflow.
+Use the bundled helper `../../scripts/ledger/accounting_store.py`, resolved relative to this skill directory. Reuse the same database location and business ID as the imported invoices; pass `--db` for the workspace chosen in this chat. Do not create a parallel database for an existing workflow.
 
 1. Read saved rules: `python3 <helper> allocation-rules --business "<ID>"`. Prefer stored rules to asking the user again. The store creates schema version 5 automatically on the first write, preserving bank/invoice/payment records.
 2. For a new or changed user instruction, write a rule JSON and run `save-allocation-rule --rule <JSON>`. Rule versions are append-only; retain provenance/evidence and effective dates. Never silently promote `user_stated` or `provisional` to `supported`. Overlapping date changes require separate allocation segments. Example percentage rule:
@@ -144,7 +148,7 @@ Opening or editing a review CSV does not confirm matches, approve classification
 ## Fixed HTML report contract
 
 Use the bundled `review-table` renderer for every CSV review. Its fixed HTML
-and controls live in `../../scripts/review_table.py`. Do not generate a replacement HTML page,
+and controls live in `../../scripts/web/review_table.py`. Do not generate a replacement HTML page,
 invent a dashboard, rewrite CSS, or change layout between runs. Preserve the
 renderer’s column order from the exported CSV, controls, labels, formatting,
 source links and correction-request behaviour. Data, title, period, row counts,

@@ -5,6 +5,10 @@ metadata:
   version: "0.2.2"
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Review Invoices skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -202,7 +206,7 @@ redundancy reasons and clickable absolute document
 links as a saved export. Show the interactive review page by default:
 
 ```sh
-python3 ../../scripts/review_folder.py --source "<reviewed folder>" --csv "<review CSV>"
+python3 ../../scripts/web/review_folder.py --source "<reviewed folder>" --csv "<review CSV>"
 ```
 
 Resolve the script relative to this skill. Keep the server running, read its
@@ -298,7 +302,7 @@ with a timestamp. Never permanently delete quarantined documents.
 
 ## Fixed HTML report contract
 
-Always launch the bundled `../../scripts/review_folder.py`; it renders the maintained
+Always launch the bundled `../../scripts/web/review_folder.py`; it renders the maintained
 `../../assets/review.html` with `../../assets/checklist.css`. Never write an ad hoc replacement
 report or redesign its layout, columns, typography, controls or selection defaults
 for a new run. Only report data, folder names, counts, reasons and operation

@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import email_invoices as ei  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.intake import email_invoices as ei  # noqa: E402
 
 
 def hit(thread, message, date="2026-08-02", files=(), via="keyword", name="Acme", email="bills@acme.com"):
@@ -55,7 +55,7 @@ class ConsolidateTest(unittest.TestCase):
 
     def test_personal_suppliers_come_from_workspace_memory(self):
         import sqlite3
-        import memory_store
+        from scripts.ledger import memory_store
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "db").mkdir()

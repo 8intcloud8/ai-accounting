@@ -3,6 +3,10 @@ name: reconcile-accounts
 description: Reconcile imported account movements against source statement opening and closing balances.
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Reconcile Accounts skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -23,7 +27,7 @@ On Windows, run every `python3` command in this skill as `py -3` (or `python` if
 
 Use source statements, imported transactions and posted classifications. Resolve the workspace and exact period; do not assume missing periods are complete. Inspect duplicates, omitted lines, refunds, transfers and unmatched documents.
 
-Run `../../scripts/accounting_store.py reconcile-account --request <JSON>` with account, start/end ISO dates, signed opening_cents/closing_cents, and statement absolute path. Account names must match imported accounts. Statement evidence is preserved locally; opening plus credits minus debits must equal closing. For credit cards use a consistent signed balance convention, explaining it in the review.
+Run `../../scripts/ledger/accounting_store.py reconcile-account --request <JSON>` with account, start/end ISO dates, signed opening_cents/closing_cents, and statement absolute path. Account names must match imported accounts. Statement evidence is preserved locally; opening plus credits minus debits must equal closing. For credit cards use a consistent signed balance convention, explaining it in the review.
 
 Reconcile each account separately. A numerical balance match does not prove classification, tax eligibility or document completeness. Show unresolved reconciliation items. Added/changed transactions invalidate prior reconciliations through their digest. Never adjust a transaction merely to force a balance.
 
@@ -48,7 +52,7 @@ Also inspect all unresolved documents, outstanding matches and ledger receivable
 ## Fixed HTML report contract
 
 Use the bundled `review-table` renderer for every CSV review. Its fixed HTML
-and controls live in `../../scripts/review_table.py`. Do not generate a replacement HTML page,
+and controls live in `../../scripts/web/review_table.py`. Do not generate a replacement HTML page,
 invent a dashboard, rewrite CSS, or change layout between runs. Preserve the
 renderer’s column order from the exported CSV, controls, labels, formatting,
 source links and correction-request behaviour. Data, title, period, row counts,

@@ -16,6 +16,10 @@ metadata:
   version: "0.8.1"
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Search Email for Invoices skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -36,9 +40,9 @@ Everything runs on Codex's built-in tools and one local script; there is no invo
 
 - **Gmail:** Codex's built-in Gmail plugin searches, reads messages and gives attachment links (`gmail_search_emails`, `gmail_read_email`, `gmail_read_attachment`).
 - **Checklist:** the built-in Visualize skill shows the checklist inline.
-- **Merge and save:** `<python> <plugin>/scripts/email_invoices.py`, where `<plugin>` is this skill folder's `../..`. It prints only counts, paths and failures.
+- **Merge and save:** `<python> <plugin>/scripts/intake/email_invoices.py`, where `<plugin>` is this skill folder's `../..`. It prints only counts, paths and failures.
 
-`<python>` is `python3` on Mac and Linux. On Windows, use the path printed by `powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/scripts/find_python.ps1"`.
+`<python>` is `python3` on Mac and Linux. On Windows, use the path printed by `powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/scripts/install/find_python.ps1"`.
 
 ## Output rules
 
@@ -48,7 +52,7 @@ Everything runs on Codex's built-in tools and one local script; there is no invo
 
 ## What to say
 
-Write for someone who is not technical. Use these messages, filling in the brackets; add nothing else.
+Write for someone who is not technical. Use these messages for results and approvals after the opening skill update.
 
 - Search complete: "Found [N] invoices in Gmail. Reply **save all** to save them." Append the content reference when available. Creating the fragment or including its reference does not prove the user can see it. Avoid referring to a checklist as visible or above the message without evidence.
 - Saving needs the user's OK: "OK to save [12] invoices from Gmail into [<workspace>/invoices]? Reply **yes**."
@@ -76,7 +80,7 @@ Bills are business by default (`--category business`; business runs drop the use
 
 The destination is `<workspace>/invoices` (or the folder given), as an absolute path. The script adds `<Category>/<date range>/` and `manifest.csv`.
 
-## 3. Search (no questions, no narration)
+## 3. Search
 
 Every query: `after:YYYY/MM/DD before:YYYY/MM/DD` (omit `after:` for all time; `before:` is the day after the last day) and `-in:spam -in:trash`. Use `gmail_search_emails` and page to the end. The search results are the candidate metadata; do not read messages one by one.
 
@@ -109,10 +113,10 @@ Keep kept/dropped counts and reasons in the orchestration. If the user disputes 
 Use a run folder outside the save folder: `<workspace>/output/<YYYY-MM-DD>/reports/email-invoices/` (no workspace: `<folder>/reports/email-invoices/`).
 
 1. Write the kept candidates to `<run folder>/candidates.json`, then run:
-   `<python> <plugin>/scripts/email_invoices.py consolidate <run folder>/candidates.json <run folder>/run.json --category business --from <date_from> --to <date_to> --destination <absolute destination> --account <searched address> --workspace <workspace>`
+   `<python> <plugin>/scripts/intake/email_invoices.py consolidate <run folder>/candidates.json <run folder>/run.json --category business --from <date_from> --to <date_to> --destination <absolute destination> --account <searched address> --workspace <workspace>`
    It merges repeats, gives each message with files its own row (a thread with no files saves its latest message), drops out-of-period dates and personal vendors, and prints `run_id` and counts. Delete `candidates.json` afterwards.
 2. If the total is 0, say no invoices were found for the period and stop.
-3. Read and follow the built-in Visualize skill's file rules (where its fragments go). Write the checklist fragment there with `<python> <plugin>/scripts/email_invoices.py checklist <run folder>/run.json <visualization folder>/invoice-checklist.html`. Do not edit the fragment.
+3. Read and follow the built-in Visualize skill's file rules (where its fragments go). Write the checklist fragment there with `<python> <plugin>/scripts/intake/email_invoices.py checklist <run folder>/run.json <visualization folder>/invoice-checklist.html`. Do not edit the fragment.
 4. Final message: the ready line from "What to say", then the Visualize content reference for that file on its own line. Showing it does not authorise saving or posting anything.
 5. If inline display is unavailable, creating the fragment fails, or the user says they cannot see the checklist, use the existing run for a numbered text fallback. Show only row number, vendor and date, using the original row numbers from `result.bills`. If there are many results, show the total and offer pages or vendor filtering with the same row numbers. Tell the user they can reply **save rows 1, 3** or **save all**. The fallback itself grants no permission to save.
 
@@ -128,7 +132,7 @@ The selection arrives as `Save invoice review <run_id>, rows …` (or the user t
    - Row with `attachments`: call `gmail_read_attachment` with that row's `messageId` and each attachment (ID or exact filename). Keep only `structuredContent.file_uri.download_url` and the filename.
    - Row with no attachments: read the message once (`gmail_read_email(format="full")`), take the `text/html` part (else `text/plain`) from the nested MIME parts. Never request raw format.
    - Build `[{"row": N, "attachments": [{"filename": "...", "downloadUrl": "..."}]}, {"row": M, "html": "..."}]` and write it to `<run folder>/items.json`. Fetch links just before saving: they expire.
-2. Run `<python> <plugin>/scripts/email_invoices.py save <run folder>/run.json <run folder>/items.json`, then delete `items.json` (it holds temporary links). Downloads need internet; if Codex asks to allow network access for this command, approve that one command.
+2. Run `<python> <plugin>/scripts/intake/email_invoices.py save <run folder>/run.json <run folder>/items.json`, then delete `items.json` (it holds temporary links). Downloads need internet; if Codex asks to allow network access for this command, approve that one command.
 3. Report from its JSON: `savedCount`, `failedCount`, `folderPath`, `manifestPath`, and each `failed` vendor and reason in plain words. Count files, not rows. Never report a failed item as saved.
 
 Attachments are saved as they came. Emails with no file are saved as `.html` pages with scripts and remote images blocked; extraction reads them like any other invoice.

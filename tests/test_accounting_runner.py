@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import accounting_runner as runner
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.agent import accounting_runner as runner
 
 REQUEST = {"start": "2026-07-01", "end": "2026-09-30", "goal": "bas"}
 
@@ -90,7 +90,7 @@ class RunnerTests(unittest.TestCase):
 
 class MemoryTests(unittest.TestCase):
     def test_memory_rejects_progress_notes(self):
-        import memory_store
+        from scripts.ledger import memory_store
 
         with tempfile.TemporaryDirectory() as folder:
             fact = dict(entity="demo", topic="worker.classification", value={"done": 3},
@@ -102,7 +102,7 @@ class MemoryTests(unittest.TestCase):
 
 class LedgerStateTests(unittest.TestCase):
     def test_reads_problems_and_proposals_from_ledger(self):
-        import accounting_store as store
+        from scripts.ledger import accounting_store as store
 
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

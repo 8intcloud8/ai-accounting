@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from review_table import load_table, save_request, create_server
+from scripts.web.review_table import load_table, save_request, create_server
 
 
 class ReviewTableTests(unittest.TestCase):

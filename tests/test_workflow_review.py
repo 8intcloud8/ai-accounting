@@ -4,10 +4,10 @@ import csv
 import unittest
 from contextlib import closing
 import test_product
-from accounting_store import connect, cents
-from invoice_store import import_invoices, read_invoices
-from payment_store import propose, confirm
-from product_store import (
+from scripts.ledger.accounting_store import connect, cents
+from scripts.ledger.invoice_store import import_invoices, read_invoices
+from scripts.ledger.payment_store import propose, confirm
+from scripts.ledger.product_store import (
     configure_reporting,
     dispose_document,
     document_review,

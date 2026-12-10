@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 FAKE_CODEX_SOURCE = '''#!/usr/bin/env python3
 """Stand-in for the real `codex` CLI: just enough of `plugin marketplace add`,
-`plugin add`, and `plugin list` to drive scripts/install.py's real (non
+`plugin add`, and `plugin list` to drive scripts/install/install.py's real (non
 --register-only) path in tests, without requiring Codex to be installed."""
 import json
 import os
@@ -164,7 +164,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("search-email-invoices", skills)
         # No skill carries its own copy of the shared code.
         self.assertEqual([], list((plugin / "skills").glob("*/scripts")))
-        self.assertTrue((plugin / "scripts/accounting_store.py").is_file())
+        self.assertTrue((plugin / "scripts/ledger/accounting_store.py").is_file())
 
     def test_skill_docs_point_at_files_that_exist(self):
         plugin = ROOT
@@ -187,7 +187,7 @@ class ReleaseTests(unittest.TestCase):
             workspace = root / "accounting"
             command = [
                 sys.executable,
-                str(suite / "scripts/install.py"),
+                str(suite / "scripts/install/install.py"),
                 "--workspace",
                 str(workspace),
                 "--profile",
@@ -210,7 +210,7 @@ class ReleaseTests(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    str(suite / "scripts/accounting_store.py"),
+                    str(suite / "scripts/ledger/accounting_store.py"),
                     "workflow-status",
                     "--start",
                     "2026-07-01",
@@ -227,7 +227,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("No workspace chosen", refused["error"])
             self.assertIn(str(workspace.resolve()), [w["workspace"] for w in refused["workspaces"]])
             result = subprocess.run(
-                [sys.executable, str(suite / "scripts/accounting_store.py"),
+                [sys.executable, str(suite / "scripts/ledger/accounting_store.py"),
                  "--db", str(workspace / "db/accounting.db"),
                  "workflow-status", "--start", "2026-07-01", "--end", "2026-09-30"],
                 env=env, check=True, capture_output=True, text=True,
@@ -248,7 +248,7 @@ class ReleaseTests(unittest.TestCase):
             env = write_fake_codex(root, state)
             command = [
                 sys.executable,
-                str(suite / "scripts/install.py"),
+                str(suite / "scripts/install/install.py"),
                 "--workspace",
                 str(workspace),
                 "--profile",
@@ -278,7 +278,7 @@ class ReleaseTests(unittest.TestCase):
             env = write_fake_codex(root, state, fail_plugin="ai-accounting")
             command = [
                 sys.executable,
-                str(suite / "scripts/install.py"),
+                str(suite / "scripts/install/install.py"),
                 "--workspace",
                 str(workspace),
                 "--profile",
@@ -309,7 +309,7 @@ class RetiredPluginTests(unittest.TestCase):
             state.write_text(json.dumps(["manage-accounting", "prepare-bas"]))
             env = write_fake_codex(root, state)
             subprocess.run(
-                [sys.executable, str(suite / "scripts/install.py"), "--workspace", str(root / "accounting"),
+                [sys.executable, str(suite / "scripts/install/install.py"), "--workspace", str(root / "accounting"),
                  "--profile", str(profile), "--codex-home", str(root / "codex")],
                 env=env, check=True, capture_output=True, text=True,
             )

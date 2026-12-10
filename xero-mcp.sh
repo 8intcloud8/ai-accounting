@@ -15,7 +15,7 @@ for p in python3.14 python3.13 python3.12 python3.11 python3 \
          "$HOME"/.pyenv/versions/3.1*/bin/python3; do
   command -v "$p" >/dev/null 2>&1 || continue
   "$p" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null || continue
-  exec "$p" "$DIR/scripts/xero_auth.py" "$@"
+  exec "$p" "$DIR/scripts/xero/xero_auth.py" "$@"
 done
 echo "xero: Python 3.11 or newer is needed" >&2
 exit 127

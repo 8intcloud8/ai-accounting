@@ -11,15 +11,15 @@ Given the mapping (from bank-mapper), the extracted rows (from bank-extractor), 
 
 ## Tools
 
-Use `../../scripts/validate.py` for exact, mechanical checks:
+Use `../../scripts/intake/validate.py` for exact, mechanical checks:
 
 ```
-python3 ../../scripts/validate.py --rows '<rows JSON or path>' --opening <float> --closing <float> --fy-start YYYY-MM-DD --fy-end YYYY-MM-DD
+python3 ../../scripts/intake/validate.py --rows '<rows JSON or path>' --opening <float> --closing <float> --fy-start YYYY-MM-DD --fy-end YYYY-MM-DD
 ```
 
 Note: row dates are in `DD/MM/YYYY` (the standard output format); `--fy-start`/`--fy-end` are still passed as `YYYY-MM-DD` and the script converts internally for comparison.
 
-It checks: balance reconciliation (opening + credits − debits == closing, within rounding tolerance), duplicate rows, empty descriptions, negative debit/credit values, zero-value rows, rows with both debit and credit set, transactions outside the given financial year range, and a flag for suspiciously few transactions when the file appears to cover a full month.
+It checks: balance reconciliation (opening + credits − debits == closing, within rounding tolerance), which marks the file `verified`. Without both opening and closing the file is `Not verified` and must not be approved. It also checks each row's running balance (previous balance + row amount), and duplicate rows (identical lines at the same running balance), empty descriptions, negative debit/credit values, zero-value rows, rows with both debit and credit set, transactions outside the given financial year range, and a flag for suspiciously few transactions when the file appears to cover a full month.
 
 **You are not limited to this script.** Use your accounting judgment to catch things a mechanical check would miss, e.g.:
 - A run of near-identical transactions that looks like a duplication bug rather than real repeated payments.

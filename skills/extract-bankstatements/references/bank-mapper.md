@@ -20,10 +20,10 @@ Given a single statement file, determine how its columns map to the standard sch
 
 ## Tools
 
-Use `../../scripts/inspect_statement.py` as your primary tool:
+Use `../../scripts/intake/inspect_statement.py` as your primary tool:
 
 ```
-python3 ../../scripts/inspect_statement.py --file "<path>" --rows 15
+python3 ../../scripts/intake/inspect_statement.py --file "<path>" --rows 15
 ```
 
 (Note: this script is deliberately not named `inspect.py` — a file with that name inside `scripts/` would shadow Python's stdlib `inspect` module and break anything that transitively imports it, e.g. pdfplumber.)
@@ -31,6 +31,8 @@ python3 ../../scripts/inspect_statement.py --file "<path>" --rows 15
 This prints the file's headers and a sample of rows as JSON so you can reason about what each column means. Run it more than once with different `--rows` values if the sample is ambiguous (e.g. to skip past a title block or find where the real header row starts).
 
 If `inspect_statement.py` reports that a PDF is scanned (no extractable text), stop and return an error result — do not guess at a mapping from nothing.
+
+If it reports `layout: transaction_lines`, the PDF's transactions are already read line by line and no column mapping is needed. Still return `opening_balance` and `closing_balance` if the statement prints them.
 
 If it warns that the first row looks like data rather than column names, the file is likely headerless — set `"header_row": null` in your mapping and identify columns by integer position (0-based) instead of by name.
 

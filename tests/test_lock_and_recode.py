@@ -6,13 +6,13 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect, import_approved  # noqa: E402
-from product_store import audit, post_journal, reverse_journal, setup  # noqa: E402
-import lock_date  # noqa: E402
-import recode  # noqa: E402
-import reports  # noqa: E402
+from scripts.ledger.accounting_store import connect, import_approved  # noqa: E402
+from scripts.ledger.product_store import audit, post_journal, reverse_journal, setup  # noqa: E402
+from scripts.ledger import lock_date  # noqa: E402
+from scripts.ledger import recode  # noqa: E402
+from scripts.reports import reports  # noqa: E402
 
 SOURCE = {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst",
           "section": "GST credits", "accessed": "2026-11-12"}

@@ -8,11 +8,11 @@ from contextlib import closing
 import sqlite3
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect, import_approved
-from product_store import setup, audit, report
-from bas_applicability import CATALOG, checklist, save_answers, export_checklist
+from scripts.ledger.accounting_store import connect, import_approved
+from scripts.ledger.product_store import setup, audit, report
+from scripts.bas.bas_applicability import CATALOG, checklist, save_answers, export_checklist
 
 
 class BASApplicabilityTests(unittest.TestCase):
@@ -134,8 +134,8 @@ class BASApplicabilityTests(unittest.TestCase):
         self.assertFalse(result["assessment_complete"])
 
     def test_out_of_period_invoice_invalidates_answers(self):
-        from invoice_store import import_invoices
-        from accounting_store import cents
+        from scripts.ledger.invoice_store import import_invoices
+        from scripts.ledger.accounting_store import cents
 
         self.save([self.answer(topic) for topic in CATALOG])
         source = self.root / "later-invoice.pdf"
@@ -199,7 +199,7 @@ class BASApplicabilityTests(unittest.TestCase):
         self.assertEqual(rows[0]["answer"], "unknown")
         self.assertIn("question", rows[0])
         self.assertTrue(rows[0]["issues"])
-        from review_table import load_table
+        from scripts.web.review_table import load_table
 
         self.assertEqual(
             len(load_table(Path(result["saved_csv"]), self.root)["rows"]), len(CATALOG)
@@ -223,7 +223,7 @@ class BASRegistrationTests(unittest.TestCase):
         self.temp.cleanup()
 
     def register(self, answers, business="example"):
-        from bas_applicability import save_registrations
+        from scripts.bas.bas_applicability import save_registrations
         return save_registrations(self.db, {"business_id": business, "answers": [
             {"topic": t, "answer": a, "evidence": "User confirmed at setup", "provenance": "user_confirmed"}
             for t, a in answers.items()]}, connect, audit)

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTokenManager } from '../scripts/token-manager.mjs';
+import { createTokenManager } from '../scripts/xero/token-manager.mjs';
 
 function fixture(refresh, onToken = () => {}) {
   let clock = 0, scheduled;

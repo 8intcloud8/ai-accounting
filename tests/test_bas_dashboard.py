@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 
 import test_product
 
-import bas_dashboard
+from scripts.bas import bas_dashboard
 
 START, END = "2026-07-01", "2026-09-30"
 
@@ -100,9 +100,9 @@ class BasDashboardTests(unittest.TestCase):
 
 class PaygDashboardTests(BasDashboardTests):
     def test_saved_payg_is_included_in_bas_total(self):
-        import bas_labels
-        from accounting_store import connect
-        from product_store import audit
+        from scripts.bas import bas_labels
+        from scripts.ledger.accounting_store import connect
+        from scripts.ledger.product_store import audit
         payload={'start':START,'end':END,'runs':[{'pay_date':'2026-07-31','gross_cents':323077,'withheld_cents':103100,'net_cents':219977,'evidence':'Synthetic payroll','transaction_ids':[]}],'evidence':'Synthetic quarterly payroll','w3_cents':0,'w4_cents':0}
         bas_labels.save_payg(self.db,payload,connect,audit)
         before=self.db.read_bytes()

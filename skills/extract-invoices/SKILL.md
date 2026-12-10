@@ -3,6 +3,10 @@ name: extract-invoices
 description: Extract locally saved bills, invoices and receipts into the assistant's persistent local accounting storage, with source links, GST, line items and review status. Use when the user asks to import or extract bills/invoices for accounting or BAS.
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Extract Invoices skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -63,8 +67,8 @@ For a document with one invoice use `source_record: single`. Include email ident
 7. Run the bundled storage helper (resolve this path relative to this skill directory):
 
 ```sh
-python3 ../../scripts/accounting_store.py import-invoices --records "<JSON path>"
-python3 ../../scripts/accounting_store.py invoices --business "<business ID>"
+python3 ../../scripts/ledger/accounting_store.py import-invoices --records "<JSON path>"
+python3 ../../scripts/ledger/accounting_store.py invoices --business "<business ID>"
 ```
 
 The helper creates or migrates storage automatically, validates amounts, preserves NULL values, records document hashes and local paths, and writes a batch atomically. An identical import is skipped. Changed extraction for the same source is rejected pending correction; possible supplier/invoice-number duplicates in different documents block for review. Do not alter identifiers to bypass conflicts. Use `correct-record` with kind invoice, id and a reason to withdraw an extraction, then reimport corrected data from the same source. Reverse dependent journals, allocations and matches first. History is retained.
@@ -111,7 +115,7 @@ If `<workspace>/currency-confirmation.json` records this business ID, currency a
 ## Fixed HTML report contract
 
 Use the bundled `review-table` renderer for every CSV review. Its fixed HTML
-and controls live in `../../scripts/review_table.py`. Do not generate a replacement HTML page,
+and controls live in `../../scripts/web/review_table.py`. Do not generate a replacement HTML page,
 invent a dashboard, rewrite CSS, or change layout between runs. Preserve the
 renderer’s column order from the exported CSV, controls, labels, formatting,
 source links and correction-request behaviour. Data, title, period, row counts,

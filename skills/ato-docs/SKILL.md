@@ -3,6 +3,10 @@ name: ato-docs
 description: Always use for questions about Australian BAS, GST and tax returns, including tax deductions, reporting labels and tax-return preparation. Consult the bundled ATO index before answering or searching the web.
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s ATO Guidance skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -13,7 +17,7 @@ Provide current, cited ATO guidance applicable to the taxpayer and reporting per
 
 ## ATO library first
 
-For every Australian BAS or tax-return question about rules, labels, timing, or what to report, look up the bundled ATO library automatically. Use it for standalone questions and when another accounting skill needs guidance. Run the commands below via `../../scripts/accounting_store.py`. They need no workspace or `--db`.
+For every Australian BAS or tax-return question about rules, labels, timing, or what to report, look up the bundled ATO library automatically. Use it for standalone questions and when another accounting skill needs guidance. Run the commands below via `../../scripts/ledger/accounting_store.py`. They need no workspace or `--db`.
 
 1. Run `ato-outline --period-end YYYY-MM-DD` using the relevant BAS period or income year. For a relevant guide, add `--guide <sha256>` to get section titles and page ranges, and `--section <id>` when you need its subheadings. The PageIndex outline covers the GST BAS guide and the 2026 company tax return instructions.
 2. If the outline doesn't cover the entity, period, or topic, use `ato-search "<2-6 essential terms>" --period-end YYYY-MM-DD` across the full library, including individual and sole-trader guides. Use quotes for a phrase or `OR` for synonyms. If the period is unclear, use an unfiltered keyword search to identify likely guidance and establish the applicable period before making year-specific claims.

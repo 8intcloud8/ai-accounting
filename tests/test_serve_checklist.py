@@ -22,11 +22,10 @@ sys.path.insert(
     0,
     str(
         Path(__file__).resolve().parents[1]
-        / "scripts"
     ),
 )
-import serve_checklist  # noqa: E402
-from serve_checklist import bind_loopback, make_handler, read_report  # noqa: E402
+from scripts.web import serve_checklist  # noqa: E402
+from scripts.web.serve_checklist import bind_loopback, make_handler, read_report  # noqa: E402
 
 
 def page_html(marker, token):
@@ -147,7 +146,7 @@ class SaveSelectionTests(unittest.TestCase):
     """Save selection writes the ticked invoices to a file Codex reads on "save"."""
 
     def setUp(self):
-        from render_checklist import render
+        from scripts.web.render_checklist import render
 
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

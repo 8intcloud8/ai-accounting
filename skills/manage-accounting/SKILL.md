@@ -1,15 +1,32 @@
 ---
 name: manage-accounting
-description: Check missing facts and records, then guide the user through a BAS or tax period - setup, bank statements, invoices, transaction review (grouped in chat and in Excel), payroll/BAS items, reconciliation and the BAS draft - showing each result and waiting for the user before moving on. Also saves lasting facts the user asks to remember, such as a supplier always being personal, Xero-style reports (Profit and Loss, Balance Sheet), locking a lodged period, and sending the books to the user's Xero.
+description: >-
+  Use when the user says "manage BAS", "manage my BAS", "manage tax return",
+  or "manage my tax return", or asks to start, continue, or check progress on
+  the full BAS or annual tax-return workflow. Coordinates specialist skills
+  and continues until it needs the user. Also handles reports, remembered
+  accounting decisions, recoding, period locks, and sending books to Xero.
+  Route a single task such as bank statement extraction to its specialist skill.
 ---
+
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Manage Accounting skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
+## Select the workflow
+
+- “Manage BAS” and “manage my BAS” start or resume BAS preparation.
+- “Manage tax return” and “manage my tax return” start or resume the annual tax-return workflow. Skip BAS-only stages and commands.
+- Treat these phrases as requests to work. Use the active workspace and period when they are known. Ask only for missing information needed to start.
+- A request for a single task, such as “extract my bank statements” or “review invoices,” uses the corresponding specialist skill directly. Run the full workflow only when the user asks for it.
 
 ## How to work (default)
 
 Work autonomously. Once the workspace is chosen, do all the work the records support, in the order of the stages below, without asking permission for each piece. Stop only when you need something from the user: a fact only they know, a missing document, or their OK to post proposed entries. At a stop, say in a sentence or two what you did since they last spoke (with the key figures), then ask everything you need in that one message, numbered, each with your best answer from the records. Never show step numbers, step lists or progress summaries; the stages are your order of work, not something to present. The chat is the one place the user looks: put results and decisions there, and mention the dashboard or Excel only when the user asks or there are more than eight groups to approve. Confirmations the stages ask for (statement complete, balances match, figures right) do not get a stop of their own: collect them and ask them together at the next real stop, carrying on meanwhile with work that does not depend on them.
 
-For BAS, read `workflow-status` (`../../scripts/accounting_store.py --db <chosen workspace>/db/accounting.db workflow-status --start --end`) at the start of each stage. Its problems carry a `step` (1–7) matching the stages below. For return-only work, use the annual intake, source completeness, classification, reconciliation and tax-adjustment checks for the income year. Skip BAS-only gates and BAS commands suggested by `next_step`.
+For BAS, read `workflow-status` (`../../scripts/ledger/accounting_store.py --db <chosen workspace>/db/accounting.db workflow-status --start --end`) at the start of each stage. Its problems carry a `step` (1–7) matching the stages below. For return-only work, use the annual intake, source completeness, classification, reconciliation and tax-adjustment checks for the income year. Skip BAS-only gates and BAS commands suggested by `next_step`.
 
-**Choose the workspace if needed.** Reuse the workspace the user already selected for this request. If none is selected, run `../../scripts/accounting_store.py workspaces` and ask which workspace to use, listing the known folders and "a new folder". For a new folder run setup-accounting there. Use that workspace for the whole chat; never switch unless the user asks.
+**Choose the workspace if needed.** Reuse the workspace the user already selected for this request. If none is selected, run `../../scripts/ledger/accounting_store.py workspaces` and ask which workspace to use, listing the known folders and "a new folder". For a new folder run setup-accounting there. Use that workspace for the whole chat; never switch unless the user asks.
 
 **Evidence-only requests.** If the user asks what is missing, use [tax evidence](../../references/tax-evidence.md) for that entity and period and finish with the evidence checklist.
 
@@ -28,13 +45,13 @@ For BAS, read `workflow-status` (`../../scripts/accounting_store.py --db <chosen
 6. **Reconciliation.** Run reconcile-accounts. Show opening balance, movements and closing balance per account and any difference. Ask the user to confirm against the statement.
 7. **Workpaper.** For annual tax work, run prepare-tax-report. For BAS, run prepare-bas. In the BAS review show the `bas_labels` in whole dollars (G1, 1A, 1B, W1, W2, W4, W5, 8A, 8B, 9) with the transactions behind each, the lodgment due date, every warning and every remaining blocker. Never call it ready to lodge.
 
-Keep each message short: what you did, what needs the user, then the questions. Never mention step numbers. Talk only about the books: never mention or quote skills, instructions, rules, scripts or databases, never explain or justify why you are pausing, and never call it a test workspace. After the user answers, carry on working without asking again.
+Keep each message short: what you did, what needs the user, then the questions. Never mention step numbers. Talk only about the books: name the active skill when its step starts, and keep instructions, rules, scripts and databases out of routine updates, never explain or justify why you are pausing, and never call it a test workspace. After the user answers, carry on working without asking again.
 
 ## BAS dashboard and workbook
 
 Every command that changes the books rewrites two files for the period in `<workspace>/output/BAS live/<start> to <end>/`: `Dashboard.html` (next action, GST to pay, transactions, what is still to do) and `BAS workbook.xlsx`, the master workbook: its BAS sheet shows every dashboard figure as a plain amount with where it comes from, its GST items sheet lists the Business and Shared GST lines behind them, then GST Audit (lines grouped by Xero tax rate), Transactions, By payee, Bank rules, and Xero's Profit and Loss, Balance Sheet and Trial Balance. Use these for "show my P&L" or "balance sheet" questions. The paths come back in `next_step.live`. `show_bas` rewrites both files too, so after showing it the workbook is current.
 
-- When the user asks "where am I up to", "show my BAS", "the dashboard" or for the figures, call the `show_bas` tool (from the bas MCP server, with the workspace and period). It shows an interactive BAS view inline in the chat: amount to pay, G1/1A/1B/W2, transactions by status with a searchable table, what is next and still to do; its buttons send messages to this chat. After calling it, add at most one sentence; never repeat its numbers. Show it again when you present the BAS draft. Only if `show_bas` is unavailable, run `python3 ../../scripts/bas_dashboard.py --db <workspace>/db/accounting.db --start <start> --end <end> --chat` and paste its `markdown` as given.
+- When the user asks "where am I up to", "show my BAS", "the dashboard" or for the figures, call the `show_bas` tool (from the bas MCP server, with the workspace and period). It shows an interactive BAS view inline in the chat: amount to pay, G1/1A/1B/W2, transactions by status with a searchable table, what is next and still to do; its buttons send messages to this chat. After calling it, add at most one sentence; never repeat its numbers. Show it again when you present the BAS draft. Only if `show_bas` is unavailable, run `python3 ../../scripts/bas/bas_dashboard.py --db <workspace>/db/accounting.db --start <start> --end <end> --chat` and paste its `markdown` as given.
 - Whenever the user wants to see transactions in Excel, link the live `BAS workbook.xlsx` and say it is rewritten after every change; if it is already open in Excel, close and reopen it to see the latest.
 - The view's Transactions tab is editable: the user picks a category and presses Save. Same-kind swaps (expense to expense, income to income) save straight to the books: a posted journal is reversed and reposted to the new account, a proposal is approved with it; GST is unchanged. Every other change arrives here as a message "Change the category of these transactions as I chose in the BAS view…": make each change through the owning skills, working out the GST from the evidence and current ATO guidance (reverse and repost a posted journal; never edit it), then show the view again.
 - The page's **Copy for Codex** button gives the user a message to paste here. Treat a pasted message as a normal request.
@@ -42,7 +59,7 @@ Every command that changes the books rewrites two files for the period in `<work
 
 ## Lock date and recoding (like Xero)
 
-When the user says a BAS is lodged, offer once to lock the books to the period end: `../../scripts/accounting_store.py --db <db> set-lock-date --request '{"date": "<period end>", "reason": "<period> BAS lodged"}'`. Posting or reversing anything dated on or before the lock date is then refused. If a change to a locked period is truly needed, explain that it may mean revising the lodged BAS, and move the lock (`"date": null` or an earlier date, with a reason) only on the user's OK.
+When the user says a BAS is lodged, offer once to lock the books to the period end: `../../scripts/ledger/accounting_store.py --db <db> set-lock-date --request '{"date": "<period end>", "reason": "<period> BAS lodged"}'`. Posting or reversing anything dated on or before the lock date is then refused. If a change to a locked period is truly needed, explain that it may mean revising the lodged BAS, and move the lock (`"date": null` or an earlier date, with a reason) only on the user's OK.
 
 For "move all X from account A to B" (Xero's find and recode), run `recode --request '{"from_account": "493", "to_account": "494", "match": "<word, optional>", "start": "...", "end": "..."}'` to list what would change, show the list, then repeat with `"confirm": true, "reason": "..."` on the user's OK. Each journal is reversed and posted again with the new account; GST, sources and invoice links are kept.
 
@@ -52,7 +69,7 @@ When the user wants the books in their own Xero ("send this to Xero", "move to X
 
 ## Autopilot (testing or on request only)
 
-Only when the user explicitly asks to run unattended, or for testing, launch `python3 <skill>/scripts/accounting_runner.py --workspace <folder> --start YYYY-MM-DD --end YYYY-MM-DD --goal bas` (or tax) in a persistent command session. It runs worker turns until only user problems remain, then stops with a grouped list. Relay its `message`, then continue the guided walkthrough from the first open stage. It uses the user's Codex CLI login and may consume usage. Never start a second runner for the workspace. If the environment has ACCOUNTING_RUNNER_CHILD=1, you are a worker: do only the task in the prompt, clear problems through the owning skills, save inferred classifications as proposals, and never launch a runner.
+Only when the user explicitly asks to run unattended, or for testing, launch `python3 ../../scripts/agent/accounting_runner.py --workspace <folder> --start YYYY-MM-DD --end YYYY-MM-DD --goal bas` (or tax) in a persistent command session. It runs worker turns until only user problems remain, then stops with a grouped list. Relay its `message`, then continue the guided walkthrough from the first open stage. It uses the user's Codex CLI login and may consume usage. Never start a second runner for the workspace. If the environment has ACCOUNTING_RUNNER_CHILD=1, you are a worker: do only the task in the prompt, clear problems through the owning skills, save inferred classifications as proposals, and never launch a runner.
 
 ## Persistent accounting agent
 
@@ -108,7 +125,7 @@ Reuse saved period applicability. Check and save missing or stale facts using [t
 ## Fixed HTML report contract
 
 Use the bundled `review-table` renderer for every CSV review. Its fixed HTML
-and controls live in `../../scripts/review_table.py`. Do not generate a replacement HTML page,
+and controls live in `../../scripts/web/review_table.py`. Do not generate a replacement HTML page,
 invent a dashboard, rewrite CSS, or change layout between runs. Preserve the
 renderer’s column order from the exported CSV, controls, labels, formatting,
 source links and correction-request behaviour. Data, title, period, row counts,

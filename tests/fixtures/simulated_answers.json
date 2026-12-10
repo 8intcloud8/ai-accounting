@@ -1,5 +1,5 @@
 {
-  "_note": "Fictional example answers for scripts/simulate_user.py. Real test answers live in the private test workspace as simulated_answers.json. Never use for real books.",
+  "_note": "Fictional example answers for scripts/agent/simulate_user.py. Real test answers live in the private test workspace as simulated_answers.json. Never use for real books.",
   "intake": {
     "bas_method": "Simpler BAS",
     "gst_registered": true,

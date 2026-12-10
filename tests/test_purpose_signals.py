@@ -5,12 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect, import_approved
-from product_store import audit, post_journal, setup
-import purpose_signals
-import transaction_purpose
+from scripts.ledger.accounting_store import connect, import_approved
+from scripts.ledger.product_store import audit, post_journal, setup
+from scripts.ledger import purpose_signals
+from scripts.ledger import transaction_purpose
 
 ROWS = [
     ("01/07/2026", "WOOLWORTHS 1234 SYDNEY", "84.20"),       # 1 groceries
@@ -101,7 +101,7 @@ class PurposeSignalTests(unittest.TestCase):
         self.assertNotIn(2, {l["transaction_id"] for l in left})
 
     def test_a_remembered_supplier_rule_drives_the_suggestion(self):
-        import memory_store
+        from scripts.ledger import memory_store
         workspace = self.db.parent.parent
         rule = dict(entity="example", status="user_confirmed", effective_from="2026-07-01",
                     source="user", reason="User: Mystery Shop and Potato Corner")

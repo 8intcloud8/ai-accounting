@@ -4,9 +4,9 @@ import json
 import unittest
 
 import test_product
-from accounting_store import cents, connect
-from invoice_store import import_invoices, read_invoices, record_supporting
-from product_store import correct, report, unread_files
+from scripts.ledger.accounting_store import cents, connect
+from scripts.ledger.invoice_store import import_invoices, read_invoices, record_supporting
+from scripts.ledger.product_store import correct, report, unread_files
 
 ABN = {"supplier_abn": "51 824 753 556", "shows_gst": True, "buyer_identified": False}
 
@@ -85,7 +85,7 @@ class ExcludeFromBasTests(unittest.TestCase):
 
     def page_table(self):
         import csv as csvlib
-        from review_table import excluded_now, load_table, EXCLUDE_REASONS
+        from scripts.web.review_table import excluded_now, load_table, EXCLUDE_REASONS
 
         invoice = read_invoices(self.db, "example", None)["invoices"][0]
         folder = self.root / "workspace/output/2026-11-15"
@@ -105,7 +105,7 @@ class ExcludeFromBasTests(unittest.TestCase):
         return report(self.db, "bas", "2026-07-01", "2026-09-30", connect)
 
     def test_excluding_clears_the_review_and_putting_it_back_restores_it(self):
-        from review_table import exclude
+        from scripts.web.review_table import exclude
 
         self.importing("trip.pdf", currency="AUD", issues=["No GST shown: confirm no GST credit, or get a tax invoice."])
         self.assertEqual(self.review()["invoices_needing_review"], 1)
@@ -122,7 +122,7 @@ class ExcludeFromBasTests(unittest.TestCase):
         self.assertEqual(self.page_table()["excluded"], {})
 
     def test_exclusion_needs_a_listed_reason_and_a_period(self):
-        from review_table import exclude
+        from scripts.web.review_table import exclude
 
         self.importing("x.pdf", currency="AUD")
         table = self.page_table()
@@ -152,7 +152,7 @@ class RequestInputTests(unittest.TestCase):
     def test_commands_read_json_from_stdin(self):
         import io
         import sys
-        from product_store import read_request
+        from scripts.ledger.product_store import read_request
 
         saved = sys.stdin
         sys.stdin = io.StringIO('{"a": 1}')

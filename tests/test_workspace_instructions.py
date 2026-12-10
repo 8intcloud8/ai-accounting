@@ -5,11 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect
-from product_store import setup
-import workspace_instructions as wi
+from scripts.ledger.accounting_store import connect
+from scripts.ledger.product_store import setup
+from scripts.agent import workspace_instructions as wi
 
 
 class WorkspaceInstructionsTests(unittest.TestCase):

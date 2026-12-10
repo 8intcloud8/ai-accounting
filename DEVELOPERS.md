@@ -4,16 +4,16 @@
 Install from a local checkout (maintainers):
 
 ```sh
-python3 scripts/install.py --workspace "/path/to/Accounting" --profile profile.json --dependencies
+python3 scripts/install/install.py --workspace "/path/to/Accounting" --profile profile.json --dependencies
 ```
 
 Finds Codex on `PATH` or inside the Codex app. `--dependencies` installs the Python packages (`pdfplumber`, `openpyxl`) into a private folder in the Codex home. Use `--local-server yes|no` to answer the page-buttons question. Profile fields: business_id, legal_name, entity_type (company/sole_trader/trust/partnership), gst_registered (true/false/null), gst_basis (cash/accrual/unknown). Open a new chat after installing.
 
-`scripts/install.sh` is the one-line installer above: it adds this repository as a Codex plugin marketplace, installs the `ai-accounting` plugin and removes the per-skill plugins from before 0.9.
+`scripts/install/install.sh` is the one-line installer above: it adds this repository as a Codex plugin marketplace, installs the `ai-accounting` plugin and removes the per-skill plugins from before 0.9.
 
 ## BAS view in the chat
 
-The plugin includes the `bas` MCP server (`scripts/bas_mcp.py`, standard library only). Its `show_bas` tool renders `bas_view.html` inline in the Codex chat as an MCP App. `save_transaction_edits` saves category changes from its table: same-kind account swaps reverse and repost the journal; anything that can affect GST is sent to Codex in the chat. The live `Dashboard.html` and `BAS workbook.xlsx` are rewritten after every change in `<workspace>/output/BAS live/<start> to <end>/`.
+The plugin includes the `bas` MCP server (`scripts/bas/bas_mcp.py`, standard library only). Its `show_bas` tool renders `bas_view.html` inline in the Codex chat as an MCP App. `save_transaction_edits` saves category changes from its table: same-kind account swaps reverse and repost the journal; anything that can affect GST is sent to Codex in the chat. The live `Dashboard.html` and `BAS workbook.xlsx` are rewritten after every change in `<workspace>/output/BAS live/<start> to <end>/`.
 
 ## Layout
 
@@ -23,7 +23,7 @@ The repository root is the Codex plugin, so `codex plugin marketplace add 8intcl
 ai-accounting/
   .codex-plugin/plugin.json   manifest
   .mcp.json                   bas server (Python)
-  scripts/                    shared code, one copy; skills call ../../scripts/...
+  scripts/                    shared code, one copy, grouped in folders (below); skills call ../../scripts/<folder>/...
   references/                 guidance shared by several skills
   ato-library/                ATO guides and their extracted text
   assets/                     review page templates
@@ -77,12 +77,26 @@ This is a beta accounting workpaper product. It does not lodge BAS or income-tax
 
 ## Development and release
 
-`scripts/` is the only copy of the code; edit it directly. `scripts/build_release.py` checks the plugin, writes the local marketplace and, with `--output`, a release ZIP.
+`scripts/` is the only copy of the code; edit it directly. `scripts/install/build_release.py` checks the plugin, writes the local marketplace and, with `--output`, a release ZIP.
+
+Folders under `scripts/` are Python packages and import each other as `scripts.<folder>.<module>`, so run the code from the repository root. Files that run from the command line add the plugin root to `sys.path` first.
+
+| Folder | What is in it |
+|---|---|
+| `ledger/` | Books and stores: `accounting_store.py` (command-line entry), chart, products, proposals, journals, locks, recodes, bank rules, memory |
+| `intake/` | Source documents in: bank statements (`extract.py`, `inspect_statement.py`, `pdf_lines.py`, `validate.py`) and Gmail invoices (`email_invoices.py`) |
+| `bas/` | BAS and PAYG: applicability, labels, dashboard and its MCP view (`bas_mcp.py`, `bas_view.html`) |
+| `reports/` | Workbooks and returns: Xero-style reports, the master workbook, GST reconciliation, tax labels |
+| `xero/` | Xero connection and push: `xero_auth.py` (launcher and OAuth), `xero_push.py`, `xero_tax.py`, the token helpers and Node server |
+| `web/` | Local review pages: invoice checklist, review tables and folders, local server switch |
+| `agent/` | Unattended runs: `accounting_runner.py`, `simulate_user.py`, `next_step.py`, workspace instructions |
+| `install/` | Installers, environment checks, Windows launcher, package check and release build |
+| `ato/` | Bundled ATO library search and the PageIndex outline builder |
 
 ```sh
-PYTHONPATH=scripts python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 node --test tests/test_xero_token_manager.mjs
-python3 scripts/build_release.py --output /tmp/ai-accounting-release
+python3 scripts/install/build_release.py --output /tmp/ai-accounting-release
 ```
 
 CI runs the Python tests on macOS and Linux and launches the BAS server from a packaged copy of the plugin. Run fresh-install validation before public distribution.
@@ -94,7 +108,7 @@ MIT licensed. Never commit private statements, invoices, credentials or database
 Accounting skills show review CSVs as a local table beside the chat: search, sort, filter issues, read formatted amounts, open managed source documents and save check/correction requests. CSV exports remain available. The view runs only on this computer and needs no cloud service or additional Python package.
 
 ```sh
-python3 scripts/accounting_store.py --db /path/to/accounting/db/accounting.db review-table --csv /path/to/accounting/output/YYYY-MM-DD/reports/invoice-review.csv --title "Invoice review"
+python3 scripts/ledger/accounting_store.py --db /path/to/accounting/db/accounting.db review-table --csv /path/to/accounting/output/YYYY-MM-DD/reports/invoice-review.csv --title "Invoice review"
 ```
 
 Open the returned review_url in Codex's browser panel. Keep the command running while reviewing; stop it with Ctrl-C afterwards. Requests are saved as dated JSON workpapers with original row values and the CSV hash. Ask Codex to review and apply them through audited accounting commands. The table itself never edits SQLite or silently approves tax treatment. Source links serve only existing managed files under that workspace's documents folder.

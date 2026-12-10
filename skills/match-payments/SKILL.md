@@ -3,6 +3,10 @@ name: match-payments
 description: Propose matches between stored invoices and bank payments, show outstanding invoices and unmatched debits, and save user-confirmed allocations for local accounting and BAS preparation.
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Match Payments skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -21,7 +25,7 @@ On Windows, run every `python3` command in this skill as `py -3` (or `python` if
 
 
 
-Use shared local SQLite storage. Users do not configure a database. Retrieve records through the bundled helper at `../../scripts/accounting_store.py` (resolve relative to this skill directory).
+Use shared local SQLite storage. Users do not configure a database. Retrieve records through the bundled helper at `../../scripts/ledger/accounting_store.py` (resolve relative to this skill directory).
 
 1. Establish the business and bank account from existing user instructions or ask if unknown. Never match unrelated businesses/accounts. Both bank transactions and verified invoices must already be imported; report missing inputs.
 2. Run `python3 <helper> match-payments --business "<ID>" --account "<ID>"`. Pass `--db` for the workspace chosen in this chat. This command is read-only.
@@ -61,7 +65,7 @@ The helper supports purchase payments and sale receipts according to the importe
 ## Fixed HTML report contract
 
 Use the bundled `review-table` renderer for every CSV review. Its fixed HTML
-and controls live in `../../scripts/review_table.py`. Do not generate a replacement HTML page,
+and controls live in `../../scripts/web/review_table.py`. Do not generate a replacement HTML page,
 invent a dashboard, rewrite CSS, or change layout between runs. Preserve the
 renderer’s column order from the exported CSV, controls, labels, formatting,
 source links and correction-request behaviour. Data, title, period, row counts,

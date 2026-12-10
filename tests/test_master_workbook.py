@@ -5,14 +5,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from openpyxl import load_workbook
 
-from accounting_store import connect, import_approved
-from product_store import post_journal, setup
-import bas_dashboard
-import master_workbook
+from scripts.ledger.accounting_store import connect, import_approved
+from scripts.ledger.product_store import post_journal, setup
+from scripts.bas import bas_dashboard
+from scripts.reports import master_workbook
 
 START, END = "2026-07-01", "2026-09-30"
 

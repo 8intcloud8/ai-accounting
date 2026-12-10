@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import ato_library  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from scripts.ato import ato_library  # noqa: E402
 
 GUIDE = """# Tax invoices
 
@@ -165,7 +165,7 @@ class LibraryTest(unittest.TestCase):
     def test_cli_needs_no_workspace(self):
         env = {k: v for k, v in os.environ.items() if k != "AI_ACCOUNTING_DB"}
         env["AI_ACCOUNTING_LIBRARY"] = str(self.lib)
-        out = subprocess.run([sys.executable, str(ROOT / "scripts/accounting_store.py"),
+        out = subprocess.run([sys.executable, str(ROOT / "scripts/ledger/accounting_store.py"),
                               "ato-search", "tax invoice"], capture_output=True, text=True, env=env, check=True)
         self.assertEqual("Tax invoices", json.loads(out.stdout)["results"][0]["heading"])
 
