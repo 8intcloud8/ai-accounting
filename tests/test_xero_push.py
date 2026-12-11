@@ -5,13 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect, import_approved  # noqa: E402
+from scripts.ledger.accounting_store import connect, import_approved  # noqa: E402
 from contextlib import closing  # noqa: E402
-from product_store import audit, post_journal, setup  # noqa: E402
-import transaction_edits  # noqa: E402
-import xero_push  # noqa: E402
+from scripts.ledger.product_store import audit, post_journal, setup  # noqa: E402
+from scripts.ledger import transaction_edits  # noqa: E402
+from scripts.xero import xero_push  # noqa: E402
 
 SOURCE = {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst",
           "section": "GST", "accessed": "2026-11-12"}

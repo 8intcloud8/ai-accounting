@@ -9,12 +9,13 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-CORE = Path(__file__).resolve().parents[1] / "scripts"
-sys.path.insert(0, str(CORE))
+ROOT = Path(__file__).resolve().parents[1]
+CORE = ROOT / "scripts" / "ledger"
+sys.path.insert(0, str(ROOT))
 
-from accounting_store import connect, import_approved
-from product_store import setup
-import next_step
+from scripts.ledger.accounting_store import connect, import_approved
+from scripts.ledger.product_store import setup
+from scripts.agent import next_step
 from contextlib import closing
 from unittest.mock import patch
 

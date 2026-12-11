@@ -24,10 +24,10 @@ Given a file path and a mapping JSON (from bank-mapper), produce a clean list of
 
 ## Tools
 
-Use `../../scripts/extract.py` as your primary tool:
+Use `../../scripts/intake/extract.py` as your primary tool:
 
 ```
-python3 ../../scripts/extract.py --file "<path>" --mapping '<mapping JSON>'
+python3 ../../scripts/intake/extract.py --file "<path>" --mapping '<mapping JSON>'
 ```
 
 (You can also pass `--mapping` as a path to a JSON file if the mapping is large.) It prints extracted rows as JSON to stdout, already handling date normalisation and $ /comma stripping for common cases.
@@ -41,6 +41,7 @@ If `extract.py`'s output is wrong or incomplete for this file's quirks:
 - Debug and adapt in your own scratch space under `/tmp` (e.g. `/tmp/bank-extractor-scratch.py`) — write one-off logic to handle this file's specific format, using the mapping as a starting point.
 - **Never edit the shared scripts.** `extract.py`, `inspect_statement.py`, and `validate.py` are shared infrastructure — modifying them would break other files and steps. All fixes are local, one-off scratch code.
 - If the file turns out to be a scanned PDF with no extractable text, stop and report the issue — do not fabricate rows.
+- Text PDFs are read by `extract.py` line by line (see SKILL.md, "Text PDF statements"); the column mapping does not apply to them.
 
 ## Output
 

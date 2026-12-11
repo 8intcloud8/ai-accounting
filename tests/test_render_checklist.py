@@ -4,8 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from render_checklist import render  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.web.render_checklist import render  # noqa: E402
 
 BILL = {"threadId": "t1", "messageId": "m9", "date": "2026-07-09", "vendor": "<b>Evil</b>",
         "sender": {"email": "billing@example.com"}, "subject": "Invoice", "attachments": ["inv.pdf"],

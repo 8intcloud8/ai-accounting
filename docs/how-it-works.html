@@ -187,7 +187,7 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
     <div><strong>Run</strong>The owning skill does the work and saves results.</div>
     <div class="stop"><strong>Stop</strong>When only questions and approvals are left, ask them all at once.</div>
   </div>
-  <p><code>manage-accounting</code> does this inside a chat. <code>accounting_runner.py</code> does the same from the command line, one Codex turn per problem, and <code>scripts/simulate_user.py</code> answers its stops from a test answers file for end-to-end tests on marked test workspaces only.</p>
+  <p><code>manage-accounting</code> does this inside a chat. <code>accounting_runner.py</code> does the same from the command line, one Codex turn per problem, and <code>scripts/agent/simulate_user.py</code> answers its stops from a test answers file for end-to-end tests on marked test workspaces only.</p>
 </section>
 
 <section aria-labelledby="core">
@@ -302,15 +302,15 @@ pre.tree { margin: 0; background: var(--sheet); border: 1px solid var(--rule); b
   <div class="grid2">
     <div class="note"><h3>Install</h3><ul>
       <li>Users add <code>8intcloud8/ai-accounting</code> as a plugin source in Codex Desktop, then type “Set up my accounting”.</li>
-      <li>Maintainers run <code>scripts/install.py</code> from a checkout.</li>
+      <li>Maintainers run <code>scripts/install/install.py</code> from a checkout.</li>
     </ul></div>
     <div class="note"><h3>Build</h3><ul>
-      <li><code>scripts/build_release.py</code> checks the plugin and writes the marketplace file.</li>
+      <li><code>scripts/install/build_release.py</code> checks the plugin and writes the marketplace file.</li>
       <li>Nothing is copied: edit <code>scripts/</code> directly.</li>
     </ul></div>
     <div class="note"><h3>Test</h3><ul>
       <li><code>python3 -m unittest discover -s tests</code>: 330+ tests on temporary workspaces.</li>
-      <li><code>scripts/simulate_user.py</code> for a full BAS run with Codex.</li>
+      <li><code>scripts/agent/simulate_user.py</code> for a full BAS run with Codex.</li>
     </ul></div>
     <div class="note"><h3>Never committed</h3><ul>
       <li>Statements, invoices, spreadsheets, databases and workspace folders.</li>

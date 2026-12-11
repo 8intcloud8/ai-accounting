@@ -3,6 +3,10 @@ name: extract-bankstatements
 description: Extract, import or combine bank statement files (CSV, Excel or PDF) and produce a standard CSV and editable review workbook. Use for an explicit bank statement task or when the accounting workflow needs to import statements. Financial-year dates only set the period.
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Extract Bank Statements skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -35,7 +39,7 @@ Each file goes through three steps — map, extract, validate — in a review lo
 
 **2. Reuse the requested reporting dates.** Ask for dates only when missing; a BAS quarter does not require a new financial-year question.
 
-**3. Check dependencies:** Run `../../scripts/check_environment.py status`. If `missing_packages` is not empty, tell the user its message and, on a yes, run `../../scripts/check_environment.py install` (it installs into a private folder in the Codex home; request approval for network and that folder). The scripts find those packages by themselves afterwards. Never change system Python packages or use `--break-system-packages`.
+**3. Check dependencies:** Run `../../scripts/install/check_environment.py status`. If `missing_packages` is not empty, tell the user its message and, on a yes, run `../../scripts/install/check_environment.py install` (it installs into a private folder in the Codex home; request approval for network and that folder). The scripts find those packages by themselves afterwards. Never change system Python packages or use `--break-system-packages`.
 
 **4. List and identify files.** List all CSV/Excel/PDF files in the folder. Identify which are actual bank statements — skip anything that's clearly an invoice, bill, or receipt (those aren't statements and belong to a different workflow).
 
@@ -49,14 +53,14 @@ Each file goes through three steps — map, extract, validate — in a review lo
 - If `approved`: keep the rows for the combined output.
 - **Cap at 3 rounds total per file.** If still not approved after 3 rounds, skip the file and warn the user which file failed and why.
 
-**6. Save approved records automatically.** SQLite is internal assistant memory; never ask the user to install, create, or manage a database. `../../scripts/accounting_store.py` creates the selected workspace’s `db/accounting.db` (legacy fallback: `~/.ai-accounting/accounting.db`) on the first approved import. Pass `--db <chosen workspace>/db/accounting.db` on every command; the user picks the workspace at the start of each chat.
+**6. Save approved records automatically.** SQLite is internal assistant memory; never ask the user to install, create, or manage a database. `../../scripts/ledger/accounting_store.py` creates the selected workspace’s `db/accounting.db` (legacy fallback: `~/.ai-accounting/accounting.db`) on the first approved import. Pass `--db <chosen workspace>/db/accounting.db` on every command; the user picks the workspace at the start of each chat.
 
 - Identify the bank account from verified source information. Reuse the same stable identifier across files and runs. If absent, ask which account the statement belongs to; never invent one or use the filename as account identity. Only AUD imports are currently supported; stop for other currencies.
 - After the validator approves a file, save its rows as an internal JSON file with `decision: "approved"`, `rows: [...]`, and `issues: []`. Never label unvalidated rows approved.
 - Import the full approved source rows (before financial-year filtering):
 
 ```sh
-python3 ../../scripts/accounting_store.py import --source "<original statement>" --approved "<approved JSON>" --account "<stable account ID>"
+python3 ../../scripts/ledger/accounting_store.py import --source "<original statement>" --approved "<approved JSON>" --account "<stable account ID>"
 ```
 
 - The script validates every row before writing, saves amounts as integer cents, and atomically saves the source hash, import history, transactions, and source links. A failure must be reported; never claim data was saved if the command fails.
@@ -66,7 +70,7 @@ python3 ../../scripts/accounting_store.py import --source "<original statement>"
 - Retrieve the deduplicated records for the requested financial-year dates and create a fresh CSV export. If the destination exists, choose a new filename; the exporter refuses to overwrite files:
 
 ```sh
-python3 ../../scripts/accounting_store.py export --account "<stable account ID>" --start "<YYYY-MM-DD>" --end "<YYYY-MM-DD>" --output "<workspace>/output/<YYYY-MM-DD>/reports/<FY>.csv"
+python3 ../../scripts/ledger/accounting_store.py export --account "<stable account ID>" --start "<YYYY-MM-DD>" --end "<YYYY-MM-DD>" --output "<workspace>/output/<YYYY-MM-DD>/reports/<FY>.csv"
 ```
 
 Omit `--account` only when exporting all imported accounts intentionally. Use `summary` for aggregate totals and `transactions` for relevant dated records in later conversations. Those commands are read-only and do not create missing storage. Do not add opening/closing balance claims to database summaries; use separately verified source balances.
@@ -84,9 +88,11 @@ Omit `--account` only when exporting all imported accounts intentionally. Use `s
 
 For multiple files, also include a compact table in the report with one row per file: filename, transaction count, total debit, total credit, balance status (`reconciled` / `not-available` / `mismatch`), followed by combined totals. Combined totals use the final deduplicated output. Do not equate bank credits with taxable income or debits with deductible expenses.
 
-## NAB transaction listings
+## Text PDF statements
 
-The inspector and extractor automatically recognise text-based NAB Transaction Listing PDFs. They use printed column positions, retain continuation descriptions, and require summary totals and every running balance to reconcile. Map `Date`, `Details`, `Debits`, and `Credits` to the standard fields; dates use `%d %b %y`. Other PDF layouts still need independent validation.
+The inspector and extractor read any text-based PDF the same way, with no per-bank layout. Each transaction line is date, description, amount, balance. Every balance must move by its amount, and the reader keeps the order (printed or reversed) that makes every balance match. It refuses rather than guesses: a balance mismatch, a date-led line it cannot read, a printed summary that does not tie, or no transaction lines. Debit or credit comes from the printed sign, or from the balance change when amounts are unsigned; the first line of an unsigned statement needs an opening balance. Scanned PDFs still need OCR first. A file is verified only when validate.py gets both opening and closing balances, from the statement's printed balances or from the user. PDF statements without them are not approved.
+
+CSV and Excel files may be approved without opening and closing balances when they are otherwise clean (`validate.py --balances-optional`). Report their balance status as not-available, not verified.
 
 ## Shared runtime
 
@@ -98,7 +104,7 @@ Use classify-transactions for the single versioned Excel review workbook and app
 
 ## Showing transactions
 
-Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
+Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. When a table is shown, use three columns only: Date (for example `02 Nov`), Description (payee only, about 40 characters at most, no memo text) and Amount (AUD, signed: minus for money out, plus for money in). Leave empty cells blank, never dashes. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
 
 ## Finish the requested task
 

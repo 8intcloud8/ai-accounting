@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from accounting_store import connect
-from allocation_store import allocate, save_rule
-from product_store import setup
-from running_cost_workpapers import calculate_fixed, list_fixed, save_fixed, CATEGORIES
+from scripts.ledger.accounting_store import connect
+from scripts.ledger.allocation_store import allocate, save_rule
+from scripts.ledger.product_store import setup
+from scripts.ledger.running_cost_workpapers import calculate_fixed, list_fixed, save_fixed, CATEGORIES
 
 
 class RunningCostTests(unittest.TestCase):

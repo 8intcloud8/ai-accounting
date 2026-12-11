@@ -5,13 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect  # noqa: E402
-from product_store import audit, post_journal, report, setup  # noqa: E402
-import bas_labels  # noqa: E402
-import lock_date  # noqa: E402
-import payg_instalments  # noqa: E402
+from scripts.ledger.accounting_store import connect  # noqa: E402
+from scripts.ledger.product_store import audit, post_journal, report, setup  # noqa: E402
+from scripts.bas import bas_labels  # noqa: E402
+from scripts.ledger import lock_date  # noqa: E402
+from scripts.bas import payg_instalments  # noqa: E402
 
 SOURCE = {"url": "https://www.ato.gov.au/x", "section": "GST", "accessed": "2026-11-12"}
 Q1 = ("2026-07-01", "2026-09-30")
@@ -81,7 +81,7 @@ class PaygInstalmentTests(unittest.TestCase):
         self.assertEqual((labels["5A"], labels["8A"], labels["9"]), (341, 2010 + 341, 2010 + 341))
 
     def test_registered_for_instalments_but_none_saved_blocks(self):
-        from bas_applicability import save_registrations
+        from scripts.bas.bas_applicability import save_registrations
 
         save_registrations(self.db, {"business_id": "ex", "answers": [
             {"topic": "payg_instalments", "answer": "yes", "evidence": "User", "provenance": "user_confirmed"}]},

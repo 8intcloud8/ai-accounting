@@ -6,12 +6,12 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect, import_approved  # noqa: E402
-from product_store import post_journal, setup  # noqa: E402
-import bank_rules  # noqa: E402
-import proposal_store  # noqa: E402
+from scripts.ledger.accounting_store import connect, import_approved  # noqa: E402
+from scripts.ledger.product_store import post_journal, setup  # noqa: E402
+from scripts.ledger import bank_rules  # noqa: E402
+from scripts.ledger import proposal_store  # noqa: E402
 
 SOURCE = {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst",
           "section": "Claiming GST credits", "accessed": "2026-11-12"}
@@ -79,7 +79,7 @@ class BankRuleTests(unittest.TestCase):
             bank_rules.save_rule(self.db, {"journal_id": self.first, "match": "TELSTRA"}, connect)
 
     def test_master_workbook_lists_the_rules(self):
-        import master_workbook
+        from scripts.reports import master_workbook
         from openpyxl import load_workbook
 
         bank_rules.save_rule(self.db, {"journal_id": self.first, "match": "telstra"}, connect)

@@ -1,10 +1,10 @@
 import sqlite3
 from test_supplier_links import SupplierLinkTests
-from accounting_store import connect
-from product_store import audit, status_report
-import transaction_purpose
-import proposal_store
-import bas_dashboard
+from scripts.ledger.accounting_store import connect
+from scripts.ledger.product_store import audit, status_report
+from scripts.ledger import transaction_purpose
+from scripts.ledger import proposal_store
+from scripts.bas import bas_dashboard
 
 class TransactionPurposeTests(SupplierLinkTests):
     def purpose(self,**changes):
@@ -41,8 +41,8 @@ class TransactionPurposeTests(SupplierLinkTests):
         with self.assertRaises(ValueError):self.purpose()
 
     def test_changed_purpose_invalidates_review_digests(self):
-        from product_store import state_digest
-        from bas_applicability import ledger_digest
+        from scripts.ledger.product_store import state_digest
+        from scripts.bas.bas_applicability import ledger_digest
         with connect(self.path) as c:before=(state_digest(c),ledger_digest(c))
         self.purpose()
         with connect(self.path) as c:after=(state_digest(c),ledger_digest(c))

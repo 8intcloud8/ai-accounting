@@ -3,6 +3,10 @@ name: prepare-tax-report
 description: Produce a local bookkeeping trial balance and income/expense workpaper for annual tax review.
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Prepare Tax Report skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -21,7 +25,7 @@ On Windows, run every `python3` command in this skill as `py -3` (or `python` if
 
 
 
-Resolve entity and financial-year dates. Reuse the saved evidence checklist. If key facts are missing, use the income tax section of [tax evidence](../../references/tax-evidence.md) in this workflow. Run `../../scripts/accounting_store.py tax-report --start YYYY-MM-DD --end YYYY-MM-DD` against the selected workspace. Show account balances, unresolved classifications and saved CSV/JSON.
+Resolve entity and financial-year dates. Reuse the saved evidence checklist. If key facts are missing, use the income tax section of [tax evidence](../../references/tax-evidence.md) in this workflow. Run `../../scripts/ledger/accounting_store.py tax-report --start YYYY-MM-DD --end YYYY-MM-DD` against the selected workspace. Show account balances, unresolved classifications and saved CSV/JSON.
 
 The result also has `tax_return`: each account's year total on its return label (sole trader: business schedule P8; company: item 6), from the 2026 ATO instructions in the ATO library, and `tax_return_workbook`, an Excel file with the labels to copy into the return and the accounts behind them. Show the labels and totals in the chat, then go through every `checks` item with the user (for example consultants versus accountants, entertainment add-back, tax depreciation, car method). Pass on `warning` when present. Trusts and partnerships get no labels yet; say so.
 
@@ -48,7 +52,7 @@ Opening or editing a review CSV does not confirm matches, approve classification
 ## Fixed HTML report contract
 
 Use the bundled `review-table` renderer for every CSV review. Its fixed HTML
-and controls live in `../../scripts/review_table.py`. Do not generate a replacement HTML page,
+and controls live in `../../scripts/web/review_table.py`. Do not generate a replacement HTML page,
 invent a dashboard, rewrite CSS, or change layout between runs. Preserve the
 renderer’s column order from the exported CSV, controls, labels, formatting,
 source links and correction-request behaviour. Data, title, period, row counts,
@@ -64,7 +68,7 @@ per-run output.
 
 ## Showing transactions
 
-Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
+Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. When a table is shown, use three columns only: Date (for example `02 Nov`), Description (payee only, about 40 characters at most, no memo text) and Amount (AUD, signed: minus for money out, plus for money in). Leave empty cells blank, never dashes. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
 
 ## Finish the annual workpaper
 

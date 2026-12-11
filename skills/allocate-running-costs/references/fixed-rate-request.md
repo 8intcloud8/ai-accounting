@@ -3,8 +3,8 @@
 Use the same helper and selected workspace as all accounting skills:
 
 ```sh
-python3 ../../scripts/accounting_store.py calculate-fixed-running-costs --request <request.json>
-python3 ../../scripts/accounting_store.py running-cost-workpapers --business <business-id> --output <workspace>/output/<local-date>/fixed-rate-workpapers.csv
+python3 ../../scripts/ledger/accounting_store.py calculate-fixed-running-costs --request <request.json>
+python3 ../../scripts/ledger/accounting_store.py running-cost-workpapers --business <business-id> --output <workspace>/output/<local-date>/fixed-rate-workpapers.csv
 ```
 
 Paths above are relative to the skill. Create the dated output folder first; exports refuse to overwrite files. Save the complete returned JSON as a new review artifact as well. All monetary output columns explicitly use integer cents.

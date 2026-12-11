@@ -3,6 +3,10 @@ name: prepare-bas
 description: Produce an Australian Simpler BAS GST review workpaper from reviewed local ledger entries and list missing evidence.
 ---
 
+## Tell the user which skill is running
+
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Prepare BAS skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+
 ## Shared case memory
 
 When working in a selected accounting workspace, use `../manage-accounting/references/case-workflow.md` memory workflow to recall applicable entity/period facts before asking questions. Persist explicit new facts and corrections through its memory helper, read them back, and return evidence to the coordinator. Resolve conflicts with operational profile/allocation records through their owning skill; memory does not authorize posting or establish tax entitlement. If the coordinator is unavailable, disclose memory persistence as unavailable rather than claiming information was saved.
@@ -27,7 +31,7 @@ If direct web-fetch fails, follow that reference's browser fallback before decla
 
 Resolve workspace, entity and reporting period. Read references/ato-guidance.md and refresh official guidance before tax treatment. Confirm registration and cash/accrual basis from the stored profile. It covers Simpler BAS GST (G1, 1A, 1B), PAYG withholding (W1, W2, W3, W4, W5 from pay runs saved with `save-payg-withholding`), PAYG instalments (T7, or T1 x T2 = T11, carried to 5A/5B; saved with `save-payg-instalment` from the ATO notice, see ../../references/bas-applicability.md) and the summary labels 4, 8A, 8B and 9. FBT, fuel tax credits, WET and LCT are not calculated and block readiness when they apply.
 
-Run `../../scripts/accounting_store.py prepare-bas --start YYYY-MM-DD --end YYYY-MM-DD`. The engine selects reviewed GST items by explicit attribution date, excludes reversed journals, subtracts refund adjustments, and saves immutable report snapshots plus dated JSON/CSV exports. Unknown/unreviewed items are blockers, not zero GST.
+Run `../../scripts/ledger/accounting_store.py prepare-bas --start YYYY-MM-DD --end YYYY-MM-DD`. The engine selects reviewed GST items by explicit attribution date, excludes reversed journals, subtracts refund adjustments, and saves immutable report snapshots plus dated JSON/CSV exports. Unknown/unreviewed items are blockers, not zero GST.
 
 Present `bas_labels` (whole dollars with cents dropped, as the ATO requires; G1 includes GST), `lodgment_due` (standard self-lodger date; registered tax/BAS agents may have later dates), `warnings`, pending items, reconciliation status and source references. Purchase GST over $82.50 is only counted with a valid tax invoice; GST errors from earlier periods are not corrected here. Always identify output as a draft workpaper. `ready_for_review` means internal checks passed, not that a return has been lodged or professionally certified. Full BAS completion, special GST schemes and electronic lodgement are outside this version. Never turn partial subtotals into a final amount payable.
 
@@ -62,7 +66,7 @@ Reuse saved period applicability. If facts are missing or stale, use the BAS sec
 ## Fixed HTML report contract
 
 Use the bundled `review-table` renderer for every CSV review. Its fixed HTML
-and controls live in `../../scripts/review_table.py`. Do not generate a replacement HTML page,
+and controls live in `../../scripts/web/review_table.py`. Do not generate a replacement HTML page,
 invent a dashboard, rewrite CSS, or change layout between runs. Preserve the
 renderer’s column order from the exported CSV, controls, labels, formatting,
 source links and correction-request behaviour. Data, title, period, row counts,
@@ -78,7 +82,7 @@ per-run output.
 
 ## Showing transactions
 
-Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
+Whenever you show the user bank transactions (any list: "show me these", a payee group, the unclassified ones), run `export-transactions --start --end` with `--ids 12,15,...` for just those transactions (for the whole period, link the live `output/BAS live/<start> to <end>/BAS workbook.xlsx` instead: every change rewrites it). It writes an Excel workbook in `output/` with a Summary by payee and one row per transaction showing its status (Classified, Proposed, Not classified), category and GST. Give the user the workbook link, plus a short grouped summary in chat (count and total per payee group). Never paste a table of more than 10 transactions in chat. When a table is shown, use three columns only: Date (for example `02 Nov`), Description (payee only, about 40 characters at most, no memo text) and Amount (AUD, signed: minus for money out, plus for money in). Leave empty cells blank, never dashes. For proposals the user will approve in Excel, use `export-proposals` instead: its Decision column can be applied back.
 
 ## Finish the BAS task
 

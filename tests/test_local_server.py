@@ -9,8 +9,8 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import local_server  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from scripts.web import local_server  # noqa: E402
 
 
 class LocalServerTests(unittest.TestCase):

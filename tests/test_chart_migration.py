@@ -8,14 +8,14 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import bas_dashboard
-import bas_labels
-import chart
-import proposal_store
-from accounting_store import connect, import_approved
-from product_store import audit, post_journal, setup
+from scripts.bas import bas_dashboard
+from scripts.bas import bas_labels
+from scripts.ledger import chart
+from scripts.ledger import proposal_store
+from scripts.ledger.accounting_store import connect, import_approved
+from scripts.ledger.product_store import audit, post_journal, setup
 
 START, END = "2026-07-01", "2026-09-30"
 SOURCE = {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst",
@@ -138,9 +138,9 @@ class ChartMigrationTests(unittest.TestCase):
         self.assertEqual(after_rows[3][7], "493 Travel - National")
 
     def test_current_reviews_and_links_stay_current_and_stale_ones_stay_stale(self):
-        import bas_applicability
-        import product_store
-        import supplier_links
+        from scripts.bas import bas_applicability
+        from scripts.ledger import product_store
+        from scripts.ledger import supplier_links
 
         with closing(sqlite3.connect(self.db)) as db, db:
             state, ledger = product_store.state_digest(db), bas_applicability.ledger_digest(db)

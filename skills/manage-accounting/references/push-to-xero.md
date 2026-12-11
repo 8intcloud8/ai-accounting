@@ -6,7 +6,7 @@ Xero without the user's OK for the batch, because it is their live ledger.
 1. Xero tools: the Xero MCP tools (`list-accounts`, `list-contacts`, `create-contact`,
    `create-bank-transaction`) must be available. If not, use the `setup-xero-mcp` skill
    first. Confirm the Xero organisation name with `list-organisation-details`.
-2. Plan: `../../scripts/accounting_store.py --db <db> xero-push-plan --start <start> --end <end>`.
+2. Plan: `../../scripts/ledger/accounting_store.py --db <db> xero-push-plan --start <start> --end <end>`.
    - `unlinked_bank_accounts`: for each, call `list-accounts`, show the user the Xero bank
      accounts (type BANK) and ask which one it is, or whether it stays out (a personal card
      usually stays out). Link with `xero-link-bank --request '{"account": "<ours>",

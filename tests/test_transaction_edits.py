@@ -5,14 +5,14 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect
-from product_store import audit, post_journal
-import bas_dashboard
-import proposal_store
-import lock_date
-import transaction_edits
+from scripts.ledger.accounting_store import connect
+from scripts.ledger.product_store import audit, post_journal
+from scripts.bas import bas_dashboard
+from scripts.ledger import proposal_store
+from scripts.ledger import lock_date
+from scripts.ledger import transaction_edits
 import test_transaction_workbook as base
 
 

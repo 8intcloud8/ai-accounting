@@ -6,11 +6,11 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect, import_approved  # noqa: E402
-from product_store import post_journal, setup  # noqa: E402
-import bas_dashboard  # noqa: E402
+from scripts.ledger.accounting_store import connect, import_approved  # noqa: E402
+from scripts.ledger.product_store import post_journal, setup  # noqa: E402
+from scripts.bas import bas_dashboard  # noqa: E402
 
 SOURCE = {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst",
           "section": "Tax invoices", "accessed": "2026-11-22"}
@@ -32,9 +32,9 @@ class NoInvoiceTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_gst_counts_in_the_bas_but_is_flagged_until_the_invoice_comes(self):
-        import master_workbook
+        from scripts.reports import master_workbook
         from openpyxl import load_workbook
-        from product_store import status_report
+        from scripts.ledger.product_store import status_report
 
         result = post_journal(self.db, {
             "date": "2026-07-01", "reference": "ow", "description": "Officeworks", "transaction_id": 1,

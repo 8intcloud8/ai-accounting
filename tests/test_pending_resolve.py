@@ -7,10 +7,10 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect, import_approved
-from product_store import post_journal, setup, status_report
+from scripts.ledger.accounting_store import connect, import_approved
+from scripts.ledger.product_store import post_journal, setup, status_report
 
 
 def purchase(**gst):

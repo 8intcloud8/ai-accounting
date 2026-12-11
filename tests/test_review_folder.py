@@ -23,11 +23,10 @@ sys.path.insert(
     0,
     str(
         Path(__file__).resolve().parents[1]
-        / "scripts"
     ),
 )
-import review_folder  # noqa: E402
-from review_folder import Review, bind_loopback, create_server  # noqa: E402
+from scripts.web import review_folder  # noqa: E402
+from scripts.web.review_folder import Review, bind_loopback, create_server  # noqa: E402
 
 FIELDS = [
     "row_id", "relative_path", "sha256", "size_bytes", "document_kind",
@@ -282,7 +281,7 @@ class ReviewFolderTests(unittest.TestCase):
         profile.write_text("(version 1)\n(allow default)\n(deny network*)\n")
         script = (
             Path(__file__).resolve().parents[1]
-            / "scripts/review_folder.py"
+            / "scripts/web/review_folder.py"
         )
         result = subprocess.run(
             ["sandbox-exec", "-f", str(profile), sys.executable, str(script),

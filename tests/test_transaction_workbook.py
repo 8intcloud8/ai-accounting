@@ -5,13 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from openpyxl import load_workbook
 
-from accounting_store import connect, import_approved
-from product_store import post_journal, setup
-import proposal_store
+from scripts.ledger.accounting_store import connect, import_approved
+from scripts.ledger.product_store import post_journal, setup
+from scripts.ledger import proposal_store
 
 SOURCE = {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst",
           "section": "Taxable sales", "accessed": "2026-11-12"}
@@ -92,7 +92,7 @@ class TransactionWorkbookTests(unittest.TestCase):
 
     def test_command_writes_workbook_in_output(self):
         import json, subprocess
-        core = Path(__file__).resolve().parents[1] / "scripts"
+        core = Path(__file__).resolve().parents[1] / "scripts" / "ledger"
         out = subprocess.run([sys.executable, str(core / "accounting_store.py"), "--db", str(self.db),
                               "export-transactions", "--start", "2026-07-01", "--end", "2026-09-30", "--ids", "1,3"],
                              capture_output=True, text=True, check=True)

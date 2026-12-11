@@ -6,12 +6,12 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect  # noqa: E402
-from product_store import audit, report, setup  # noqa: E402
-import bas_labels  # noqa: E402
-import fixed_assets  # noqa: E402
+from scripts.ledger.accounting_store import connect  # noqa: E402
+from scripts.ledger.product_store import audit, report, setup  # noqa: E402
+from scripts.bas import bas_labels  # noqa: E402
+from scripts.ledger import fixed_assets  # noqa: E402
 
 FY25 = ("2024-07-01", "2025-06-30")
 FY26 = ("2025-07-01", "2026-06-30")

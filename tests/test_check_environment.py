@@ -11,10 +11,10 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import check_environment as check  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from scripts.install import check_environment as check  # noqa: E402
 
-SOURCE = ROOT / "scripts/check_environment.py"
+SOURCE = ROOT / "scripts/install/check_environment.py"
 
 
 class CheckEnvironmentTests(unittest.TestCase):
@@ -106,7 +106,7 @@ class CheckEnvironmentTests(unittest.TestCase):
         self.assertEqual(set(check.PACKAGES.values()), wanted)
 
     def test_windows_bootstrap_prepares_packages_and_bas_before_chat(self):
-        import windows_mcp
+        from scripts.install import windows_mcp
 
         available = set()
         def finish_install(command, **_):

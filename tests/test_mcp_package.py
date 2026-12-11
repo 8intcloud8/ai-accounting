@@ -8,8 +8,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from check_mcp_package import package, validate, smoke
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.install.check_mcp_package import package, validate, smoke
 
 
 class McpPackageTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class McpPackageTests(unittest.TestCase):
             metadata.parent.mkdir(parents=True)
             metadata.write_text(json.dumps({"author": {"name": "Test publisher"}}))
             output = root / "upload.zip"
-            with patch("check_mcp_package.smoke") as smoke_check:
+            with patch("scripts.install.check_mcp_package.smoke") as smoke_check:
                 package(plugin, output, ["show_bas"])
             self.assertEqual(smoke_check.call_args.args[0].name, "ai-accounting")
             with ZipFile(output) as archive:
@@ -80,7 +80,7 @@ class McpPackageTests(unittest.TestCase):
 
 class WindowsRetiredServerTests(unittest.TestCase):
     def test_installer_registers_windows_launchers_before_first_use(self):
-        import windows_mcp
+        from scripts.install import windows_mcp
 
         with tempfile.TemporaryDirectory(prefix="Accounting install ") as temp:
             self.assertTrue(windows_mcp.apply(temp))
@@ -99,8 +99,8 @@ class WindowsRetiredServerTests(unittest.TestCase):
             self.assertFalse(windows_mcp.apply(temp))
 
     def test_old_save_invoices_server_is_removed(self):
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-        import windows_mcp
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from scripts.install import windows_mcp
         old = (
             'model = "x"\n\n[mcp_servers."save-invoices"]\ncommand = "py"\n'
             'args = ["l", "launch", "save-invoices"]\n\n'
@@ -112,8 +112,8 @@ class WindowsRetiredServerTests(unittest.TestCase):
         self.assertIn('model = "x"', updated)
 
     def test_old_per_skill_plugin_switches_are_removed(self):
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-        import windows_mcp
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from scripts.install import windows_mcp
         old = (
             '[mcp_servers."bas"]\ncommand = "py"\nargs = ["l", "launch", "bas"]\n\n'
             '[plugins."manage-accounting@ai-accounting".mcp_servers."bas"]\nenabled = false\n\n'
@@ -126,7 +126,7 @@ class WindowsRetiredServerTests(unittest.TestCase):
         self.assertIn('[mcp_servers."bas"]', updated)
 
     def test_old_gmail_server_entries_are_removed(self):
-        import windows_mcp
+        from scripts.install import windows_mcp
         old = (
             '[mcp_servers."bill-search-app"]\ncommand = "py"\nargs = ["l", "launch", "bill-search-app"]\n'
             'startup_timeout_sec = 180\n\n'

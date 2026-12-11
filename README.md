@@ -17,12 +17,12 @@ Use the Codex Desktop app for AI Accounting. The web ChatGPT chat runs separatel
 
 **1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
 
-**2. Install the programs it needs.** Python 3.11+, and Git on Windows (Codex can't download plugins without it). The line below installs only what's missing, and offers Node.js for Xero.
+**2. Install the programs it needs.** The installer checks for Python 3.11+ and Node.js 22.12+ and installs either one if needed.
 
 - **Mac:** press `⌘` + `Space`, type **Terminal**, press `Return`, paste this and press `Return`:
 
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install/install.sh | sh
   ```
 
   If it asks for a password, it's the one you log in to your Mac with. If a window asks to install **developer tools**, click **Install**, then paste the line again.
@@ -30,16 +30,14 @@ Use the Codex Desktop app for AI Accounting. The web ChatGPT chat runs separatel
 - **Windows:** press the **Windows** key, type **PowerShell**, press `Enter`, paste this and press `Enter`:
 
   ```powershell
-  irm https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install.ps1 | iex
+  irm https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install/install.ps1 | iex
   ```
 
   Click **Yes** if Windows asks for permission.
 
-Node.js 22.12+ is needed only for Xero.
-
 **Finding invoices in Gmail (optional):** in Codex open **Plugins**, install **Gmail** and sign in, and install **Visualize** (it shows the invoice checklist).
 
-**Connecting Xero (optional):** needs Node.js. Choose **Local Xero Setup** under the **AI Accounting** plugin, or type **Set up my local Xero connection using AI Accounting**. The ChatGPT Xero connector has its own sign-in. Codex guides the one-time Xero app setup, opens the consent page, provides a clickable link if the browser stays closed, and checks the connection. You provide the Client ID once, then choose your organisation and click **Allow access**.
+**Connecting Xero (optional):** Choose **Local Xero Setup** under the **AI Accounting** plugin, or type **Set up my local Xero connection using AI Accounting**. The ChatGPT Xero connector has its own sign-in. Codex guides the one-time Xero app setup, opens the consent page, provides a clickable link if the browser stays closed, and checks the connection. You provide the Client ID once, then choose your organisation and click **Allow access**.
 
 <details>
 <summary>Rather install the programs yourself?</summary>
@@ -51,12 +49,7 @@ Python:
 3. **Mac:** click **Continue**, **Agree** and **Install** until it's finished. If it asks for a password, it's the one you log in to your Mac with.
    **Windows:** on the first screen, **tick "Add python.exe to PATH"** at the bottom, then click **Install Now** and wait for **Close**.
 
-Git for Windows (Windows only; Codex can't download AI Accounting on Windows without it):
-
-1. Go to [git-scm.com/download/win](https://git-scm.com/download/win) and click **Click here to download**.
-2. Open the downloaded file. Keep clicking **Next** without changing anything, then **Install** and **Finish**.
-
-Node.js 22.12 or newer (optional, for Xero):
+Node.js 22.12 or newer:
 
 1. Go to [nodejs.org](https://nodejs.org/) and download the **LTS** version.
 2. Open the downloaded file and click through (Mac: **Continue**, **Agree**, **Install**; Windows: **Next** until **Finish**).
@@ -80,9 +73,9 @@ That's it. Codex asks a few questions and installs anything else it needs (it as
 <details>
 <summary>Is the install line safe?</summary>
 
-- **You can read it first.** Open the link in the line ([Mac](https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install.sh), [Windows](https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install.ps1)) in your browser to see exactly what it does.
-- **It only installs what's missing.** Programs you already have are left alone, and it asks before installing Node.js.
-- **Programs come from their official makers.** Python from python.org, Node.js from nodejs.org, Git from git-scm.com. On a Mac each download must match the official checksum and be signed by its maker, or it isn't installed. On Windows, Windows' own installer (winget) checks each one.
+- **You can read it first.** Open the link in the line ([Mac](https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install/install.sh), [Windows](https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install/install.ps1)) in your browser to see exactly what it does.
+- **It only installs what's missing.** It keeps compatible versions of Python and Node.js already installed.
+- **Programs come from their official makers.** Python from python.org and Node.js from nodejs.org. On a Mac each download must match the official checksum and be signed by its maker, or it isn't installed. On Windows, Windows' own installer (winget) checks each one.
 - **It never sees your password.** Your Mac or Windows asks for it in its usual way.
 - **Your accounting files stay on your computer.** Gmail and Xero use their own sign-in pages; it never asks for those passwords.
 
@@ -94,8 +87,8 @@ Just say what you want:
 
 - "Here are my bank statements" (drag the files into the chat)
 - "Search emails for the current BAS period for business invoices"
-- "Do my BAS for July to September"
-- "Prepare my tax return"
+- "Manage BAS for July to September"
+- "Manage tax return"
 
 For BAS or a tax return, AI Accounting checks your saved records and asks only for the missing facts or documents for that period.
 
@@ -107,12 +100,12 @@ Setup creates an accounting folder you choose:
 
 ## Included skills
 
-You don't call these directly. Just chat; Codex picks the right one.
+Codex can choose a skill from your request. To name one directly, say **Use AI Accounting’s Extract Bank Statements skill to extract my bank statements**. Each AI Accounting skill names itself in chat when it starts. You can use the same wording with any skill listed below.
 
 | Skill | What it does |
 | --- | --- |
 | [`setup-accounting`](skills/setup-accounting/SKILL.md) | Set up your accounting folder and business profile. |
-| [`manage-accounting`](skills/manage-accounting/SKILL.md) | Check what's missing and guide you through bookkeeping and review for a BAS or tax period. |
+| [`manage-accounting`](skills/manage-accounting/SKILL.md) | Start or resume a BAS or tax return when you ask to “manage BAS” or “manage tax return”. |
 | [`extract-bankstatements`](skills/extract-bankstatements/SKILL.md) | Combine bank statements into a standard CSV and an Excel review workbook. |
 | [`search-email-invoices`](skills/search-email-invoices/SKILL.md) | Find bills and receipts in Gmail and save the documents you select. |
 | [`review-invoices`](skills/review-invoices/SKILL.md) | Review invoice folders for duplicates and suggest which evidence to keep. |
@@ -136,7 +129,7 @@ Nothing to do: it updates itself when Codex starts. To get a new version right a
 - **Codex doesn't know about accounting:** restart Codex completely and start a new chat.
 - **Skills show up twice:** an older version is still installed. Type **Set up my accounting** and say yes when it offers to remove it.
 - **"Python was not found" or "too old":** paste the install line again (step 2), then quit Codex completely and open it again.
-- **"failed to run git clone … program not found" (Windows):** Git for Windows is missing, or Codex was open when it was installed. Paste the install line again (step 2), then quit Codex completely (including its icon near the clock) and open it again.
+- **"failed to run git clone … program not found" (Windows):** This Codex installation needs Git to add the marketplace from GitHub. Install [Git for Windows](https://git-scm.com/download/win), quit Codex completely, then reopen it and retry step 3.
 - **Codex can't search Gmail:** open **Plugins** in Codex, install **Gmail**, and sign in.
 - **Invoice checklist missing:** say **the checklist didn't appear** in the same chat. Codex can recover the existing search and offer text selection. Once saved, the reply gives the verified folder link.
 - **Anything else:** ask Codex in the chat, or [open an issue](https://github.com/8intcloud8/ai-accounting/issues). Never post your bank statements, invoices or tax details there.

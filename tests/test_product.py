@@ -10,14 +10,14 @@ import stat
 import tempfile
 import unittest
 from types import SimpleNamespace
-from payment_store import confirm
-from product_store import dispatch, update_profile
-from allocation_store import save_rule, allocate
-from product_store import backup, restore
+from scripts.ledger.payment_store import confirm
+from scripts.ledger.product_store import dispatch, update_profile
+from scripts.ledger.allocation_store import save_rule, allocate
+from scripts.ledger.product_store import backup, restore
 from pathlib import Path
-from accounting_store import connect, import_approved, cents
-from invoice_store import import_invoices, read_invoices
-from product_store import (
+from scripts.ledger.accounting_store import connect, import_approved, cents
+from scripts.ledger.invoice_store import import_invoices, read_invoices
+from scripts.ledger.product_store import (
     setup,
     post_journal,
     reverse_journal,
@@ -110,8 +110,8 @@ class ProductTests(unittest.TestCase):
             )
 
     def test_proposals_wait_for_approval_then_post(self):
-        import proposal_store
-        from product_store import status_report
+        from scripts.ledger import proposal_store
+        from scripts.ledger.product_store import status_report
 
         def problems():
             with closing(connect(self.db)) as db:
@@ -136,7 +136,7 @@ class ProductTests(unittest.TestCase):
         return dict(journal, gst=dict(journal["gst"], source=source or {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst", "section": "Taxable sales", "accessed": "2026-11-12"}))
 
     def test_proposal_gst_needs_official_source(self):
-        import proposal_store
+        from scripts.ledger import proposal_store
 
         def save(journal):
             proposal_store.save(self.db, {"proposals": [{"journal": journal, "reason": "x"}]}, connect)
@@ -157,8 +157,8 @@ class ProductTests(unittest.TestCase):
 
 
     def test_proposal_gst_can_cite_local_ato_library(self):
-        import ato_library
-        import proposal_store
+        from scripts.ato import ato_library
+        from scripts.ledger import proposal_store
         from unittest import mock
 
         library_dir = self.root / "ato-library"
@@ -186,8 +186,8 @@ class ProductTests(unittest.TestCase):
         self.assertFalse(any("not verified" in b for b in r["blockers"]))
 
     def test_warned_library_citation_stays_unverified_in_bas(self):
-        import ato_library
-        import proposal_store
+        from scripts.ato import ato_library
+        from scripts.ledger import proposal_store
         from unittest import mock
 
         guide = self.root / "old-gst.txt"
@@ -206,7 +206,7 @@ class ProductTests(unittest.TestCase):
             self.assertIn("over 12 months", result["gst_evidence"][0]["source_note"])
 
     def test_grouped_review_and_workbook_round_trip(self):
-        import proposal_store
+        from scripts.ledger import proposal_store
         from openpyxl import load_workbook
 
         purchase = {
@@ -247,7 +247,7 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(2, len(proposal_store.apply_workbook(self.db, out, connect, post_journal)["skipped_stale"]))
 
     def test_unread_invoice_files_are_a_worker_problem(self):
-        from product_store import status_report
+        from scripts.ledger.product_store import status_report
 
         root = self.db.parent.parent
         for name, data in (("invoices", b"example bill"), ("bankstatements", b"example statement")):
@@ -544,7 +544,7 @@ class ProductTests(unittest.TestCase):
         )
 
     def test_full_quarter_and_invalidated_review(self):
-        from product_store import configure_reporting
+        from scripts.ledger.product_store import configure_reporting
 
         configure_reporting(
             self.db,
@@ -574,8 +574,8 @@ class ProductTests(unittest.TestCase):
             },
             connect,
         )
-        from bas_applicability import CATALOG, save_answers
-        from product_store import audit
+        from scripts.bas.bas_applicability import CATALOG, save_answers
+        from scripts.ledger.product_store import audit
 
         save_answers(
             self.db,
@@ -740,8 +740,8 @@ class ProductTests(unittest.TestCase):
             reconcile(self.db, dict(base, opening_cents=100, closing_cents=5600), connect)
 
     def test_bas_labels_whole_dollars_due_date_and_payg(self):
-        import bas_labels
-        from product_store import audit, configure_reporting, status_report
+        from scripts.bas import bas_labels
+        from scripts.ledger.product_store import audit, configure_reporting, status_report
 
         def codes():
             with closing(connect(self.db)) as db:
@@ -777,7 +777,7 @@ class ProductTests(unittest.TestCase):
         self.assertEqual((71, 0, 71), (labels["8A"], labels["8B"], labels["9"]))
         self.assertEqual("2026-10-28", result["lodgment_due"])
         self.assertTrue(any("differs from STP" in b for b in result["blockers"]))
-        from bas_applicability import checklist, save_answers
+        from scripts.bas.bas_applicability import checklist, save_answers
 
         save_answers(self.db, {"business_id": "example", "start": "2026-07-01", "end": "2026-09-30",
             "answers": [{"topic": "payg_withholding", "answer": "yes", "evidence": "Employer",

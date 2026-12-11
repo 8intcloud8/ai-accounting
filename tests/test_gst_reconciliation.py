@@ -6,11 +6,11 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from accounting_store import connect  # noqa: E402
-from product_store import post_journal, report, reverse_journal, setup  # noqa: E402
-import gst_reconciliation  # noqa: E402
+from scripts.ledger.accounting_store import connect  # noqa: E402
+from scripts.ledger.product_store import post_journal, report, reverse_journal, setup  # noqa: E402
+from scripts.reports import gst_reconciliation  # noqa: E402
 
 SOURCE = {"url": "https://www.ato.gov.au/x", "section": "GST", "accessed": "2026-11-12"}
 Q1 = ("2026-07-01", "2026-09-30")

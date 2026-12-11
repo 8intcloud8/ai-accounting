@@ -10,7 +10,7 @@ from contextlib import redirect_stdout
 from unittest.mock import patch
 import urllib.parse
 
-spec = importlib.util.spec_from_file_location('auth', Path(__file__).parents[1] / 'scripts/xero_auth.py')
+spec = importlib.util.spec_from_file_location('auth', Path(__file__).parents[1] / 'scripts/xero/xero_auth.py')
 auth = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(auth)
 
@@ -156,9 +156,9 @@ class AuthTests(unittest.TestCase):
     @unittest.skipUnless(Path('/bin/sh').exists(), 'Unix Xero shell launcher')
     def test_shell_launcher_dispatches_explicit_modes_with_a_minimal_path(self):
         plugin = Path(self.tmp.name) / 'plugin with spaces'
-        (plugin / 'scripts').mkdir(parents=True)
+        (plugin / 'scripts/xero').mkdir(parents=True)
         shutil.copy(Path(__file__).parents[1] / 'xero-mcp.sh', plugin)
-        (plugin / 'scripts/xero_auth.py').write_text('import json, sys\nprint(json.dumps(sys.argv[1:]))\n')
+        (plugin / 'scripts/xero/xero_auth.py').write_text('import json, sys\nprint(json.dumps(sys.argv[1:]))\n')
         using_path = str(Path(auth.sys.executable).parent) + ':/usr/bin:/bin'
         for arguments in ([], ['status'], ['verify'], ['setup', '--client-id', 'synthetic app']):
             with self.subTest(arguments=arguments):

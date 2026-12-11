@@ -22,7 +22,7 @@ First screen for applicable topics. Drill down only into triggered branches. Ins
 
 Start with the actual activity statement or saved ATO evidence for the selected period. Check its due date, frequency, reporting method and labels, plus the effective GST registration and accounting basis. Reuse confirmed settings until new evidence or a change in circumstances makes them stale. Ask for the statement or specific missing facts. Use labels and activities to screen for PAYG withholding, PAYG instalments, FBT instalments, fuel tax credits, wine equalisation tax, luxury car tax and deferred import GST. Keep answers unknown where evidence is insufficient. For applicable labels, derive figures from available records before asking for missing evidence.
 
-Persist confirmed facts with the shared `../scripts/accounting_store.py` and the selected workspace's `db/accounting.db`.
+Persist confirmed facts with the shared `../scripts/ledger/accounting_store.py` and the selected workspace's `db/accounting.db`.
 
 - Use `update-profile --request -` for confirmed `gst_registered`, `gst_basis` and the reason for a change. Follow the helper's review requirements when existing GST entries are affected.
 - Use `configure-reporting --request -` for the confirmed method, expected accounts, `gst_turnover_under_10m` and evidence. The plugin's BAS workpaper supports confirmed Simpler BAS. Verify turnover and reporting method against ATO records or other applicable evidence. Verify the cash/non-cash GST basis separately.

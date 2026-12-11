@@ -9,7 +9,7 @@ from pathlib import Path
 
 import test_product
 
-import bas_mcp
+from scripts.bas import bas_mcp
 
 ROOT = Path(__file__).resolve().parents[1]
 
