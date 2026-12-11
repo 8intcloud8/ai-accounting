@@ -9,6 +9,7 @@ pin the fixed behaviour.
 
 import errno
 import json
+import os
 import sys
 import tempfile
 import threading
@@ -186,7 +187,8 @@ class SaveSelectionTests(unittest.TestCase):
         self.assertEqual(saved["threads"], [{"threadId": "2c2c", "messageId": "8e8e"}])
         self.assertEqual((saved["root_folder"], saved["category"], saved["date_from"], saved["date_to"]),
                          (WS_INVOICES, "business", "2026-09-01", "2026-09-30"))
-        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        if os.name != "nt":  # Windows has no POSIX permission bits
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
     def test_unknown_invoice_relative_folder_or_empty_selection_is_refused(self):
         for body in ({"root": WS_INVOICES, "threadIds": ["ffff"]},
