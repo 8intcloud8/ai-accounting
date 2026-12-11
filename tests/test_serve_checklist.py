@@ -27,6 +27,9 @@ sys.path.insert(
 from scripts.web import serve_checklist  # noqa: E402
 from scripts.web.serve_checklist import bind_loopback, make_handler, read_report  # noqa: E402
 
+# A full path on this OS (Windows needs a drive letter).
+WS_INVOICES = str(Path("/ws/invoices").resolve())
+
 
 def page_html(marker, token):
     return (
@@ -157,7 +160,7 @@ class SaveSelectionTests(unittest.TestCase):
                 "attachments": ["inv.pdf"], "gmailLink": "https://mail.google.com/mail/u/0/#all/1a0b"}
         result = {"category": "business", "dateFrom": "2026-09-01", "dateTo": "2026-09-30",
                   "bills": [bill, dict(bill, threadId="2c2c", messageId="8e8e")]}
-        page = render(result, ["me@example.com"], "/ws/invoices")
+        page = render(result, ["me@example.com"], WS_INVOICES)
         (self.report_dir / "index.html").write_text(page, encoding="utf-8")
         self.token = serve_checklist.TOKEN_PATTERN.search(page.encode())[1].decode()
         server = bind_loopback(make_handler(self.report_dir), 0)
@@ -177,32 +180,32 @@ class SaveSelectionTests(unittest.TestCase):
             return json.loads(result.read())
 
     def test_selection_is_saved_with_message_ids_and_period_from_the_page(self):
-        self.assertEqual(self._post({"root": "/ws/invoices", "threadIds": ["2c2c"]}), {"saved": 1})
+        self.assertEqual(self._post({"root": WS_INVOICES, "threadIds": ["2c2c"]}), {"saved": 1})
         path = self.report_dir / "selection.json"
         saved = json.loads(path.read_text())
         self.assertEqual(saved["threads"], [{"threadId": "2c2c", "messageId": "8e8e"}])
         self.assertEqual((saved["root_folder"], saved["category"], saved["date_from"], saved["date_to"]),
-                         ("/ws/invoices", "business", "2026-09-01", "2026-09-30"))
+                         (WS_INVOICES, "business", "2026-09-01", "2026-09-30"))
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
     def test_unknown_invoice_relative_folder_or_empty_selection_is_refused(self):
-        for body in ({"root": "/ws/invoices", "threadIds": ["ffff"]},
+        for body in ({"root": WS_INVOICES, "threadIds": ["ffff"]},
                      {"root": "invoices", "threadIds": ["1a0b"]},
-                     {"root": "/ws/invoices", "threadIds": []}):
+                     {"root": WS_INVOICES, "threadIds": []}):
             with self.assertRaises(HTTPError) as error:
                 self._post(body)
             self.assertEqual(error.exception.code, 400)
         self.assertFalse((self.report_dir / "selection.json").exists())
 
     def test_wrong_token_or_foreign_origin_is_refused(self):
-        body = {"root": "/ws/invoices", "threadIds": ["1a0b"]}
+        body = {"root": WS_INVOICES, "threadIds": ["1a0b"]}
         for kwargs in ({"token": "nope"}, {"origin": "http://evil.example"}):
             with self.assertRaises(HTTPError) as error:
                 self._post(body, **kwargs)
             self.assertEqual(error.exception.code, 403)
 
     def test_selection_file_is_not_served(self):
-        self._post({"root": "/ws/invoices", "threadIds": ["1a0b"]})
+        self._post({"root": WS_INVOICES, "threadIds": ["1a0b"]})
         with self.assertRaises(HTTPError) as error:
             urlopen(self.base + "/selection.json")
         self.assertEqual(error.exception.code, 404)
