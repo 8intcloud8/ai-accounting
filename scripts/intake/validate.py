@@ -11,6 +11,12 @@ against each row's DD/MM/YYYY date.
 Usage:
     python3 validate.py --rows '<json>' [--opening 100.0] [--closing 500.0]
                          [--fy-start 2024-07-01] [--fy-end 2025-06-30]
+                         [--balances-optional]
+
+--balances-optional is for CSV/Excel sources only. Without opening and
+closing balances the file is then not blocked (balance_status is
+"not-available"), but every other check still applies. PDF statements
+must not use it.
 """
 import argparse
 import json
@@ -34,13 +40,8 @@ def load_rows(raw):
     return data
 
 
-def check_running_balance(rows, opening=None):
-    """Check each row's printed running balance against the previous one.
-
-    Row 1 is checked against `opening` when given. A row with no balance
-    breaks the chain: the next balance cannot be checked, so it is counted
-    as unchecked rather than guessed at.
-    """
+def _chain(rows, opening):
+    """Walk rows in the given order. Returns (checked, unchecked, mismatches)."""
     checked = 0
     unchecked = 0
     mismatches = []
@@ -67,12 +68,47 @@ def check_running_balance(rows, opening=None):
                     "difference": diff,
                 })
         previous = balance
+    return checked, unchecked, mismatches
+
+
+def check_running_balance(rows, opening=None):
+    """Check each row's running balance against the previous one.
+
+    Rows are tried in printed order (oldest first) and reversed (newest
+    first, as many bank CSV exports list them). The order with fewer breaks
+    wins; ties keep printed order. Reported indexes are file row positions.
+
+    Row 1 (in chronological order) is checked against `opening` when given.
+    A row with no balance breaks the chain: the next balance cannot be
+    checked, so it is counted as unchecked rather than guessed at.
+    """
+    printed = _chain(rows, opening)
+    last = len(rows) - 1
+    reverse = _chain(list(reversed(rows)), opening)
+    reverse_mismatches = [{**m, "index": last - m["index"]} for m in reverse[2]]
+
+    if len(reverse[2]) < len(printed[2]):
+        checked, unchecked, mismatches = reverse[0], reverse[1], reverse_mismatches
+        order = "newest_first"
+    else:
+        checked, unchecked, mismatches = printed
+        order = "oldest_first"
     return {
         "checked": checked,
         "unchecked": unchecked,
         "mismatches": mismatches,
         "reconciled": (not mismatches) if checked else None,
+        "order": order,
     }
+
+
+def balance_status(reconciled):
+    """Plain-language balance outcome: reconciled, mismatch or not-available."""
+    if reconciled is True:
+        return "reconciled"
+    if reconciled is False:
+        return "mismatch"
+    return "not-available"
 
 
 def main():
@@ -82,6 +118,7 @@ def main():
     parser.add_argument("--closing", type=float, default=None)
     parser.add_argument("--fy-start", default=None)
     parser.add_argument("--fy-end", default=None)
+    parser.add_argument("--balances-optional", action="store_true")
     args = parser.parse_args()
 
     try:
@@ -214,7 +251,9 @@ def main():
         issues.append(f"{len(out_of_range)} row(s) fall outside the given financial year range.")
     if report["checks"]["balance_reconciliation"].get("reconciled") is False:
         issues.append("Balance does not reconcile with opening/closing values.")
-    if report["checks"]["balance_reconciliation"].get("reconciled") is None:
+    reconciled = report["checks"]["balance_reconciliation"].get("reconciled")
+    report["balance_status"] = balance_status(reconciled)
+    if reconciled is None and not args.balances_optional:
         issues.append("Not verified: opening and closing balance not supplied.")
     running = report["checks"]["running_balance"]
     if running["mismatches"]:

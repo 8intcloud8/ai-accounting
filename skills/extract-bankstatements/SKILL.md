@@ -90,7 +90,9 @@ For multiple files, also include a compact table in the report with one row per 
 
 ## Text PDF statements
 
-The inspector and extractor read any text-based PDF the same way, with no per-bank layout. Each transaction line is date, description, amount, balance. Every balance must move by its amount, and the reader keeps the order (printed or reversed) that makes every balance match. It refuses rather than guesses: a balance mismatch, a date-led line it cannot read, a printed summary that does not tie, or no transaction lines. Debit or credit comes from the printed sign, or from the balance change when amounts are unsigned; the first line of an unsigned statement needs an opening balance. Scanned PDFs still need OCR first. A file is verified only when validate.py gets both opening and closing balances, from the statement's printed balances or from the user.
+The inspector and extractor read any text-based PDF the same way, with no per-bank layout. Each transaction line is date, description, amount, balance. Every balance must move by its amount, and the reader keeps the order (printed or reversed) that makes every balance match. It refuses rather than guesses: a balance mismatch, a date-led line it cannot read, a printed summary that does not tie, or no transaction lines. Debit or credit comes from the printed sign, or from the balance change when amounts are unsigned; the first line of an unsigned statement needs an opening balance. Scanned PDFs still need OCR first. A file is verified only when validate.py gets both opening and closing balances, from the statement's printed balances or from the user. PDF statements without them are not approved.
+
+CSV and Excel files may be approved without opening and closing balances when they are otherwise clean (`validate.py --balances-optional`). Report their balance status as not-available, not verified.
 
 ## Shared runtime
 

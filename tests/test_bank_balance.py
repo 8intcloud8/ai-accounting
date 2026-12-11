@@ -112,6 +112,46 @@ class RunningBalanceTests(unittest.TestCase):
         self.assertIsNone(result["reconciled"])
 
 
+class NewestFirstChainTests(unittest.TestCase):
+    """Bank CSV exports often list newest first; the chain must still be found."""
+
+    def test_newest_first_chain_reconciles_and_reports_order(self):
+        rows = [
+            {"debit": None, "credit": 50.0, "balance": 950.0},   # newest
+            {"debit": 100.0, "credit": None, "balance": 900.0},  # oldest
+        ]
+
+        result = check_running_balance(rows, opening=1000.0)
+
+        self.assertEqual(result["mismatches"], [])
+        self.assertIs(result["reconciled"], True)
+        self.assertEqual(result["order"], "newest_first")
+
+    def test_newest_first_break_index_points_at_file_row(self):
+        rows = [
+            {"debit": None, "credit": 50.0, "balance": 960.0},   # newest, should be 950
+            {"debit": 100.0, "credit": None, "balance": 900.0},  # oldest
+        ]
+
+        result = check_running_balance(rows, opening=1000.0)
+
+        self.assertEqual(
+            result["mismatches"],
+            [{"index": 0, "expected": 950.0, "balance": 960.0, "difference": -10.0}],
+        )
+        self.assertEqual(result["order"], "newest_first")
+
+    def test_printed_order_kept_when_it_ties_or_fits_better(self):
+        rows = [
+            {"debit": 100.0, "credit": None, "balance": 900.0},
+            {"debit": None, "credit": 50.0, "balance": 950.0},
+        ]
+
+        result = check_running_balance(rows, opening=1000.0)
+
+        self.assertEqual(result["order"], "oldest_first")
+
+
 class ValidateCliBalanceTests(unittest.TestCase):
     def test_cli_reports_running_balance_break_as_issue(self):
         rows = [
@@ -163,6 +203,70 @@ class VerificationGateTests(unittest.TestCase):
 
         self.assertIs(report["verified"], False)
         self.assertFalse(report["clean"])
+
+    def test_default_without_balances_reports_balance_status_not_available(self):
+        report = self.run_validate()
+
+        self.assertEqual(report["balance_status"], "not-available")
+
+    def test_tying_balances_report_reconciled(self):
+        report = self.run_validate("--opening", "1000", "--closing", "950")
+
+        self.assertEqual(report["balance_status"], "reconciled")
+
+    def test_non_tying_balances_report_mismatch(self):
+        report = self.run_validate("--opening", "1000", "--closing", "900")
+
+        self.assertEqual(report["balance_status"], "mismatch")
+
+
+class BalancesOptionalTests(unittest.TestCase):
+    """CSV/Excel without opening/closing: approvable when the rows are otherwise clean."""
+
+    ROWS = VerificationGateTests.ROWS
+
+    def run_validate(self, *extra):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "intake" / "validate.py"),
+             "--rows", json.dumps(self.ROWS), "--balances-optional", *extra],
+            capture_output=True, text=True, check=False,
+        )
+        return json.loads(proc.stdout)
+
+    def test_missing_balances_are_clean_but_not_verified(self):
+        report = self.run_validate()
+
+        self.assertIs(report["clean"], True)
+        self.assertIs(report["verified"], False)
+        self.assertEqual(report["balance_status"], "not-available")
+        self.assertFalse(any(issue.startswith("Not verified") for issue in report["issues"]))
+
+    def test_tying_balances_still_verify(self):
+        report = self.run_validate("--opening", "1000", "--closing", "950")
+
+        self.assertIs(report["verified"], True)
+        self.assertIs(report["clean"], True)
+
+    def test_balances_that_do_not_tie_still_block_approval(self):
+        report = self.run_validate("--opening", "1000", "--closing", "900")
+
+        self.assertEqual(report["balance_status"], "mismatch")
+        self.assertFalse(report["clean"])
+
+    def test_running_balance_break_still_blocks_approval(self):
+        rows = [
+            {"date": "01/07/2025", "description": "Rent", "debit": 100.0, "credit": None, "balance": 900.0},
+            {"date": "02/07/2025", "description": "Salary", "debit": None, "credit": 50.0, "balance": 960.0},
+        ]
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "intake" / "validate.py"),
+             "--rows", json.dumps(rows), "--balances-optional"],
+            capture_output=True, text=True, check=False,
+        )
+        report = json.loads(proc.stdout)
+
+        self.assertFalse(report["clean"])
+        self.assertIn("Running balance breaks at 1 row(s).", report["issues"])
 
 
 class DuplicateBalanceTests(unittest.TestCase):
