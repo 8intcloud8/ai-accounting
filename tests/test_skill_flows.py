@@ -31,16 +31,43 @@ def find_python():
 class SkillFlowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        """A new machine: find Python, check it, and if helper packages are missing run the
+        one-off private install the setup skill offers. Shared by every test in this class."""
         cls.python = find_python()
+        cls.home = tempfile.TemporaryDirectory()
+        cls.codex_home = Path(cls.home.name) / "codex home"
+        env = cls.base_env(cls.codex_home)
+        check = ROOT / "skills" / "setup-accounting"
+        status = json.loads(subprocess.run(
+            [cls.python, "../../scripts/install/check_environment.py", "status"], cwd=check, env=env,
+            capture_output=True, encoding="utf-8", timeout=300, check=True).stdout)
+        if status["missing_packages"]:
+            installed = subprocess.run(
+                [cls.python, "../../scripts/install/check_environment.py", "install"], cwd=check, env=env,
+                capture_output=True, encoding="utf-8", timeout=600)
+            if installed.returncode != 0:
+                raise AssertionError("package install failed: " + installed.stdout + installed.stderr)
+            after = json.loads(installed.stdout)
+            if after["missing_packages"]:
+                raise AssertionError(f"still missing after install: {after}")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.home.cleanup()
+
+    @staticmethod
+    def base_env(codex_home):
+        env = dict(os.environ, CODEX_HOME=str(codex_home))
+        env.pop("PYTHONIOENCODING", None)
+        env.pop("PYTHONUTF8", None)  # behave like a default Windows console
+        return env
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.base = Path(self.temp.name)
         self.workspace = self.base / "Café Ünïcode Pty" / "my books"
         self.db = self.workspace / "db" / "accounting.db"
-        self.env = dict(os.environ, CODEX_HOME=str(self.base / "codex home"))
-        self.env.pop("PYTHONIOENCODING", None)
-        self.env.pop("PYTHONUTF8", None)  # behave like a default Windows console
+        self.env = self.base_env(self.codex_home)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -168,3 +195,42 @@ class SkillWindowsInstructionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+USER_FACING_EXCEPTIONS = {"scripts/agent/simulate_user.py", "scripts/ato/build_ato_pageindex.py",
+                          "scripts/install/install.py"}  # maintainer tools, not run by the skills
+
+
+class PrivatePackageTests(unittest.TestCase):
+    def test_every_script_needing_packages_loads_the_private_folder(self):
+        """Setup installs openpyxl/pdfplumber into a private folder; a script that forgets
+        check_environment.activate() fails with 'No module named ...' on a fresh machine."""
+        import ast
+        import re
+
+        def uses_packages(path, seen):
+            if path in seen or not path.exists():
+                return False
+            seen.add(path)
+            source = path.read_text(encoding="utf-8")
+            if re.search(r"\b(openpyxl|pdfplumber)\b", source):
+                return True
+            for node in ast.walk(ast.parse(source)):
+                names = []
+                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("scripts"):
+                    names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
+                elif isinstance(node, ast.Import):
+                    names = [a.name for a in node.names if a.name.startswith("scripts")]
+                if any(uses_packages(ROOT / (n.replace(".", "/") + ".py"), seen) for n in names):
+                    return True
+            return False
+
+        missing = []
+        for path in sorted((ROOT / "scripts").rglob("*.py")):
+            rel = path.relative_to(ROOT).as_posix()
+            source = path.read_text(encoding="utf-8")
+            if rel in USER_FACING_EXCEPTIONS or "__main__" not in source:
+                continue
+            if uses_packages(path, set()) and "activate()" not in source:
+                missing.append(rel)
+        self.assertEqual(missing, [])
