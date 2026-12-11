@@ -391,6 +391,41 @@ def transaction_sheets(book, rows, summary_title, payee_last=False):
         payee_sheet()
 
 
+CHAT_DESCRIPTION_MAX = 40
+
+
+def _chat_text(value):
+    text = " ".join(str(value or "").split())
+    if len(text) > CHAT_DESCRIPTION_MAX:
+        text = text[:CHAT_DESCRIPTION_MAX - 1].rstrip() + "…"
+    return text.replace("|", "\\|")
+
+
+def _chat_amount(cents):
+    return f"{'-' if cents < 0 else '+'}{abs(cents) / 100:,.2f}"
+
+
+def _chat_date(day):
+    from datetime import date as _date
+
+    try:
+        return _date.fromisoformat(str(day)).strftime("%d %b")
+    except ValueError:
+        return str(day)
+
+
+def chat_table(rows):
+    """Markdown table for chat: Date | Description | signed Amount, plus a total line."""
+    lines = ["| Date | Description | Amount (AUD) |", "|---|---|---:|"]
+    total = 0
+    for row in rows:
+        cents = round(((row[5] or 0) - (row[4] or 0)) * 100)
+        total += cents
+        lines.append(f"| {_chat_date(row[1])} | {_chat_text(row[3])} | {_chat_amount(cents)} |")
+    lines.append(f"| | **Total ({len(rows)})** | **{_chat_amount(total)}** |")
+    return "\n".join(lines)
+
+
 def export_transactions(path, start, end, output, connect, ids=None):
     """Excel view of transactions, classified or not: a Summary by payee and one row each."""
     from openpyxl import Workbook
@@ -411,7 +446,8 @@ def export_transactions(path, start, end, output, connect, ids=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     book.save(output)
     return {"workbook": str(output), "rows": len(rows),
-            "not_classified": sum(r[STATUS_COL] == "Not classified" for r in rows)}
+            "not_classified": sum(r[STATUS_COL] == "Not classified" for r in rows),
+            "chat_table": chat_table(rows)}
 
 
 def apply_workbook(path, workbook, connect, post_journal):

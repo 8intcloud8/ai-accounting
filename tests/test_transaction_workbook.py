@@ -123,3 +123,34 @@ class TransactionWorkbookTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChatTableTests(TransactionWorkbookTests):
+    def table(self, **kw):
+        return proposal_store.export_transactions(
+            self.db, "2026-07-01", "2026-09-30", self.output, connect, **kw)["chat_table"]
+
+    def test_three_columns_with_amount_right_aligned(self):
+        lines = self.table().splitlines()
+        self.assertEqual(lines[0], "| Date | Description | Amount (AUD) |")
+        self.assertEqual(lines[1], "|---|---|---:|")
+
+    def test_signed_amounts_short_dates_and_total(self):
+        lines = self.table().splitlines()
+        self.assertEqual(lines[2], "| 01 Jul | Customer A | +110.00 |")
+        self.assertIn("| 03 Jul |", lines[4])
+        self.assertTrue(lines[4].endswith("| -33.00 |"))
+        self.assertEqual(lines[-1], "| | **Total (3)** | **+297.00** |")
+
+    def test_long_descriptions_are_cut_and_pipes_escaped(self):
+        import sqlite3
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE transactions SET description=? WHERE id=1", ("A|B " + "x" * 80,))
+        row = self.table().splitlines()[2]
+        self.assertIn("A\\|B", row)
+        description = row.split(" | ")[1]
+        self.assertLessEqual(len(description.replace("\\|", "|")), 40)
+        self.assertTrue(description.endswith("…"))
+
+    def test_only_chosen_ids(self):
+        self.assertEqual(len(self.table(ids=[2]).splitlines()), 4)
