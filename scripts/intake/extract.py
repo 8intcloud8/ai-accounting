@@ -43,7 +43,7 @@ DATE_FORMATS = [
 
 def load_mapping(raw):
     if os.path.exists(raw):
-        with open(raw) as f:
+        with open(raw, encoding="utf-8") as f:
             return json.load(f)
     return json.loads(raw)
 

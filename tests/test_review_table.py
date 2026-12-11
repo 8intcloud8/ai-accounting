@@ -4,6 +4,7 @@ import csv
 import json
 import tempfile
 import threading
+import os
 import unittest
 from pathlib import Path
 from urllib.error import HTTPError
@@ -101,7 +102,8 @@ class ReviewTableTests(unittest.TestCase):
         self.assertEqual(data["changes"]["gst_cents"], "230")
         self.assertEqual(data["status"], "requested_not_applied")
         self.assertEqual(before, self.csv.read_bytes())
-        self.assertEqual(Path(result["saved_request"]).stat().st_mode & 0o777, 0o600)
+        if os.name != "nt":  # Windows has no POSIX permission bits
+            self.assertEqual(Path(result["saved_request"]).stat().st_mode & 0o777, 0o600)
 
     def test_request_rejects_changed_source_and_identity_edits(self):
         with self.assertRaisesRegex(ValueError, "identity"):

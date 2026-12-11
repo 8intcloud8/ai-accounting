@@ -107,10 +107,10 @@ def read_pages(path):
         pages = _pdf_pages(path)
     elif suffix in (".html", ".htm"):
         parser = _HTMLText()
-        parser.feed(path.read_text(errors="replace"))
+        parser.feed(path.read_text(encoding="utf-8", errors="replace"))
         pages = ["".join(parser.parts)]
     elif suffix in (".txt", ".md"):
-        pages = [path.read_text(errors="replace")]
+        pages = [path.read_text(encoding="utf-8", errors="replace")]
     else:
         raise ValueError(f"Unsupported guide type {suffix}; use {', '.join(SUFFIXES)}")
     if any("\0" in page for page in pages):

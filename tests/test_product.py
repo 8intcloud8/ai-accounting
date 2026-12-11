@@ -403,10 +403,11 @@ class ProductTests(unittest.TestCase):
             restore(archive, dest)
         finally:
             os.umask(old)
-        self.assertEqual(stat.S_IMODE(archive.stat().st_mode), 0o600)
-        self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o700)
-        for item in dest.rglob("*"):
-            self.assertEqual(stat.S_IMODE(item.stat().st_mode), 0o700 if item.is_dir() else 0o600, item)
+        if os.name != "nt":  # Windows has no POSIX permission bits
+            self.assertEqual(stat.S_IMODE(archive.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o700)
+            for item in dest.rglob("*"):
+                self.assertEqual(stat.S_IMODE(item.stat().st_mode), 0o700 if item.is_dir() else 0o600, item)
 
     def test_duplicate_invoice_evidence_rejected(self):
         p = self.sale()

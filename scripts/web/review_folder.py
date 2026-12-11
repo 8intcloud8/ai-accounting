@@ -236,7 +236,7 @@ class Review:
             log_path = self.operations[run]
             if log_path.is_symlink():
                 raise ValueError("Recovery log changed")
-            record = json.loads(log_path.read_text())
+            record = json.loads(log_path.read_text(encoding="utf-8"))
             for item in record["files"]:
                 if item["status"] != "moved":
                     continue
@@ -266,8 +266,8 @@ class Review:
 
 def create_server(review, port=0):
     assets = Path(__file__).resolve().parents[2] / "assets"
-    template = (assets / "review.html").read_text().replace(
-        "CHECKLIST_STYLE", (assets / "checklist.css").read_text()
+    template = (assets / "review.html").read_text(encoding="utf-8").replace(
+        "CHECKLIST_STYLE", (assets / "checklist.css").read_text(encoding="utf-8")
     )
 
     class Handler(LocalHandler):

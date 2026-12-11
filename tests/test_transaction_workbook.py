@@ -1,5 +1,6 @@
 """Any set of transactions can be shown as an Excel workbook, classified or not."""
 
+from contextlib import closing
 import sys
 import tempfile
 import unittest
@@ -98,7 +99,7 @@ class TransactionWorkbookTests(unittest.TestCase):
                              capture_output=True, text=True, check=True)
         result = json.loads(out.stdout)
         self.assertEqual(result["rows"], 2)
-        self.assertIn("/output/", result["workbook"])
+        self.assertIn("output", Path(result["workbook"]).parts)
         self.assertTrue(Path(result["workbook"]).exists())
 
     def test_workbook_is_styled_for_people(self):
@@ -144,7 +145,7 @@ class ChatTableTests(TransactionWorkbookTests):
 
     def test_long_descriptions_are_cut_and_pipes_escaped(self):
         import sqlite3
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("UPDATE transactions SET description=? WHERE id=1", ("A|B " + "x" * 80,))
         row = self.table().splitlines()[2]
         self.assertIn("A\\|B", row)
@@ -157,7 +158,7 @@ class ChatTableTests(TransactionWorkbookTests):
 
     def test_bank_text_cannot_become_markdown_link_or_image(self):
         import sqlite3
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("UPDATE transactions SET description=? WHERE id=1", ("![a](http://x/y) *b*",))
         row = self.table().splitlines()[2]
         self.assertIn("\\!\\[a\\]\\(http://x/y\\) \\*b\\*", row)

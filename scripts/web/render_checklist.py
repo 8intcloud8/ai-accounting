@@ -45,7 +45,7 @@ def render(result, accounts, destination=""):
               "ROWS": "".join(rows) or '<tr><td colspan="6">No invoices found.</td></tr>',
               "DESTINATION": esc(destination),
               "CONFIG": json.dumps(config).replace("<", "\\u003c")}
-    template = (Path(__file__).resolve().parents[2] / "assets/checklist.html").read_text()
+    template = (Path(__file__).resolve().parents[2] / "assets/checklist.html").read_text(encoding="utf-8")
     # One substitution pass: email text must never become a template directive.
     output = re.sub(r"@@([A-Z]+)@@", lambda match: values[match[1]], template)
     return output
@@ -56,7 +56,7 @@ if __name__ == "__main__":
     parser.add_argument("input", type=Path, help="JSON containing result and accounts")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    data = json.loads(args.input.read_text())
+    data = json.loads(args.input.read_text(encoding="utf-8"))
     output = render(data["result"], data["accounts"], data.get("destination", ""))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(output)
+    args.output.write_text(output, encoding="utf-8")

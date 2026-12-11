@@ -4,6 +4,7 @@ import errno
 import json
 import sys
 import tempfile
+import os
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -50,6 +51,7 @@ class LocalServerTests(unittest.TestCase):
             path = Path(temp) / "selection.json"
             local_server.write_private_json(path, {"a": 1})
             self.assertEqual(json.loads(path.read_text()), {"a": 1})
-            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            if os.name != "nt":  # Windows has no POSIX permission bits
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertEqual([p.name for p in Path(temp).iterdir()], ["selection.json"])
 

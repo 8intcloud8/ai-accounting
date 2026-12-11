@@ -1,5 +1,6 @@
 """Tax workpaper boundaries and durable evidence, using synthetic records only."""
 
+from contextlib import closing
 import copy
 import tempfile
 import unittest
@@ -76,7 +77,7 @@ class RunningCostTests(unittest.TestCase):
         r = save_fixed(self.path, self.request, connect)
         self.assertEqual(r["review_ready_deduction_cents"], 945)
         self.assertIsNone(r["gst_credit_cents"])
-        with connect(self.path) as db:
+        with closing(connect(self.path)) as db, db:
             self.assertEqual(
                 db.execute("SELECT COUNT(*) FROM journals").fetchone()[0], 0
             )

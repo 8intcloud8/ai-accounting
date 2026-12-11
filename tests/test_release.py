@@ -236,6 +236,7 @@ class ReleaseTests(unittest.TestCase):
                 "GST profile incomplete", json.loads(result.stdout)["blockers"]
             )
 
+    @unittest.skipIf(os.name == "nt", "fake codex is a shell script")
     def test_real_codex_cli_install_enables_plugins_and_writes_selector(self):
         """--register-only never calls `codex`; this exercises the real path."""
         with tempfile.TemporaryDirectory() as temp:
@@ -264,6 +265,7 @@ class ReleaseTests(unittest.TestCase):
             selector = json.loads((codex_home / "accounting-workspace.json").read_text())
             self.assertEqual(selector["workspace"], str(workspace.resolve()))
 
+    @unittest.skipIf(os.name == "nt", "fake codex is a shell script")
     def test_partial_plugin_enable_failure_preserves_correct_selector(self):
         """Regression: the selector must be written before plugins go live,
         so a failure partway through enabling never leaves it unset or
@@ -300,6 +302,7 @@ class ReleaseTests(unittest.TestCase):
 
 
 class RetiredPluginTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "fake codex is a shell script")
     def test_install_removes_the_old_per_skill_plugins(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
