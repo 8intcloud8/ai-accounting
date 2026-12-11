@@ -246,6 +246,11 @@ def refresh_live(db_path, start, end):
     return {"dashboard": dashboard, "workbook": workbook}
 
 
+def _day(value):
+    """`5 Nov`: day without leading zero; `%-d` is not supported on Windows."""
+    return f"{value.day} {value:%b}"
+
+
 def chat_summary(db_path, start, end):
     """The dashboard as a short markdown card for the chat, with links to the live files.
     Refreshes those files first so the links show the same numbers."""
@@ -260,8 +265,8 @@ def chat_summary(db_path, start, end):
     when = f"overdue {-left} days" if left < 0 else "due today" if left == 0 else f"due in {left} days"
     t = d["transactions"]
     rows = [
-        f"**BAS {date.fromisoformat(start):%-d %b} – {date.fromisoformat(end):%-d %b %Y}** · "
-        f"{when} ({due:%-d %b}) · {'final figures' if d['labels_final'] else 'figures so far'}",
+        f"**BAS {_day(date.fromisoformat(start))} – {_day(date.fromisoformat(end))} {end[:4]}** · "
+        f"{when} ({_day(due)}) · {'final figures' if d['labels_final'] else 'figures so far'}",
         "",
         "| | |",
         "|---|---:|",

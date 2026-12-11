@@ -39,7 +39,7 @@ def balances_optional_allowed(rows):
 
 def load_rows(raw):
     if os.path.exists(raw):
-        with open(raw) as f:
+        with open(raw, encoding="utf-8") as f:
             data = json.load(f)
     else:
         data = json.loads(raw)

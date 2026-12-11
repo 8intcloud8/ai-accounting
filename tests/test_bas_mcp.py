@@ -83,6 +83,7 @@ class BasMcpTests(unittest.TestCase):
         self.assertTrue(result["isError"])
         self.assertIn("error", self.call("tools/call", {"name": "nope"}))
 
+    @unittest.skipIf(os.name == "nt", "launcher is a POSIX shell script; Windows uses windows_mcp")
     def test_stdio_server_answers_initialize(self):
         script = ROOT / "bas-mcp.sh"
         out = subprocess.run(["/bin/sh", str(script)], input=json.dumps(

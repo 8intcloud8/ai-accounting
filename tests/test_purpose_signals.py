@@ -1,5 +1,6 @@
 """Personal-card lines get Business / Personal / Shared suggestions from workspace evidence."""
 
+from contextlib import closing
 import sys
 import tempfile
 import unittest
@@ -38,7 +39,7 @@ class PurposeSignalTests(unittest.TestCase):
         (root / "bank.csv").write_text("bank")
         import_approved(self.db, root / "bank.csv", "business-1111", {"decision": "approved", "rows": [
             {"date": "20/06/2026", "description": "ACME WIDGETS PTY LTD", "debit": "99.00"}]})
-        with connect(self.db) as c:
+        with closing(connect(self.db)) as c, c:
             c.execute("INSERT INTO payment_sources VALUES ('example','Personal','personal','9206')")
             c.execute("INSERT INTO documents(id,sha256) VALUES (1,'x')")
             c.execute("INSERT INTO invoices(document_id,business_id,source_record,supplier,invoice_number,"
@@ -120,7 +121,7 @@ class PurposeSignalTests(unittest.TestCase):
         self.assertNotIn("remembered rule", {s["signal"] for s in lines[4]["signals"]})
 
     def test_no_personal_source_says_so(self):
-        with connect(self.db) as c:
+        with closing(connect(self.db)) as c, c:
             c.execute("DELETE FROM payment_sources")
         self.assertEqual(purpose_signals.suggest(self.db, "2026-07-01", "2026-09-30", connect)["lines"], [])
 

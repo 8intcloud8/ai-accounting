@@ -1,0 +1,5 @@
+# Keep LF everywhere so scripts behave the same on Windows checkouts.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+# ATO library files are checked by hash: never convert their bytes.
+ato-library/** -text

@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 import sqlite3
 import sys
@@ -17,7 +18,7 @@ class SupplierLinkTests(unittest.TestCase):
         setup(self.path,{'business_id':'example','legal_name':'Example','entity_type':'company','gst_registered':True,'gst_basis':'accrual'},connect)
         src=self.root/'bank.csv';src.write_text('fixture')
         import_approved(self.path,src,'personal-9206',{'decision':'approved','rows':[{'date':'01/07/2026','description':'Supplier','debit':'11.00'},{'date':'02/07/2026','description':'Supplier','debit':'11.00'}]})
-        with connect(self.path) as c:
+        with closing(connect(self.path)) as c, c:
             c.execute("insert into payment_sources values ('example','Personal','personal','9206')")
             c.execute("insert into journals(id,business_id,date,reference,description) values(1,'example','2026-07-01','bill','Supplier invoice')")
             c.execute("insert into journal_lines values (1,1,'429',2000,0)")
@@ -28,16 +29,16 @@ class SupplierLinkTests(unittest.TestCase):
     def tearDown(self): self.tmp.cleanup()
     def record(self,req=None): return supplier_links.record(self.path,req or self.req,connect,audit)
     def ids(self):
-        with connect(self.path) as c:return supplier_links.linked_ids(c)
+        with closing(connect(self.path)) as c, c:return supplier_links.linked_ids(c)
     def test_empty_status_and_dashboard_are_unchanged(self):
-        with connect(self.path) as c:
+        with closing(connect(self.path)) as c, c:
             c.row_factory=sqlite3.Row
             self.assertEqual(status_report(c,'2026-07-01','2026-09-30')['unclassified_transactions'],2)
         self.assertEqual(bas_dashboard.transaction_counts(self.path,'2026-07-01','2026-09-30')['uncategorised'],2)
     def test_link_replay_and_audit_do_not_post_money(self):
-        with connect(self.path) as c: before=[c.execute('select * from '+t).fetchall() for t in ('journals','journal_lines','gst_items','claim_payments','payment_matches')]
+        with closing(connect(self.path)) as c, c: before=[c.execute('select * from '+t).fetchall() for t in ('journals','journal_lines','gst_items','claim_payments','payment_matches')]
         self.assertEqual(self.record()['saved_links'],1);self.assertEqual(self.record()['saved_links'],0);self.assertEqual(self.ids(),{1})
-        with connect(self.path) as c:
+        with closing(connect(self.path)) as c, c:
             after=[c.execute('select * from '+t).fetchall() for t in ('journals','journal_lines','gst_items','claim_payments','payment_matches')]
             self.assertEqual(before,after)
             self.assertEqual(c.execute("select count(*) from audit_events where action='link_supplier_evidence'").fetchone()[0],1)
@@ -54,9 +55,9 @@ class SupplierLinkTests(unittest.TestCase):
         self.assertEqual(self.ids(),set())
     def test_reversed_or_changed_source_reopens_row(self):
         self.record()
-        with connect(self.path) as c:c.execute("update transactions set description='Changed' where id=1")
+        with closing(connect(self.path)) as c, c:c.execute("update transactions set description='Changed' where id=1")
         self.assertEqual(self.ids(),set())
-        with connect(self.path) as c:
+        with closing(connect(self.path)) as c, c:
             c.execute("update transactions set description='Supplier' where id=1")
             c.execute("insert into journals(business_id,date,reference,description,reverses_id) values('example','2026-07-01','rev','Reverse',1)")
         self.assertEqual(self.ids(),set())

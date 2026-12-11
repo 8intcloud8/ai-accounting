@@ -1,5 +1,6 @@
 """Gmail invoices without a server: merging, checklist fragment and safe saving."""
 
+from contextlib import closing
 import json
 import os
 import sys
@@ -59,7 +60,7 @@ class ConsolidateTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "db").mkdir()
-            with sqlite3.connect(root / "db" / "accounting.db") as db:
+            with closing(sqlite3.connect(root / "db" / "accounting.db")) as db, db:
                 db.execute("CREATE TABLE workspace_profile (id INTEGER PRIMARY KEY, business_id TEXT)")
                 db.execute("INSERT INTO workspace_profile VALUES (1, 'biz')")
             def remember(topic, value, status="user_confirmed"):

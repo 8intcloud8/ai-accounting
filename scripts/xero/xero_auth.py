@@ -47,10 +47,13 @@ def locked():
     with os.fdopen(fd, 'r+b') as stream:
         if os.name == 'nt':
             import msvcrt
-            stream.write(b'0')
-            stream.flush()
-            stream.seek(0)
             try:
+                # Writing into a byte another process holds locked fails, so only
+                # seed an empty file; any OSError here means the lock is taken.
+                if os.fstat(stream.fileno()).st_size == 0:
+                    stream.write(b'0')
+                    stream.flush()
+                stream.seek(0)
                 msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError:
                 raise RuntimeError('Another Xero authorization or refresh is running.') from None
@@ -84,7 +87,7 @@ def load():
     if path.exists():
         if os.name != 'nt':
             path.chmod(0o600)
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     return legacy_app()
 
 
@@ -94,13 +97,13 @@ def legacy_app():
     try:
         state = LEGACY / 'state.json'
         if state.is_file() and not state.is_symlink():
-            data = json.loads(state.read_text())
+            data = json.loads(state.read_text(encoding="utf-8"))
             return {k: data[k] for k in keys if isinstance(data.get(k), str) and data[k]}
         cfg = {}
         old = LEGACY / 'config'
         if old.is_file() and not old.is_symlink():
             # Read as data; never execute it as shell code.
-            for line in old.read_text().splitlines():
+            for line in old.read_text(encoding="utf-8").splitlines():
                 key, sep, value = line.partition('=')
                 if sep and key.strip() in keys and value.strip().strip('"'):
                     cfg[key.strip()] = value.strip().strip('"')
@@ -336,7 +339,7 @@ def run_server(args):
     runtime = ROOT / 'runtime'
     package = runtime / 'node_modules/@xeroapi/xero-mcp-server'
     manifest = package / 'package.json'
-    if not manifest.exists() or json.loads(manifest.read_text()).get('version') != '0.0.18':
+    if not manifest.exists() or json.loads(manifest.read_text(encoding="utf-8")).get('version') != '0.0.18':
         try:
             subprocess.run([npm, 'install', '--prefix', str(runtime), '--ignore-scripts',
                             '--no-audit', '--no-fund', '@xeroapi/xero-mcp-server@0.0.18'],

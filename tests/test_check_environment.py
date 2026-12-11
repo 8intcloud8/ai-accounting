@@ -54,7 +54,9 @@ class CheckEnvironmentTests(unittest.TestCase):
 
     def test_everything_present_is_ready_with_no_messages(self):
         with mock.patch.object(check, "has_package", return_value=True), \
-                mock.patch.object(check, "find_node", return_value="/usr/local/bin/node"):
+                mock.patch.object(check, "find_node", return_value="/usr/local/bin/node"), \
+                mock.patch.object(check, "WINDOWS", False), \
+                mock.patch.object(check, "old_plugins", return_value=[]):
             result = check.status()
         self.assertTrue(result["ready"] and result["xero_ready"])
         self.assertEqual(result["messages"], [])

@@ -1,5 +1,6 @@
 """The BAS dashboard reads the books without changing them and never trusts page text as HTML."""
 
+from contextlib import closing
 import hashlib
 import sqlite3
 import json
@@ -44,7 +45,7 @@ class BasDashboardTests(unittest.TestCase):
         bas_dashboard.save(self.db, START, END)
         self.assertEqual(hashlib.sha256(self.db.read_bytes()).hexdigest(), before)
         with self.assertRaises(sqlite3.OperationalError):
-            with bas_dashboard.read_only(self.db) as db:
+            with closing(bas_dashboard.read_only(self.db)) as db, db:
                 db.execute("DELETE FROM workspace_profile")
 
     def test_saved_page_is_a_snapshot_with_escaped_business_text(self):
