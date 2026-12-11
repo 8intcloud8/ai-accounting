@@ -158,7 +158,7 @@ class SaveSelectionTests(unittest.TestCase):
         result = {"category": "business", "dateFrom": "2026-09-01", "dateTo": "2026-09-30",
                   "bills": [bill, dict(bill, threadId="2c2c", messageId="8e8e")]}
         page = render(result, ["me@example.com"], "/ws/invoices")
-        (self.report_dir / "index.html").write_text(page)
+        (self.report_dir / "index.html").write_text(page, encoding="utf-8")
         self.token = serve_checklist.TOKEN_PATTERN.search(page.encode())[1].decode()
         server = bind_loopback(make_handler(self.report_dir), 0)
         thread = threading.Thread(target=server.serve_forever, daemon=True)

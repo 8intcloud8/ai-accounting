@@ -70,7 +70,7 @@ def save(data):
     private_dir()
     fd, name = tempfile.mkstemp(dir=ROOT, prefix='.state-')
     try:
-        with os.fdopen(fd, 'w') as stream:
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
             json.dump(data, stream)
             stream.flush()
             os.fsync(stream.fileno())
