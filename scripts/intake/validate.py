@@ -27,6 +27,15 @@ from datetime import datetime
 
 TOLERANCE = 0.01
 
+# Only these row sources may skip opening/closing balances. PDF rows and
+# rows with no source_type always need them.
+BALANCE_OPTIONAL_SOURCES = ("csv", "excel")
+
+
+def balances_optional_allowed(rows):
+    """True only when every row came from a CSV or Excel source."""
+    return all(row.get("source_type") in BALANCE_OPTIONAL_SOURCES for row in rows)
+
 
 def load_rows(raw):
     if os.path.exists(raw):
@@ -127,8 +136,10 @@ def main():
         print(json.dumps({"error": f"Could not parse rows: {e}"}))
         sys.exit(1)
 
+    balances_optional = args.balances_optional and balances_optional_allowed(rows)
     report = {
         "row_count": len(rows),
+        "balances_optional": balances_optional,
         "checks": {},
     }
 
@@ -253,7 +264,9 @@ def main():
         issues.append("Balance does not reconcile with opening/closing values.")
     reconciled = report["checks"]["balance_reconciliation"].get("reconciled")
     report["balance_status"] = balance_status(reconciled)
-    if reconciled is None and not args.balances_optional:
+    if args.balances_optional and not balances_optional:
+        issues.append("--balances-optional refused: rows are not all from CSV/Excel.")
+    if reconciled is None and not balances_optional:
         issues.append("Not verified: opening and closing balance not supplied.")
     running = report["checks"]["running_balance"]
     if running["mismatches"]:

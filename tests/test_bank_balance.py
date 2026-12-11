@@ -43,6 +43,13 @@ class ExtractBalanceTests(unittest.TestCase):
 
         self.assertEqual([r["balance"] for r in rows], [900.0, 950.0])
 
+    def test_csv_rows_are_tagged_as_csv_source(self):
+        path = self.write_csv(STATEMENT)
+
+        rows = extract_rows(str(path), MAPPING)
+
+        self.assertTrue(all(r["source_type"] == "csv" for r in rows))
+
     def test_no_balance_column_means_no_balance_key(self):
         path = self.write_csv(STATEMENT)
 
@@ -223,15 +230,18 @@ class VerificationGateTests(unittest.TestCase):
 class BalancesOptionalTests(unittest.TestCase):
     """CSV/Excel without opening/closing: approvable when the rows are otherwise clean."""
 
-    ROWS = VerificationGateTests.ROWS
+    ROWS = [{**row, "source_type": "csv"} for row in VerificationGateTests.ROWS]
 
-    def run_validate(self, *extra):
+    def run_rows(self, rows, *extra):
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "intake" / "validate.py"),
-             "--rows", json.dumps(self.ROWS), "--balances-optional", *extra],
+             "--rows", json.dumps(rows), "--balances-optional", *extra],
             capture_output=True, text=True, check=False,
         )
         return json.loads(proc.stdout)
+
+    def run_validate(self, *extra):
+        return self.run_rows(self.ROWS, *extra)
 
     def test_missing_balances_are_clean_but_not_verified(self):
         report = self.run_validate()
@@ -255,18 +265,34 @@ class BalancesOptionalTests(unittest.TestCase):
 
     def test_running_balance_break_still_blocks_approval(self):
         rows = [
-            {"date": "01/07/2025", "description": "Rent", "debit": 100.0, "credit": None, "balance": 900.0},
-            {"date": "02/07/2025", "description": "Salary", "debit": None, "credit": 50.0, "balance": 960.0},
+            {"date": "01/07/2025", "description": "Rent", "debit": 100.0, "credit": None, "balance": 900.0, "source_type": "csv"},
+            {"date": "02/07/2025", "description": "Salary", "debit": None, "credit": 50.0, "balance": 960.0, "source_type": "csv"},
         ]
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "intake" / "validate.py"),
-             "--rows", json.dumps(rows), "--balances-optional"],
-            capture_output=True, text=True, check=False,
-        )
-        report = json.loads(proc.stdout)
+        report = self.run_rows(rows)
 
         self.assertFalse(report["clean"])
         self.assertIn("Running balance breaks at 1 row(s).", report["issues"])
+
+    def test_pdf_rows_refuse_the_flag(self):
+        rows = [{**row, "source_type": "pdf"} for row in self.ROWS]
+        report = self.run_rows(rows)
+
+        self.assertIs(report["verified"], False)
+        self.assertFalse(report["clean"])
+        self.assertIn("--balances-optional refused: rows are not all from CSV/Excel.", report["issues"])
+        self.assertTrue(any(issue.startswith("Not verified") for issue in report["issues"]))
+
+    def test_untagged_rows_refuse_the_flag(self):
+        rows = [{k: v for k, v in row.items() if k != "source_type"} for row in self.ROWS]
+        report = self.run_rows(rows)
+
+        self.assertFalse(report["clean"])
+
+    def test_excel_rows_are_allowed(self):
+        rows = [{**row, "source_type": "excel"} for row in self.ROWS]
+        report = self.run_rows(rows)
+
+        self.assertIs(report["clean"], True)
 
 
 class DuplicateBalanceTests(unittest.TestCase):

@@ -264,7 +264,7 @@ def extract_rows(path, mapping):
     if ext == ".pdf":
         file_name = os.path.basename(path)
         return [
-            {**row, "file": file_name}
+            {**row, "file": file_name, "source_type": "pdf"}
             for row in read_pdf_rows(path)
             if row["debit"] is not None or row["credit"] is not None
         ]
@@ -288,6 +288,7 @@ def extract_rows(path, mapping):
     date_format = m.get("date_format")
 
     file_name = os.path.basename(path)
+    source_type = "csv" if ext in (".csv", ".tsv") else "excel"
     results = []
 
     for row in data_rows:
@@ -352,6 +353,7 @@ def extract_rows(path, mapping):
             "debit": debit_val,
             "credit": credit_val,
             "file": file_name,
+            "source_type": source_type,
         }
         balance_val = clean_number(get_cell(row, header, balance_col)) if balance_col else None
         if balance_val is not None:
