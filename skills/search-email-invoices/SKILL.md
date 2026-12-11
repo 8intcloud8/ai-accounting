@@ -38,7 +38,7 @@ Find every bill, invoice and receipt in Gmail for a period, show them in one che
 
 Everything runs on Codex's built-in tools and one local script; there is no invoice server to install.
 
-- **Gmail:** Codex's built-in Gmail plugin searches, reads messages and gives attachment links (`gmail_search_emails`, `gmail_read_email`, `gmail_read_attachment`).
+- **Gmail:** Codex's built-in Gmail plugin searches, reads messages or threads and gives attachment links. Tool names differ between Gmail versions (for example `gmail_search_emails` or a thread search, `gmail_read_email` or a thread read, `gmail_read_attachment`): use whichever search, read and attachment tools are available.
 - **Checklist:** the built-in Visualize skill shows the checklist inline.
 - **Merge and save:** `<python> <plugin>/scripts/intake/email_invoices.py`, where `<plugin>` is this skill folder's `../..`. It prints only counts, paths and failures.
 
@@ -82,7 +82,7 @@ The destination is `<workspace>/invoices` (or the folder given), as an absolute 
 
 ## 3. Search
 
-Every query: `after:YYYY/MM/DD before:YYYY/MM/DD` (omit `after:` for all time; `before:` is the day after the last day) and `-in:spam -in:trash`. Use `gmail_search_emails` and page to the end. The search results are the candidate metadata; do not read messages one by one.
+Every query: `after:YYYY/MM/DD before:YYYY/MM/DD` (omit `after:` for all time; `before:` is the day after the last day) and `-in:spam -in:trash`. Use the Gmail search tool and page to the end. When the results already give each message's date, sender, subject and attachment filenames, they are the candidate metadata: do not read messages one by one. When they do not (some Gmail versions return only thread IDs and snippets), read each matching thread or message for just those fields, in batches inside the orchestration, using a batch read when one exists. Never stop because search alone lacks dates or attachments; stop only if the read tools also fail, and then say which tool failed.
 
 Round 1:
 1. `{invoice receipt bill "tax invoice" statement "payment received" "order confirmation" renewal subscription remittance "amount due" "GST invoice"}`
