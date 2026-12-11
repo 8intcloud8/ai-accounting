@@ -21,7 +21,7 @@ If `ato-docs` is unavailable, follow [the bundled ATO workflow](../../references
 
 # Reconcile Accounts
 
-On Windows, run every `python3` command in this skill as `py -3` (or `python` if `py` is missing).
+On Windows, never run `python3`, `py` or `python` directly: Codex often cannot run them, and the command then fails with "file not found". Once per chat, run `powershell -NoProfile -ExecutionPolicy Bypass -File "<absolute path to ../../scripts/install/find_python.ps1>"` and use the path it prints in place of `python3` in every command in this skill, as `& "<python path>" "<absolute script path>" ...`. Use absolute paths for scripts and files.
 
 
 

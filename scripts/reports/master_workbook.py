@@ -19,6 +19,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # plugin root holds the `scripts` package
+from scripts.install import check_environment  # noqa: E402
+
+check_environment.activate()  # packages setup installed privately (openpyxl, pdfplumber)
 
 from scripts.ledger import bank_rules
 from scripts.bas import bas_dashboard
