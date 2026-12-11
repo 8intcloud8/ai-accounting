@@ -392,13 +392,15 @@ def transaction_sheets(book, rows, summary_title, payee_last=False):
 
 
 CHAT_DESCRIPTION_MAX = 40
+CHAT_MARKDOWN = set("\\`*_{}[]()<>#+!|~")
 
 
 def _chat_text(value):
-    text = " ".join(str(value or "").split())
+    text = " ".join("".join(c for c in str(value or "") if c.isprintable() or c.isspace()).split())
     if len(text) > CHAT_DESCRIPTION_MAX:
         text = text[:CHAT_DESCRIPTION_MAX - 1].rstrip() + "…"
-    return text.replace("|", "\\|")
+    # Bank text must not become a link, image or formatting in chat.
+    return "".join("\\" + c if c in CHAT_MARKDOWN else c for c in text)
 
 
 def _chat_amount(cents):

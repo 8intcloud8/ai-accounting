@@ -154,3 +154,10 @@ class ChatTableTests(TransactionWorkbookTests):
 
     def test_only_chosen_ids(self):
         self.assertEqual(len(self.table(ids=[2]).splitlines()), 4)
+
+    def test_bank_text_cannot_become_markdown_link_or_image(self):
+        import sqlite3
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE transactions SET description=? WHERE id=1", ("![a](http://x/y) *b*",))
+        row = self.table().splitlines()[2]
+        self.assertIn("\\!\\[a\\]\\(http://x/y\\) \\*b\\*", row)
