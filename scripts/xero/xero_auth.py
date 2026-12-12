@@ -264,7 +264,7 @@ def refresh_access():
     with locked():
         cfg = load()
         if not cfg.get('XERO_CLIENT_ID') or not cfg.get('refresh_token'):
-            raise RuntimeError('Open AI Accounting and choose Local Xero Setup.')
+            raise RuntimeError('Open AI Accounting and choose Connect Xero.')
         access = exchange(cfg, dict(grant_type='refresh_token', refresh_token=cfg['refresh_token']))
         return {'access_token': access, 'expires_in': cfg['expires_in']}
 
@@ -319,7 +319,7 @@ def run_server(args):
     npm = shutil.which('npm.cmd' if os.name == 'nt' else 'npm')
     node = shutil.which('node')
     if not connected():
-        return serve_not_ready('Xero is not connected. Open AI Accounting and choose Local Xero Setup.')
+        return serve_not_ready('Xero is not connected. Open AI Accounting and choose Connect Xero.')
     if not npm or not node:
         return serve_not_ready('Xero needs Node.js 22.12 or newer. Tell the user to install it from '
                                'nodejs.org, quit Codex completely and open it again.')
@@ -331,7 +331,7 @@ def run_server(args):
         return serve_not_ready('The local Xero sign-in could not be read. Check its file permissions and run local Xero setup.')
     if not connection['organisations']:
         if not connection['signed_in']:
-            return serve_not_ready('Open AI Accounting and choose Local Xero Setup to connect your organisation.')
+            return serve_not_ready('Open AI Accounting and choose Connect Xero to connect your organisation.')
         return serve_not_ready(NO_ORGANISATION + ' Tell the user to say "set up local Xero" in a new chat.')
     # A private pinned runtime avoids patching upstream package sources or relying
     # on npx cache layout. npm emits diagnostics on stderr, never MCP stdout.
