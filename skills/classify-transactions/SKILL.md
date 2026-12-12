@@ -1,6 +1,6 @@
 ---
 name: classify-transactions
-description: Review income, expense, transfer and loan classifications and post balanced accounting entries with GST evidence.
+description: "Propose the account and GST for each bank transaction, with reasons and evidence, and save only what the user approves. Use when the user asks to classify, code or categorise bank transactions."
 ---
 
 ## Tell the user which skill is running

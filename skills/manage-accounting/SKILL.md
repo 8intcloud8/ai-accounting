@@ -1,12 +1,6 @@
 ---
 name: manage-accounting
-description: >-
-  Use when the user says "manage BAS", "manage my BAS", "manage tax return",
-  or "manage my tax return", or asks to start, continue, or check progress on
-  the full BAS or annual tax-return workflow. Coordinates specialist skills
-  and continues until it needs the user. Also handles reports, remembered
-  accounting decisions, recoding, period locks, and sending books to Xero.
-  Route a single task such as bank statement extraction to its specialist skill.
+description: "Run a whole BAS quarter or tax year from start to finish, calling the other skills in order and stopping only when the user is needed. Use when the user says \"manage my BAS\" or \"manage my tax return\", or asks to start, continue or check progress on a BAS or tax return. Also handles reports, remembered decisions, recoding, period locks and sending the books to Xero. For a single task, use that task's own skill."
 ---
 
 ## Tell the user which skill is running

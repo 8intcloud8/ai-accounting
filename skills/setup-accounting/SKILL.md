@@ -1,6 +1,6 @@
 ---
 name: setup-accounting
-description: Set up the computer and the accounting folder once (Python check, folder, business name and type).
+description: "Set up once: check Python, create the accounting folder and save the business name and type. Use when the user asks to set up, or when no accounting folder exists yet."
 ---
 
 ## Tell the user which skill is running

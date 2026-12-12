@@ -1,6 +1,6 @@
 ---
 name: reconcile-accounts
-description: Reconcile imported account movements against source statement opening and closing balances.
+description: "Check that imported bank transactions add up from each statement's opening balance to its closing balance, and show any difference. Use when the user asks to reconcile bank accounts or check balances."
 ---
 
 ## Tell the user which skill is running

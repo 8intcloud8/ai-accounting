@@ -1,6 +1,6 @@
 ---
 name: extract-invoices
-description: Extract locally saved bills, invoices and receipts into the assistant's persistent local accounting storage, with source links, GST, line items and review status. Use when the user asks to import or extract bills/invoices for accounting or BAS.
+description: "Read bills, invoices and receipts already saved on the computer into the books: supplier, dates, totals, GST and line items, linked to the source file. Use when the user asks to import or extract invoices. To find invoices in email, use search-email-invoices."
 ---
 
 ## Tell the user which skill is running

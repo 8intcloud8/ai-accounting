@@ -1,6 +1,6 @@
 ---
 name: prepare-bas
-description: Produce an Australian Simpler BAS GST review workpaper from reviewed local ledger entries and list missing evidence.
+description: "Prepare the Australian Simpler BAS draft (G1, 1A, 1B) from approved transactions and list missing evidence. Use when the user asks for BAS figures, a BAS draft or how much GST to pay for a quarter."
 ---
 
 ## Tell the user which skill is running

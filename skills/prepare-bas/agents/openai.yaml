@@ -1,4 +1,4 @@
 interface:
   display_name: "Prepare the BAS draft"
-  short_description: "Build the Simpler BAS workpaper from reviewed entries"
+  short_description: "Work out G1, 1A and 1B from approved transactions"
   default_prompt: "Use $prepare-bas to prepare my BAS draft for last quarter."

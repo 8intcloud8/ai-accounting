@@ -1,4 +1,4 @@
 interface:
   display_name: "Prepare the tax workpaper"
-  short_description: "Trial balance and income and expense workpaper for the year"
+  short_description: "Build the year's trial balance and income and expense workpaper"
   default_prompt: "Use $prepare-tax-report to prepare my tax workpaper for last financial year."
