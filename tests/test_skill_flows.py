@@ -200,6 +200,18 @@ class SkillWindowsInstructionTests(unittest.TestCase):
                 missing.append(skill.parent.name)
         self.assertEqual(missing, [], "these skills run Python but don't say how on Windows")
 
+    def test_data_skills_show_data_with_visualize(self):
+        data_skills = ["allocate-running-costs", "classify-transactions", "extract-bankstatements",
+                       "extract-invoices", "manage-accounting", "match-payments", "prepare-bas",
+                       "prepare-tax-report", "reconcile-accounts", "review-invoices"]
+        missing = []
+        for name in data_skills:
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            if not ("## Showing data with Visualize" in text and "built-in Visualize skill" in text
+                    and "Keep the plain chat text" in text):
+                missing.append(name)
+        self.assertEqual(missing, [], "these skills show data but don't use Visualize")
+
 
 if __name__ == "__main__":
     unittest.main()
