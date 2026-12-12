@@ -126,4 +126,5 @@ def main():
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')  # supplier names with accents; Windows pipes are cp1252
     main()

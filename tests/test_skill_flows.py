@@ -164,8 +164,11 @@ class SkillFlowTests(unittest.TestCase):
         self.assertIn("run_id", merged)
         page = self.base / "visual" / "invoice-checklist.html"
         page.parent.mkdir()
-        self.run_skill("search-email-invoices", "intake/email_invoices.py", "checklist", run, page)
+        shown = self.json_out("search-email-invoices", "intake/email_invoices.py", "checklist", run, page)
         self.assertIn("Zürich Software", page.read_text(encoding="utf-8"))
+        # One invoice still gets the chat list, emoji intact through a Windows pipe.
+        self.assertEqual(shown["count"], 1)
+        self.assertIn("| 1 | 5 Jul 2026 | Zürich Software GmbH | Tax invoice – July 💡 | email |", shown["chat_list"])
         items = run_folder / "items.json"
         items.write_text(json.dumps([{"row": 1, "html": "<p>Total 💡 $110.00 incl. GST</p>"}], ensure_ascii=False),
                          encoding="utf-8")
@@ -176,6 +179,11 @@ class SkillFlowTests(unittest.TestCase):
 
 
 class SkillWindowsInstructionTests(unittest.TestCase):
+    def test_gmail_skill_always_shows_the_list(self):
+        text = (ROOT / "skills/search-email-invoices/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`chat_list` exactly as returned", text)
+        self.assertIn("even for one invoice", text)
+
     def test_no_skill_tells_codex_to_run_py_directly(self):
         bad = []
         for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):

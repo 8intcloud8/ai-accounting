@@ -46,15 +46,15 @@ Everything runs on Codex's built-in tools and one local script; there is no invo
 
 ## Output rules
 
-- Prefer the inline checklist. Use the numbered text fallback below when inline display is unavailable or the user reports it missing. After a save, give verified counts and the folder and manifest paths.
-- Tool output is chat output. Never print raw Gmail results, candidate or bill arrays, raw bodies, MIME, file bytes or download links. The numbered text fallback uses only the allowed fields below. Keep Gmail data inside the tool orchestration (Codex `functions.exec`) and in local JSON files; emit only progress counts and real blockers.
+- Every search result message must show the list: paste the checklist command's `chat_list` exactly as returned, every time, even for one invoice, on every system (Windows included). Never replace it with a count or a summary, never retype or reformat it, never put it in a code block. Add the inline checklist reference after it when available. After a save, give verified counts and the folder and manifest paths.
+- Tool output is chat output. Never print raw Gmail results, candidate or bill arrays, raw bodies, MIME, file bytes or download links. `chat_list` is the only invoice list to show. Keep Gmail data inside the tool orchestration (Codex `functions.exec`) and in local JSON files; emit only progress counts and real blockers.
 - If orchestration state is lost, reload the run file; do not rerun searches.
 
 ## What to say
 
 Write for someone who is not technical. Use these messages for results and approvals after the opening skill update.
 
-- Search complete: "Found [N] invoices in Gmail. Reply **save all** to save them." Append the content reference when available. Creating the fragment or including its reference does not prove the user can see it. Avoid referring to a checklist as visible or above the message without evidence.
+- Search complete: "Found [N] invoices in Gmail. Reply **save all**, or **save rows 1, 3**." Then `chat_list` exactly as returned (always, even when N is 1), then the inline checklist reference when available. Creating the fragment or including its reference does not prove the user can see it; the pasted list is what they can rely on.
 - Saving needs the user's OK: "OK to save [12] invoices from Gmail into [<workspace>/invoices]? Reply **yes**."
 - Saved: "Saved [12] invoices to [folder link]. List: [manifest.csv link]." If some failed, add: "[2] couldn't be saved: [Vendor] ([reason in plain words, e.g. the email has no file])."
 - Something failed: say what didn't happen and what the user can do, in one sentence.
@@ -116,9 +116,9 @@ Use a run folder outside the save folder: `<workspace>/output/<YYYY-MM-DD>/repor
    `<python> <plugin>/scripts/intake/email_invoices.py consolidate <run folder>/candidates.json <run folder>/run.json --category business --from <date_from> --to <date_to> --destination <absolute destination> --account <searched address> --workspace <workspace>`
    It merges repeats, gives each message with files its own row (a thread with no files saves its latest message), drops out-of-period dates and personal vendors, and prints `run_id` and counts. Delete `candidates.json` afterwards.
 2. If the total is 0, say no invoices were found for the period and stop.
-3. Read and follow the built-in Visualize skill's file rules (where its fragments go). Write the checklist fragment there with `<python> <plugin>/scripts/intake/email_invoices.py checklist <run folder>/run.json <visualization folder>/invoice-checklist.html`. Do not edit the fragment.
-4. Final message: the ready line from "What to say", then the Visualize content reference for that file on its own line. Showing it does not authorise saving or posting anything.
-5. If inline display is unavailable, creating the fragment fails, or the user says they cannot see the checklist, use the existing run for a numbered text fallback. Show only row number, vendor and date, using the original row numbers from `result.bills`. If there are many results, show the total and offer pages or vendor filtering with the same row numbers. Tell the user they can reply **save rows 1, 3** or **save all**. The fallback itself grants no permission to save.
+3. Read and follow the built-in Visualize skill's file rules (where its fragments go). If Visualize is not available (it can be missing on Windows), use `<run folder>/invoice-checklist.html` and carry on; never stop or wait for it. Write the checklist fragment there with `<python> <plugin>/scripts/intake/email_invoices.py checklist <run folder>/run.json <visualization folder>/invoice-checklist.html`. Do not edit the fragment.
+4. Final message: the ready line from "What to say", then the command's `chat_list` exactly as returned, then the Visualize content reference for that file on its own line. The list is required even for one invoice and even when the inline checklist works. Showing it does not authorise saving or posting anything.
+5. If inline display is unavailable, creating the fragment fails, or the user says they cannot see the checklist, the pasted `chat_list` is the checklist: the user replies **save rows 1, 3** or **save all** using its row numbers. If writing the fragment fails, still run the checklist command's list: rerun `checklist` with a fragment path inside the run folder. The list itself grants no permission to save.
 
 ### Answer “Where are the invoices?”
 
