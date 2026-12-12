@@ -1,6 +1,6 @@
 ---
 name: ato-docs
-description: Always use for questions about Australian BAS, GST and tax returns, including tax deductions, reporting labels and tax-return preparation. Consult the bundled ATO index before answering or searching the web.
+description: "Answer Australian GST, BAS and income tax questions from the bundled ATO guides, with page references, before searching the web. Use for any question about deductions, GST credits, BAS labels or tax-return rules."
 ---
 
 ## Tell the user which skill is running

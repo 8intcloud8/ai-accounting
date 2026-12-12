@@ -1,6 +1,6 @@
 ---
 name: match-payments
-description: Propose matches between stored invoices and bank payments, show outstanding invoices and unmatched debits, and save user-confirmed allocations for local accounting and BAS preparation.
+description: "Match saved invoices to the bank payments that paid them, list unpaid invoices and payments with no invoice, and save the matches the user confirms. Use when the user asks to match or link invoices and payments."
 ---
 
 ## Tell the user which skill is running

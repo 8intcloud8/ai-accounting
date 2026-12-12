@@ -1,4 +1,4 @@
 interface:
-  display_name: "Local Xero Setup"
-  short_description: "Connect Xero through AI Accounting’s desktop launcher"
+  display_name: "Connect Xero"
+  short_description: "Connect Xero on this computer and check the sign-in"
   default_prompt: "Use $setup-xero-mcp to set up or check my local Xero connection."

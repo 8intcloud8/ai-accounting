@@ -1,6 +1,6 @@
 ---
 name: setup-xero-mcp
-description: Set up, diagnose or verify AI Accounting's local Xero MCP launcher and desktop OAuth sign-in.
+description: "Connect AI Accounting to Xero on this computer and sign in, or check and fix that connection. Use when the user asks to set up, connect or fix Xero."
 metadata:
   version: "0.10.0"
 ---

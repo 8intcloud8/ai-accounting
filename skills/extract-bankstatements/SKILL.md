@@ -1,6 +1,6 @@
 ---
 name: extract-bankstatements
-description: Extract, import or combine bank statement files (CSV, Excel or PDF) and produce a standard CSV and editable review workbook. Use for an explicit bank statement task or when the accounting workflow needs to import statements. Financial-year dates only set the period.
+description: "Read bank statements (CSV, Excel or PDF) into the books and produce a standard CSV and a review workbook. Use when the user asks to import, extract or combine bank statements. A date range or financial year in the request only sets the period."
 ---
 
 ## Tell the user which skill is running

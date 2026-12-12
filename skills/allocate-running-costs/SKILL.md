@@ -1,6 +1,6 @@
 ---
 name: allocate-running-costs
-description: Calculate the business portion of electricity, internet and phone costs; assess ATO actual-cost and fixed-rate methods using bills, usage and hours evidence. Use for home-office running costs, utility allocations and method comparisons.
+description: "Work out the business share of home electricity, internet and phone bills, comparing the ATO fixed-rate and actual-cost methods from bills, usage and hours worked. Use when the user asks about home office or working-from-home running costs."
 ---
 
 ## Tell the user which skill is running

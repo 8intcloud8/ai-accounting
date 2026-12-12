@@ -1,6 +1,6 @@
 ---
 name: upload-invoices-drive
-description: Upload one or multiple user-provided invoices and receipts to one Google Drive invoices folder, organised into YYYY-MM subfolders. Use when asked to store or upload an invoice to the user's Google Drive invoice space.
+description: "Upload invoices and receipts the user provides to their Google Drive invoices folder, sorted into monthly YYYY-MM subfolders. Use when the user asks to store or upload invoices to Google Drive."
 ---
 
 ## Tell the user which skill is running

@@ -1,6 +1,6 @@
 ---
 name: review-invoices
-description: Review local invoice folders, group documents for the same transaction, recommend the best evidence to retain and identify redundant invoices, receipts, payment confirmations, exact copies, non-invoices and unreadable files. Show evidence and proposed actions, then move only user-approved files into recoverable quarantine. Use for invoice folder cleanup before extraction or BAS/tax preparation; do not change accounting records or permanently delete documents.
+description: "Check an invoice folder for duplicates, payment confirmations, non-invoices and unreadable files, recommend which document to keep for each purchase, and move only user-approved files to a recoverable quarantine folder. Use to tidy an invoice folder before extracting invoices or preparing a BAS. Never deletes files or changes the books."
 metadata:
   version: "0.2.2"
 ---

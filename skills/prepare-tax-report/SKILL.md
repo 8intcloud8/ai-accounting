@@ -1,6 +1,6 @@
 ---
 name: prepare-tax-report
-description: Produce a local bookkeeping trial balance and income/expense workpaper for annual tax review.
+description: "Prepare the year-end trial balance and income and expense workpaper for the tax return from approved transactions. Use when the user asks for the annual tax workpaper, the year's profit or figures for the accountant."
 ---
 
 ## Tell the user which skill is running

@@ -1,17 +1,6 @@
 ---
 name: search-email-invoices
-description: >
-  Use when the user wants bills, invoices, or receipts found in their EMAIL
-  and saved to disk — "find/get/show my bills", "search for invoices", "hunt
-  down receipts", "collect bills for tax time / BAS", or gathering source
-  documents for a date range. Searches Gmail with Codex's built-in Gmail,
-  shows a checklist inline in the chat, then saves the selected documents
-  locally with a manifest.
-  Not the Xero connector: Xero returns ledger records already entered in the
-  books (supplier, amount, paid/unpaid) and cannot retrieve the original PDF.
-  For documents, receipts, attachments, or anything for the accountant, tax,
-  or BAS, use this skill. Use Xero only when the user names Xero or asks what
-  is owed, outstanding, or overdue. If ambiguous, ask first.
+description: "Find bills, invoices and receipts in Gmail for a date range, show them as a checklist in chat and save the ones the user picks to disk. Use when the user wants invoices or receipts from their email, for example \"find my bills for the BAS\". Not Xero: Xero holds entries already in the books, not the original documents; use Xero only when the user names it or asks what is owed or overdue. If unclear, ask."
 metadata:
   version: "0.8.1"
 ---
