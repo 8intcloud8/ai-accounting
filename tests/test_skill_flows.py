@@ -212,6 +212,21 @@ class SkillWindowsInstructionTests(unittest.TestCase):
                 missing.append(name)
         self.assertEqual(missing, [], "these skills show data but don't use Visualize")
 
+    def test_data_skills_answer_with_a_problem_table(self):
+        data_skills = ["allocate-running-costs", "classify-transactions", "extract-bankstatements",
+                       "extract-invoices", "manage-accounting", "match-payments", "prepare-bas",
+                       "prepare-tax-report", "reconcile-accounts", "review-invoices"]
+        missing = []
+        for name in data_skills:
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            if not ("## How to answer" in text
+                    and "| # | Item | Amount (AUD) | Problem | What I need |" in text
+                    and "never as paragraphs" in text):
+                missing.append(name)
+        self.assertEqual(missing, [], "these skills don't answer with the problem table")
+        classify = (ROOT / "skills/classify-transactions/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("numbered questions", classify)
+
 
 if __name__ == "__main__":
     unittest.main()
