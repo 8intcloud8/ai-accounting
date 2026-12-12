@@ -204,6 +204,30 @@ def short_date(value: str) -> str:
     return f"{int(match[3])} {MONTHS[int(match[2]) - 1]} {match[1]}"
 
 
+CHAT_SUBJECT_MAX = 50
+CHAT_MARKDOWN = set("\\`*_{}[]()<>#+!|~")
+
+
+def _chat_cell(value, limit=None) -> str:
+    """Email text for a chat table: one line, cut to `limit`, unable to become a link or formatting."""
+    text = " ".join("".join(c for c in str(value or "") if c.isprintable() or c.isspace()).split())
+    if limit and len(text) > limit:
+        text = text[:limit - 1].rstrip() + "…"
+    return "".join("\\" + c if c in CHAT_MARKDOWN else c for c in text)
+
+
+def chat_list(bills: list[dict]) -> str:
+    """Numbered list for chat, same row numbers as the checklist; shown even for one invoice."""
+    lines = ["| # | Date | Supplier | Subject | Files |", "|---:|---|---|---|---:|"]
+    for number, bill in enumerate(bills, 1):
+        files = len(bill.get("attachments") or [])
+        lines.append(f"| {number} | {short_date(str(bill.get('date') or ''))} | "
+                     f"{_chat_cell(bill.get('vendor') or 'Unknown sender')} | "
+                     f"{_chat_cell(bill.get('subject') or '(no subject)', CHAT_SUBJECT_MAX)} | "
+                     f"{files if files else 'email'} |")
+    return "\n".join(lines)
+
+
 def checklist_row(number: int, bill: dict) -> str:
     files = len(bill.get("attachments") or [])
     detail = (f'<span class="viz-badge">{files} file{"s" if files != 1 else ""}</span>' if files
@@ -486,12 +510,16 @@ def main(argv: list[str]) -> dict:
         return {"run_id": run["run_id"], "run": str(args.run), "counts": result["counts"]}
     if args.command == "checklist":
         args.fragment.parent.mkdir(parents=True, exist_ok=True)
-        args.fragment.write_text(checklist(read_json(args.run)), encoding="utf-8")
-        return {"fragment": str(args.fragment)}
+        run = read_json(args.run)
+        args.fragment.write_text(checklist(run), encoding="utf-8")
+        bills = run["result"]["bills"]
+        return {"fragment": str(args.fragment), "count": len(bills), "chat_list": chat_list(bills)}
     return save(read_json(args.run), read_json(args.items), args.root)
 
 
 if __name__ == "__main__":
+    # Email subjects carry emoji and accents; Windows pipes default to cp1252 and would crash.
+    sys.stdout.reconfigure(encoding="utf-8")
     try:
         print(json.dumps(main(sys.argv[1:]), ensure_ascii=False))
     except (OSError, ValueError, KeyError) as error:

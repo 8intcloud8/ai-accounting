@@ -164,8 +164,11 @@ class SkillFlowTests(unittest.TestCase):
         self.assertIn("run_id", merged)
         page = self.base / "visual" / "invoice-checklist.html"
         page.parent.mkdir()
-        self.run_skill("search-email-invoices", "intake/email_invoices.py", "checklist", run, page)
+        shown = self.json_out("search-email-invoices", "intake/email_invoices.py", "checklist", run, page)
         self.assertIn("Zürich Software", page.read_text(encoding="utf-8"))
+        # One invoice still gets the chat list, emoji intact through a Windows pipe.
+        self.assertEqual(shown["count"], 1)
+        self.assertIn("| 1 | 5 Jul 2026 | Zürich Software GmbH | Tax invoice – July 💡 | email |", shown["chat_list"])
         items = run_folder / "items.json"
         items.write_text(json.dumps([{"row": 1, "html": "<p>Total 💡 $110.00 incl. GST</p>"}], ensure_ascii=False),
                          encoding="utf-8")
@@ -176,6 +179,11 @@ class SkillFlowTests(unittest.TestCase):
 
 
 class SkillWindowsInstructionTests(unittest.TestCase):
+    def test_gmail_skill_always_shows_the_list(self):
+        text = (ROOT / "skills/search-email-invoices/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`chat_list` exactly as returned", text)
+        self.assertIn("even for one invoice", text)
+
     def test_no_skill_tells_codex_to_run_py_directly(self):
         bad = []
         for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
@@ -191,6 +199,18 @@ class SkillWindowsInstructionTests(unittest.TestCase):
             if ("python3 ../../scripts" in text or "<python>" in text) and "find_python.ps1" not in text:
                 missing.append(skill.parent.name)
         self.assertEqual(missing, [], "these skills run Python but don't say how on Windows")
+
+    def test_data_skills_show_data_with_visualize(self):
+        data_skills = ["allocate-running-costs", "classify-transactions", "extract-bankstatements",
+                       "extract-invoices", "manage-accounting", "match-payments", "prepare-bas",
+                       "prepare-tax-report", "reconcile-accounts", "review-invoices"]
+        missing = []
+        for name in data_skills:
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            if not ("## Showing data with Visualize" in text and "built-in Visualize skill" in text
+                    and "Keep the plain chat text" in text):
+                missing.append(name)
+        self.assertEqual(missing, [], "these skills show data but don't use Visualize")
 
 
 if __name__ == "__main__":

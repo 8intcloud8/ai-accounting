@@ -222,3 +222,38 @@ class CommandLineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChatListTest(unittest.TestCase):
+    """The numbered list Codex must paste in chat, whatever the inline viewer does."""
+
+    def bill(self, **extra):
+        return {"threadId": "t1", "messageId": "m1", "date": "2026-07-05", "vendor": "Zürich Software",
+                "subject": "Tax invoice – July 💡", "attachments": ["inv.pdf"], **extra}
+
+    def test_one_invoice_still_gets_a_list(self):
+        lines = ei.chat_list([self.bill()]).splitlines()
+        self.assertEqual(lines[0], "| # | Date | Supplier | Subject | Files |")
+        self.assertEqual(lines[1], "|---:|---|---|---|---:|")
+        self.assertEqual(lines[2], "| 1 | 5 Jul 2026 | Zürich Software | Tax invoice – July 💡 | 1 |")
+        self.assertEqual(len(lines), 3)
+
+    def test_rows_keep_checklist_numbers_and_email_only_rows_say_so(self):
+        lines = ei.chat_list([self.bill(), self.bill(vendor="Acme", attachments=[])]).splitlines()
+        self.assertTrue(lines[3].startswith("| 2 | 5 Jul 2026 | Acme |"))
+        self.assertTrue(lines[3].endswith("| email |"))
+
+    def test_email_text_cannot_become_markdown_and_long_subjects_are_cut(self):
+        row = ei.chat_list([self.bill(vendor="[x](http://evil) | *b*", subject="y" * 90)]).splitlines()[2]
+        self.assertIn("\\[x\\]\\(http://evil\\) \\| \\*b\\*", row)
+        subject = row.split(" | ")[3]
+        self.assertEqual(len(subject), 50)
+        self.assertTrue(subject.endswith("…"))
+
+    def test_checklist_command_returns_the_list(self):
+        with tempfile.TemporaryDirectory() as temp:
+            run = Path(temp) / "run.json"
+            run.write_text(json.dumps({"run_id": "a" * 32, "result": {"bills": [self.bill()]}}), encoding="utf-8")
+            result = ei.main(["checklist", str(run), str(Path(temp) / "page.html")])
+        self.assertEqual(result["count"], 1)
+        self.assertIn("| 1 | 5 Jul 2026 | Zürich Software |", result["chat_list"])

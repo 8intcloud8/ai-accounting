@@ -56,7 +56,7 @@ Node.js 22.12 or newer:
 
 </details>
 
-**3. Restart Codex and add the plugin.** Quit Codex completely (Mac: `⌘` + `Q`; Windows: also close its icon near the clock) so it sees the new programs. Open it again, go to **Plugins → Add marketplace**, paste this link and click **Install** on **AI Accounting**:
+**3. Restart Codex and add the plugin.** Quit Codex completely so it sees the new programs. Open it again, go to **Plugins → Add marketplace**, paste this link and click **Install** on **AI Accounting**:
 
 ```
 https://github.com/8intcloud8/ai-accounting.git
