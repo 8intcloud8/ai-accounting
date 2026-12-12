@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.ledger.accounting_store import connect, import_approved
+from scripts.ledger import proposal_store
 from scripts.ledger.product_store import post_journal, setup, status_report
 
 
@@ -48,6 +49,17 @@ class PendingResolveTests(unittest.TestCase):
                         if p["code"] == "gst_pending")
         self.assertIn("OpenAI", text)
         self.assertIn("ARN means no credit", text)
+
+    def test_account_can_be_proposed_while_gst_waits_for_the_invoice(self):
+        journal = purchase(gst_cents=None, resolve="OpenAI tax invoice: ABN means claim, ARN means no credit",
+                           source={"verified": False, "note": "No tax invoice saved yet"})
+        saved = proposal_store.save(self.db, {"proposals": [{"journal": journal, "reason": "OpenAI is software"}]},
+                                    connect)["saved"]
+        proposal_store.decide(self.db, {"approve": saved}, connect, post_journal)
+        with closing(connect(self.db)) as db:
+            db.row_factory = sqlite3.Row
+            codes = [p["code"] for p in status_report(db, "2026-07-01", "2026-09-30")["problems"]]
+        self.assertIn("gst_pending", codes)
 
 
 if __name__ == "__main__":

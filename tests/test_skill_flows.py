@@ -227,6 +227,13 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         classify = (ROOT / "skills/classify-transactions/SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("numbered questions", classify)
 
+    def test_classify_proposes_clear_ones_and_leaves_gst_pending(self):
+        text = (ROOT / "skills/classify-transactions/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("## Propose what is clear; ask only about the rest", text)
+        self.assertIn("Never hold back clear transactions because others are unclear", text)
+        self.assertIn('"status": "pending"', text)
+        self.assertNotIn("stop the affected classification", text)
+
 
 if __name__ == "__main__":
     unittest.main()
