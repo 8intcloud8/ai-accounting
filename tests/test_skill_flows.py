@@ -227,10 +227,10 @@ class SkillWindowsInstructionTests(unittest.TestCase):
             self.assertIn(heading, guide)
 
     def test_process_questions_route_to_the_diagram(self):
-        import yaml
         def desc(name):
             text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-            return yaml.safe_load(text.split("---")[1])["description"]
+            line = next(l for l in text.split("---")[1].splitlines() if l.startswith("description:"))
+            return json.loads(line.split(":", 1)[1].strip())
         self.assertIn("what is the process to do the BAS?", desc("explain-process"))
         self.assertIn("even if an accounting folder is already set up", desc("explain-process"))
         self.assertIn("goes to explain-process", desc("manage-accounting"))
