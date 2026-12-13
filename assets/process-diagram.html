@@ -1,90 +1,122 @@
 <section id="__ID__" aria-label="__TITLE__">
   <style>
-    #__ID__ { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 1.25); }
+    #__ID__ { --edge: color-mix(in srgb, var(--foreground) 45%, var(--background));
+              --rule: color-mix(in srgb, var(--foreground) 14%, var(--background));
+              --side: color-mix(in srgb, var(--foreground) 6%, var(--background));
+              --step: 420ms;
+              display: flex; flex-direction: column; gap: var(--font-size-base); }
     #__ID__ .pd-head { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.25); }
-    #__ID__ .pd-block { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.5); }
-    #__ID__ .pd-sum { display: flex; flex-wrap: wrap; align-items: stretch; gap: calc(var(--font-size-base) * 0.5); }
-    #__ID__ .pd-sum .card { flex: 1 1 9em; }
-    #__ID__ .pd-op { align-self: center; color: var(--muted-foreground); }
-    #__ID__ .pd-total .viz-stat-value { color: var(--foreground); }
-    #__ID__ .pd-steps { list-style: none; margin: 0; padding: 0; display: grid;
-                        grid-template-columns: repeat(auto-fit, minmax(4.3em, 1fr));
-                        gap: calc(var(--font-size-base) * 0.5); }
-    #__ID__ .pd-steps button { width: 100%; display: flex; flex-direction: column; align-items: center;
-                               gap: calc(var(--font-size-base) * 0.3); background: none; border: 0; padding: 0;
-                               color: inherit; font: inherit; }
-    #__ID__ .pd-circle { width: 2.2em; height: 2.2em; border-radius: 50%; display: grid; place-items: center;
-                         background: var(--muted); color: var(--muted-foreground);
-                         transition: transform 200ms ease, background-color 200ms ease; }
-    #__ID__ .pd-steps li.is-done .pd-circle { background: var(--accent); color: var(--accent-foreground); }
-    #__ID__ .pd-steps li.is-current .pd-circle { background: var(--primary); color: var(--primary-foreground);
-                                                 transform: scale(1.12); }
-    #__ID__ .pd-steps li.is-current .pd-short { color: var(--foreground); }
-    #__ID__ .pd-short { color: var(--muted-foreground); text-align: center; }
-    #__ID__ .pd-done-mark { display: none; }
-    #__ID__ .pd-steps li.is-done .pd-done-mark { display: inline; }
-    #__ID__ .pd-steps li.is-done .pd-num { display: none; }
-    #__ID__ .pd-card { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.75);
-                       transition: opacity 200ms ease, transform 200ms ease; }
-    #__ID__ .pd-card.is-changing { opacity: 0; transform: translateX(8px); }
-    #__ID__ .pd-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-                            gap: calc(var(--font-size-base) * 0.5); }
-    #__ID__ .pd-rows { display: grid; grid-template-columns: max-content 1fr; margin: 0;
-                       gap: calc(var(--font-size-base) * 0.5) calc(var(--font-size-base) * 1); }
-    #__ID__ .pd-rows dt { color: var(--muted-foreground); }
-    #__ID__ .pd-rows dd { margin: 0; }
-    #__ID__ .pd-say { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 0.5); }
-    #__ID__ .pd-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr));
-                        gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-bars { display: flex; gap: 4px; }
+    #__ID__ .pd-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--rule); overflow: hidden;
+                      border: 0; padding: 0; }
+    #__ID__ .pd-bar span { display: block; height: 100%; background: var(--foreground);
+                           transform: scaleX(0); transform-origin: left; }
+    #__ID__ .pd-bar.is-done span { transform: scaleX(1); }
+    #__ID__ .pd-bar.is-current span { animation: pd-fill var(--ms) linear forwards; }
+    #__ID__.is-paused .pd-bar.is-current span, #__ID__.is-paused .act { animation-play-state: paused; }
+    #__ID__ .pd-stage { min-height: 16.5em; display: grid; align-items: center;
+                        padding-block: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-flow { display: grid; align-items: start; column-gap: 0; row-gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-plate { display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--font-size-base) * 0.4); min-width: 0; }
+    #__ID__ .pd-caption { text-align: center; }
+    #__ID__ .pd-obj { position: relative; display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.35);
+                      background: var(--background); border: 1px solid var(--edge); border-radius: 6px;
+                      box-shadow: 3px 3px 0 var(--side);
+                      padding: calc(var(--font-size-base) * 0.75); min-height: 7.5em; }
+    #__ID__ .pd-obj-title { display: flex; align-items: center; gap: calc(var(--font-size-base) * 0.4);
+                            padding-block-end: calc(var(--font-size-base) * 0.35); border-bottom: 1px solid var(--rule); }
+    #__ID__ .pd-row { display: flex; justify-content: space-between; gap: calc(var(--font-size-base) * 0.75);
+                      padding-block: 2px; border-bottom: 1px dashed var(--rule); }
+    #__ID__ .pd-row span:first-child { min-width: 0; overflow-wrap: anywhere; }
+    #__ID__ .pd-val { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    #__ID__ .pd-doc::after { content: ""; position: absolute; top: -1px; right: -1px; width: 14px; height: 14px;
+                             background: linear-gradient(225deg, var(--background) 50%, var(--side) 50%);
+                             border-left: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
+    #__ID__ .pd-folder { border-top-left-radius: 0; margin-top: 10px; }
+    #__ID__ .pd-folder::before { content: ""; position: absolute; left: -1px; top: -11px; width: 40%; height: 10px;
+                                 background: var(--side); border: 1px solid var(--edge); border-bottom: 0;
+                                 border-radius: 5px 5px 0 0; }
+    #__ID__ .pd-form .pd-row { border: 1px solid var(--rule); border-radius: 4px; padding-inline: 6px; }
+    #__ID__ .pd-place { align-items: center; justify-content: center; text-align: center; }
+    #__ID__ .pd-place .pd-obj-title { flex-direction: column; border: 0; }
+    #__ID__ .pd-icon svg { width: 2.2em !important; height: 2.2em !important; }
+    #__ID__ .pd-flow.is-single { justify-content: center; }
+    #__ID__ .pd-flow.is-single .pd-plate { width: min(100%, 26em); }
+    #__ID__ .pd-place .pd-row { border: 0; justify-content: center; }
+    #__ID__ .pd-mark { align-self: flex-start; }
+    #__ID__ .pd-link-wrap { align-self: center; padding-inline: 10px; color: color-mix(in srgb, var(--foreground) 70%, var(--background)); }
+    #__ID__ .pd-link { display: block; width: 100%; height: 16px; overflow: visible; }
+    #__ID__ .pd-link .pd-down { display: none; }
+    #__ID__ .pd-say-row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-text { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.5); min-height: 6.5em; }
+    #__ID__ .pd-text-head { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr)); gap: calc(var(--font-size-base) * 0.5); }
     #__ID__ .pd-strip > div { display: flex; flex-direction: column; }
     #__ID__ [hidden] { display: none !important; }
-    @media (max-width: 520px) {
-      #__ID__ .pd-rows { grid-template-columns: 1fr; }
-      #__ID__ .pd-sum { flex-direction: column; }
-      #__ID__ .pd-sum .card { flex: none; }
-      #__ID__ .pd-rows dd { margin-block-end: calc(var(--font-size-base) * 0.25); }
+
+    #__ID__ .act { opacity: 0; }
+    #__ID__ .is-playing .act { animation: pd-in 480ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * var(--step)) both; }
+    #__ID__ .is-playing .act-draw { animation-name: pd-draw; }
+    #__ID__ .is-playing .act-pop { animation-name: pd-pop; }
+    @keyframes pd-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+    @keyframes pd-draw { from { opacity: 1; transform: scaleX(0); transform-origin: left; } to { opacity: 1; transform: scaleX(1); transform-origin: left; } }
+    @keyframes pd-pop { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes pd-fill { to { transform: scaleX(1); } }
+
+    @media (max-width: 560px) {
+      #__ID__ .pd-flow { grid-template-columns: minmax(0, 1fr) !important; }
+      #__ID__ .pd-link-wrap { padding: 0; height: 32px; width: 16px; justify-self: center; }
+      #__ID__ .pd-link { height: 32px; width: 16px; }
+      #__ID__ .pd-link .pd-across { display: none; }
+      #__ID__ .pd-link .pd-down { display: inline; }
+      #__ID__ .is-playing .act-draw { animation-name: pd-in; }
     }
     @media (prefers-reduced-motion: reduce) {
-      #__ID__ .pd-card, #__ID__ .pd-circle { transition: none; }
-      #__ID__ .pd-steps li.is-current .pd-circle { transform: none; }
+      #__ID__ .act { opacity: 1; }
+      #__ID__ .is-playing .act { animation: none; }
+      #__ID__ .pd-bar.is-current span { animation: none; transform: scaleX(1); }
     }
   </style>
+
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <marker id="pd-head" orient="auto" markerUnits="userSpaceOnUse" refX="8" refY="5" markerWidth="10" markerHeight="10">
+        <path d="M1 1L8 5 1 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+  </svg>
 
   <div class="pd-head">
     <h2>__TITLE__</h2>
     <p class="text-muted">__SUBTITLE__</p>
   </div>
 
-  <div class="pd-block" aria-label="How the money works">
-    <h3>How the money works</h3>
-    <p class="text-muted">__CAPTION__</p>
-    <div class="pd-sum">__SUM__</div>
+  <div class="pd-bars" role="group" aria-label="Scenes">
+    __BARS__
   </div>
 
-  <div class="pd-block">
-    <h3>Step by step</h3>
-    <ol class="pd-steps" aria-label="Steps">
-      __NODES__
-    </ol>
+  <div class="pd-stage" aria-hidden="true">
+    __SCENES__
   </div>
 
-  <div class="card pd-card" data-card aria-live="polite">
-    <div class="pd-card-head">
+  <div class="pd-text" aria-live="polite">
+    <div class="pd-text-head">
       <strong data-card-title></strong>
       <span class="viz-badge" data-card-who></span>
     </div>
-    <dl class="pd-rows">
-      <dt>AI Accounting does</dt><dd data-f="ai"></dd>
-      <dt>You do</dt><dd data-f="you"></dd>
-      <dt>You need</dt><dd data-f="need"></dd>
-      <dt>Say this</dt>
-      <dd class="pd-say"><code data-card-say></code><span class="text-muted" data-card-nosay>Nothing to type: this step is done on the ATO side.</span><button type="button" class="btn" data-send-step>Send</button></dd>
-    </dl>
+    <span data-card-story></span>
+    <span data-card-you-row><span class="text-muted">You do: </span><span data-card-you></span></span>
+    <div class="pd-say-row" data-card-say-row>
+      <span class="text-muted">Say this:</span>
+      <code data-card-say></code>
+      <button type="button" class="btn" data-send-step>Send</button>
+    </div>
   </div>
 
   <div class="viz-controls">
     <button type="button" class="btn" data-prev>Back</button>
-    <button type="button" class="btn" data-next>Next step</button>
+    <button type="button" class="btn btn-primary" data-play>Pause</button>
+    <button type="button" class="btn" data-next>Next</button>
   </div>
 
   <label class="form-label" data-fallback hidden>
@@ -97,58 +129,117 @@
   <script>
     (() => {
       const root = document.getElementById("__ID__");
-      const items = [...root.querySelectorAll(".pd-steps li")];
-      const nodes = items.map(item => item.querySelector("button"));
-      const card = root.querySelector("[data-card]");
+      const scenes = [...root.querySelectorAll(".pd-scene")];
+      const bars = [...root.querySelectorAll(".pd-bar")];
       const title = root.querySelector("[data-card-title]");
       const who = root.querySelector("[data-card-who]");
-      const facts = [...root.querySelectorAll("[data-card] [data-f]")];
+      const story = root.querySelector("[data-card-story]");
+      const youRow = root.querySelector("[data-card-you-row]");
+      const you = root.querySelector("[data-card-you]");
+      const sayRow = root.querySelector("[data-card-say-row]");
       const say = root.querySelector("[data-card-say]");
-      const sendStep = root.querySelector("[data-send-step]");
-      const noSay = root.querySelector("[data-card-nosay]");
-      const prev = root.querySelector("[data-prev]");
-      const next = root.querySelector("[data-next]");
+      const play = root.querySelector("[data-play]");
       const fallback = root.querySelector("[data-fallback]");
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const STEP_MS = 420;
       let current = 0;
+      let playing = !still;
+      let counters = [];
 
-      async function send(prompt) {
+      function countUp(scene) {
+        counters.forEach(clearTimeout);
+        counters = [];
+        scene.querySelectorAll("[data-count]").forEach(el => {
+          const text = el.dataset.count;
+          const target = Number(text.replace(/[^0-9.]/g, ""));
+          if (still || !target) { el.textContent = text; return; }
+          const row = el.closest(".act");
+          const delay = (Number(row.style.getPropertyValue("--i")) || 0) * STEP_MS;
+          const decimals = text.includes(".") ? 2 : 0;
+          const prefix = text.match(/^[^0-9]*/)[0];
+          const format = n => prefix + n.toLocaleString("en-AU",
+            { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+          el.textContent = format(0);
+          let elapsed = 0;
+          let last = null;
+          const tick = now => {
+            if (last !== null && playing) elapsed += now - last;
+            last = now;
+            const t = Math.min(1, Math.max(0, (elapsed - delay) / 700));
+            el.textContent = t >= 1 ? text : format(target * t);
+            if (t < 1) counters.push(requestAnimationFrame(tick));
+          };
+          counters.push(requestAnimationFrame(tick));
+        });
+      }
+      function setPlaying(value) {
+        playing = value;
+        root.classList.toggle("is-paused", !playing);
+        const ended = current === scenes.length - 1 && bars[current].classList.contains("is-done");
+        play.textContent = playing ? "Pause" : (ended ? "Replay" : "Play");
+      }
+      function show(index) {
+        counters.forEach(cancelAnimationFrame);
+        current = Math.max(0, Math.min(index, scenes.length - 1));
+        scenes.forEach((scene, i) => {
+          scene.hidden = i !== current;
+          scene.classList.remove("is-playing");
+        });
+        bars.forEach((bar, i) => {
+          bar.classList.toggle("is-done", i < current);
+          bar.classList.remove("is-current");
+          bar.setAttribute("aria-current", i === current ? "step" : "false");
+        });
+        const scene = scenes[current];
+        const bar = bars[current];
+        root.style.setProperty("--ms", scene.dataset.ms + "ms");
+        void scene.offsetWidth;
+        void bar.offsetWidth;
+        scene.classList.add("is-playing");
+        bar.classList.add("is-current");
+        const d = bar.dataset;
+        title.textContent = d.title;
+        who.textContent = d.who || "";
+        who.hidden = !d.who;
+        story.textContent = d.story;
+        you.textContent = d.you || "";
+        youRow.hidden = !d.you;
+        say.textContent = d.say || "";
+        sayRow.hidden = !d.say;
+        fallback.hidden = true;
+        countUp(scene);
+        if (still) bar.classList.add("is-done");
+        setPlaying(playing);
+      }
+      bars.forEach((bar, i) => {
+        bar.addEventListener("click", () => show(i));
+        bar.querySelector("span").addEventListener("animationend", () => {
+          bar.classList.add("is-done");
+          if (current < scenes.length - 1) show(current + 1);
+          else setPlaying(false);
+        });
+      });
+      root.querySelector("[data-prev]").addEventListener("click", () => show(current - 1));
+      root.querySelector("[data-next]").addEventListener("click", () => show(current + 1));
+      play.addEventListener("click", () => {
+        if (!playing && current === scenes.length - 1 && bars[current].classList.contains("is-done")) {
+          setPlaying(true);
+          show(0);
+          return;
+        }
+        setPlaying(!playing);
+      });
+      root.querySelector("[data-send-step]").addEventListener("click", async () => {
+        const prompt = bars[current].dataset.say;
+        setPlaying(false);
         try {
           await window.openai.sendFollowUpMessage({ prompt, title: prompt });
         } catch {
           fallback.querySelector("textarea").value = prompt;
           fallback.hidden = false;
         }
-      }
-      function fill() {
-        const node = nodes[current];
-        title.textContent = "Step " + (current + 1) + " of " + nodes.length + ": " + node.dataset.label;
-        who.textContent = node.dataset.who;
-        facts.forEach(fact => { fact.textContent = node.dataset[fact.dataset.f]; });
-        const text = node.dataset.say || "";
-        say.textContent = text;
-        say.hidden = !text;
-        sendStep.hidden = !text;
-        noSay.hidden = Boolean(text);
-        card.classList.remove("is-changing");
-      }
-      function show(index) {
-        current = Math.max(0, Math.min(index, nodes.length - 1));
-        items.forEach((item, i) => {
-          item.classList.toggle("is-done", i < current);
-          item.classList.toggle("is-current", i === current);
-          nodes[i].setAttribute("aria-current", i === current ? "step" : "false");
-        });
-        prev.disabled = current === 0;
-        next.disabled = current === nodes.length - 1;
-        fallback.hidden = true;
-        if (still) { fill(); } else { card.classList.add("is-changing"); setTimeout(fill, 140); }
-      }
-      nodes.forEach((node, i) => node.addEventListener("click", () => show(i)));
-      prev.addEventListener("click", () => show(current - 1));
-      next.addEventListener("click", () => show(current + 1));
-      sendStep.addEventListener("click", () => send(nodes[current].dataset.say));
-      show(__FIRST__);
+      });
+      show(0);
     })();
   </script>
 </section>

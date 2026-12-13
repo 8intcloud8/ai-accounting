@@ -133,5 +133,5 @@ BAS_DATES = (("July–September", "Due 28 October"), ("October–December", "Due
 def tax_dates(entity):
     due = {"sole-trader": "31 October if you lodge yourself; later with a registered tax agent",
            "company": "Depends on the company: ask the ATO or your agent",
-           "any": "Sole trader lodging yourself: 31 October. With a tax agent, or a company: later dates apply"}[entity]
+           "any": "Sole trader lodging yourself: 31 October. Otherwise it depends on your agent or company"}[entity]
     return (("Financial year", "1 July – 30 June"), ("Return due", due), ("Records", "Keep 5 years"))

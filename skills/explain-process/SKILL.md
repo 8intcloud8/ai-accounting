@@ -27,13 +27,13 @@ If they say the business is not registered for GST and pays no wages, say in one
 
 ## How to explain
 
-Show the process as a step-by-step walkthrough, not a wall of text. It has the one sum the process comes down to (BAS: GST charged − GST paid = amount to pay; tax return: income − expenses = profit), and each step with what AI Accounting does, what the user does, what they need and the exact words to type, with a Send button. Due dates are at the bottom.
+Show the process as a short animated story that plays like a video, not a wall of text. It follows one example business: first the idea (BAS: GST collected − GST claimed back = amount to pay; tax return: income − expenses = profit), then one scene per step where the papers appear, link up and fill in, with a one-line narration, what the user does and the exact words to type (with a Send button). Due dates are at the bottom.
 
 1. Build the diagram: `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax --entity any|sole-trader|company [--employees] --out <visualization folder>/<bas-process or tax-process>.html`. Read and follow the built-in Visualize skill's file rules for the visualization folder. Do not edit the fragment.
 2. Reply in this order, and nothing more:
    - The big picture in at most three short sentences: what it is, why it matters, how often. Plain words; explain any term the first time (for example "GST credits: the GST you paid on business purchases, which you get back").
    - The Visualize content reference for the file, on its own line.
-   - The command's `chat_steps` exactly as returned (so the steps show even if the diagram can't). Never write your own list, summary or numbered explanation of the steps: the walkthrough and `chat_steps` already give each step, what the user does and the words to type.
+   - Nothing else about the steps: no table, list, summary or numbered explanation. The walkthrough already shows every step, what the user does and the words to type.
    - One next action: "To start, press **Send** on step 1."
 3. Never mention Visualize, scripts or files to the user.
 4. When the user asks about one step, explain only that step: what, why, what they need, and an example with made-up round numbers clearly labelled as an example. When they ask what a word means, answer from "Words you'll see" in the guide, one line per word.
