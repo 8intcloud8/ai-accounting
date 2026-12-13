@@ -1,0 +1,130 @@
+<section id="__ID__" aria-label="__TITLE__">
+  <style>
+    #__ID__ { display: flex; flex-direction: column; gap: var(--font-size-base); }
+    #__ID__ .pd-head { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.25); }
+    #__ID__ .pd-legend { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * 1); }
+    #__ID__ .pd-key { display: inline-flex; align-items: center; gap: calc(var(--font-size-base) * 0.4); }
+    #__ID__ .pd-dot { width: 0.7em; height: 0.7em; border-radius: 50%; flex: none; }
+    #__ID__ .pd-ai { background: var(--viz-series-1); }
+    #__ID__ .pd-you { background: var(--viz-series-2); }
+    #__ID__ .pd-lodge { background: var(--viz-series-3); }
+    #__ID__ .pd-flow { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 0.5);
+                       list-style: none; margin: 0; padding: 0; }
+    #__ID__ .pd-flow li { display: flex; align-items: center; gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-node-body { display: inline-flex; align-items: center; gap: calc(var(--font-size-base) * 0.4); }
+    #__ID__ .pd-num { font-variant-numeric: tabular-nums; }
+    #__ID__ .pd-arrow { color: var(--muted-foreground); }
+    #__ID__ .pd-flow li.is-done .pd-dot { opacity: 0.45; }
+    #__ID__ .pd-flow li.is-current .pd-node-body { transform: translateY(-1px); }
+    #__ID__ .pd-detail { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.25);
+                         transition: opacity 250ms ease, transform 250ms ease; }
+    #__ID__ .pd-detail.is-changing { opacity: 0; transform: translateY(4px); }
+    #__ID__ .pd-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+                        gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-strip > div { display: flex; flex-direction: column; }
+    #__ID__ [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      #__ID__ .pd-detail { transition: none; }
+      #__ID__ .pd-flow li.is-current .pd-node-body { transform: none; }
+    }
+  </style>
+  <div class="pd-head">
+    <h2>__TITLE__</h2>
+    <p class="text-muted">__SUBTITLE__</p>
+  </div>
+  <div class="pd-legend text-small" aria-label="Who does each step">
+    <span class="pd-key"><span class="pd-dot pd-ai"></span>AI Accounting</span>
+    <span class="pd-key"><span class="pd-dot pd-you"></span>You</span>
+    <span class="pd-key"><span class="pd-dot pd-lodge"></span>You or your agent, with the ATO</span>
+  </div>
+  <ol class="pd-flow" aria-label="Steps">
+    __NODES__
+  </ol>
+  <div class="progress" role="progressbar" aria-label="Step progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="progress-bar" data-progress style="width:0%"></div>
+  </div>
+  <div class="pd-detail" data-detail aria-live="polite">
+    <strong data-detail-title></strong>
+    <span data-detail-what></span>
+    <span class="text-muted" data-detail-need></span>
+  </div>
+  <div class="viz-controls">
+    <button type="button" class="btn" data-prev>Back</button>
+    <button type="button" class="btn" data-play>Play</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="button" class="btn btn-primary" data-start>__START_LABEL__</button>
+  </div>
+  <label class="form-label" data-fallback hidden>
+    Copy this into the chat
+    <textarea class="form-control" readonly rows="1"></textarea>
+  </label>
+  __STRIP__
+  <script>
+    (() => {
+      const root = document.getElementById("__ID__");
+      const items = [...root.querySelectorAll(".pd-flow li")];
+      const nodes = items.map(item => item.querySelector("button"));
+      const detail = root.querySelector("[data-detail]");
+      const title = root.querySelector("[data-detail-title]");
+      const what = root.querySelector("[data-detail-what]");
+      const need = root.querySelector("[data-detail-need]");
+      const bar = root.querySelector("[data-progress]");
+      const meter = bar.parentElement;
+      const play = root.querySelector("[data-play]");
+      const fallback = root.querySelector("[data-fallback]");
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const STEP_MS = 2600;
+      let current = 0;
+      let timer = null;
+
+      function show(index) {
+        current = Math.max(0, Math.min(index, nodes.length - 1));
+        items.forEach((item, i) => {
+          item.classList.toggle("is-done", i < current);
+          item.classList.toggle("is-current", i === current);
+          nodes[i].setAttribute("aria-pressed", i === current ? "true" : "false");
+        });
+        const node = nodes[current];
+        const fill = () => {
+          title.textContent = "Step " + (current + 1) + " · " + node.dataset.label + " · " + node.dataset.who;
+          what.textContent = node.dataset.what;
+          need.textContent = "You need: " + node.dataset.need;
+          detail.classList.remove("is-changing");
+        };
+        if (still) { fill(); } else { detail.classList.add("is-changing"); setTimeout(fill, 150); }
+        const percent = Math.round(((current + 1) / nodes.length) * 100);
+        bar.style.width = percent + "%";
+        meter.setAttribute("aria-valuenow", String(percent));
+      }
+      function stop() {
+        clearInterval(timer);
+        timer = null;
+        play.textContent = current === nodes.length - 1 ? "Replay" : "Play";
+      }
+      function start() {
+        if (current === nodes.length - 1) show(0);
+        play.textContent = "Pause";
+        timer = setInterval(() => {
+          if (current >= nodes.length - 1) { stop(); return; }
+          show(current + 1);
+          if (current === nodes.length - 1) stop();
+        }, STEP_MS);
+      }
+      nodes.forEach((node, i) => node.addEventListener("click", () => { stop(); show(i); }));
+      root.querySelector("[data-prev]").addEventListener("click", () => { stop(); show(current - 1); });
+      root.querySelector("[data-next]").addEventListener("click", () => { stop(); show(current + 1); });
+      play.addEventListener("click", () => { if (timer) stop(); else start(); });
+      root.querySelector("[data-start]").addEventListener("click", async () => {
+        const prompt = "__START_PROMPT__";
+        try {
+          await window.openai.sendFollowUpMessage({ prompt, title: "__START_LABEL__" });
+        } catch {
+          fallback.querySelector("textarea").value = prompt;
+          fallback.hidden = false;
+        }
+      });
+      show(0);
+      if (!still) start();
+    })();
+  </script>
+</section>

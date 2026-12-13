@@ -219,16 +219,12 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         guide = (skill / "references/process-guide.md").read_text(encoding="utf-8")
         self.assertIn("name: explain-process", text)
         self.assertIn("references/process-guide.md", text)
-        self.assertIn("| Step | What happens | What you need | Who does it |", text)
+        self.assertIn("scripts/guide/process_diagram.py", text)
+        self.assertIn("`chat_steps` exactly as returned", text)
         self.assertIn("never lodges or pays", text)
         self.assertTrue((skill / "agents/openai.yaml").is_file())
         for heading in ("## BAS (Business Activity Statement)", "## Tax return", "## Words you'll see"):
             self.assertIn(heading, guide)
-        named = {n for group in re.findall(r"AI Accounting[a-z ]*\(([^)]*)\)", guide)
-                 for n in re.findall(r"[a-z]+(?:-[a-z]+)+", group)}
-        self.assertGreater(len(named), 8)
-        for name in named:
-            self.assertTrue((ROOT / "skills" / name).is_dir(), f"guide names a missing skill: {name}")
 
     def test_data_skills_answer_with_a_problem_table(self):
         data_skills = ["allocate-running-costs", "classify-transactions", "extract-bankstatements",

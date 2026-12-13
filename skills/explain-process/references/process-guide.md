@@ -38,20 +38,7 @@ Accrual: count it on the invoice date. Small businesses usually use cash.
 A registered tax or BAS agent may get later dates. Weekend or public holiday:
 the next business day.
 
-**Steps with AI Accounting**
-
-| Step | What happens | What you need | Who does it |
-|---:|---|---|---|
-| 1 | Set up: business name, type, folder | ABN, business type | AI Accounting (setup-accounting) |
-| 2 | Read the bank statements for the quarter | Statements (CSV, Excel or PDF) for every business account, and any personal card used for business | AI Accounting (extract-bankstatements) |
-| 3 | Collect invoices and receipts | Gmail access or the files in the invoices folder | AI Accounting (search-email-invoices, review-invoices, extract-invoices) |
-| 4 | Sort each transaction: business or personal, what it was, GST | Answers to a few questions | AI Accounting proposes (classify-transactions); you approve |
-| 5 | Link invoices to the payments | Nothing extra | AI Accounting (match-payments); you confirm |
-| 6 | Wages, if any: wages paid and tax held back | Pay run reports | AI Accounting works it out; you confirm |
-| 7 | Check the books match the bank balances | Statement opening and closing balances | AI Accounting (reconcile-accounts) |
-| 8 | Draft BAS: G1, 1A, 1B (W1, W2), amount to pay or refund | Nothing extra | AI Accounting (prepare-bas) |
-| 9 | Lodge the BAS and pay by the due date | ATO login (myGov or Online services for business) or an agent | You or your agent |
-| 10 | Keep the records for 5 years | Nothing extra | AI Accounting keeps them in your folder |
+**Steps.** Shown by the diagram command (`scripts/guide/process_diagram.py`).
 
 **Key rule.** To claim GST back on a purchase over $82.50 (including GST) you need
 a tax invoice from the supplier showing their ABN and the GST.
@@ -70,15 +57,7 @@ tax agent: usually later.
 company tax. The director's salary or dividends go in the director's own return.
 Company returns are usually lodged by a tax agent; due dates vary, so check.
 
-**Steps with AI Accounting**
-
-| Step | What happens | What you need | Who does it |
-|---:|---|---|---|
-| 1 | Finish the books for the whole year (all four BAS quarters, or all transactions if not GST-registered) | Bank statements and invoices July–June | AI Accounting (manage-accounting) |
-| 2 | Year-end items: home office costs, equipment and assets, private use, money between owner and business | Bills, hours worked, asset purchases | AI Accounting (allocate-running-costs and others); you answer questions |
-| 3 | Year-end workpaper: income, expenses, profit | Nothing extra | AI Accounting (prepare-tax-report) |
-| 4 | Review and lodge the return | myTax (individuals) or a registered tax agent | You or your accountant |
-| 5 | Pay the tax or receive the refund; the ATO may set PAYG instalments (tax paid in advance during the next year) | Notice of assessment | You |
+**Steps.** Shown by the diagram command (`scripts/guide/process_diagram.py`).
 
 ## Words you'll see
 
