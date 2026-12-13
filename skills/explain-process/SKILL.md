@@ -27,7 +27,7 @@ If they say the business is not registered for GST and pays no wages, say in one
 
 ## How to explain
 
-Show the process as a step-by-step walkthrough, not a wall of text. It has the one sum the process comes down to (BAS: GST charged − GST paid = amount to pay; tax return: income − expenses = profit), and each step with what AI Accounting does, what the user does, what they need and the exact words to type, with a Send button. Due dates are at the bottom.
+Show the process as a short animated story that plays like a video, not a wall of text. It follows one example business: first the idea (BAS: GST collected − GST claimed back = amount to pay; tax return: income − expenses = profit), then one scene per step where the papers appear, link up and fill in, with a one-line narration, what the user does and the exact words to type (with a Send button). Due dates are at the bottom.
 
 1. Build the diagram: `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax --entity any|sole-trader|company [--employees] --out <visualization folder>/<bas-process or tax-process>.html`. Read and follow the built-in Visualize skill's file rules for the visualization folder. Do not edit the fragment.
 2. Reply in this order, and nothing more:
