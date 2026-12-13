@@ -1,162 +1,162 @@
 <section id="__ID__" aria-label="__TITLE__">
   <style>
-    #__ID__ { display: flex; flex-direction: column; gap: var(--font-size-base); }
+    #__ID__ { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 1.25); }
     #__ID__ .pd-head { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.25); }
-    #__ID__ .pd-legend { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * 1); }
-    #__ID__ .pd-key { display: inline-flex; align-items: center; gap: calc(var(--font-size-base) * 0.4); }
-    #__ID__ .pd-dot { width: 0.7em; height: 0.7em; border-radius: 50%; flex: none; }
-    #__ID__ .pd-ai { background: var(--viz-series-1); }
-    #__ID__ .pd-you { background: var(--viz-series-2); }
-    #__ID__ .pd-lodge { background: var(--viz-series-3); }
-    #__ID__ .pd-flow { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 0.5);
-                       list-style: none; margin: 0; padding: 0; }
-    #__ID__ .pd-flow li { display: flex; align-items: center; gap: calc(var(--font-size-base) * 0.5); }
-    #__ID__ .pd-node-body { display: inline-flex; align-items: center; gap: calc(var(--font-size-base) * 0.4); }
-    #__ID__ .pd-num { font-variant-numeric: tabular-nums; }
-    #__ID__ .pd-arrow { color: var(--muted-foreground); }
-    #__ID__ .pd-flow li.is-done .pd-dot { opacity: 0.45; }
-    #__ID__ .pd-flow li.is-current .pd-node-body { transform: translateY(-1px); }
-    #__ID__ .pd-detail { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.25);
-                         transition: opacity 250ms ease, transform 250ms ease; }
-    #__ID__ .pd-detail.is-changing { opacity: 0; transform: translateY(4px); }
-    #__ID__ .pd-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+    #__ID__ .pd-block { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-sum { display: flex; flex-wrap: wrap; align-items: stretch; gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-sum .card { flex: 1 1 9em; }
+    #__ID__ .pd-op { align-self: center; color: var(--muted-foreground); }
+    #__ID__ .pd-total .viz-stat-value { color: var(--foreground); }
+    #__ID__ .pd-steps { list-style: none; margin: 0; padding: 0; display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(4.3em, 1fr));
+                        gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-steps button { width: 100%; display: flex; flex-direction: column; align-items: center;
+                               gap: calc(var(--font-size-base) * 0.3); background: none; border: 0; padding: 0;
+                               color: inherit; font: inherit; }
+    #__ID__ .pd-circle { width: 2.2em; height: 2.2em; border-radius: 50%; display: grid; place-items: center;
+                         background: var(--muted); color: var(--muted-foreground);
+                         transition: transform 200ms ease, background-color 200ms ease; }
+    #__ID__ .pd-steps li.is-done .pd-circle { background: var(--accent); color: var(--accent-foreground); }
+    #__ID__ .pd-steps li.is-current .pd-circle { background: var(--primary); color: var(--primary-foreground);
+                                                 transform: scale(1.12); }
+    #__ID__ .pd-steps li.is-current .pd-short { color: var(--foreground); }
+    #__ID__ .pd-short { color: var(--muted-foreground); text-align: center; }
+    #__ID__ .pd-done-mark { display: none; }
+    #__ID__ .pd-steps li.is-done .pd-done-mark { display: inline; }
+    #__ID__ .pd-steps li.is-done .pd-num { display: none; }
+    #__ID__ .pd-card { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.75);
+                       transition: opacity 200ms ease, transform 200ms ease; }
+    #__ID__ .pd-card.is-changing { opacity: 0; transform: translateX(8px); }
+    #__ID__ .pd-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+                            gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-rows { display: grid; grid-template-columns: max-content 1fr; margin: 0;
+                       gap: calc(var(--font-size-base) * 0.5) calc(var(--font-size-base) * 1); }
+    #__ID__ .pd-rows dt { color: var(--muted-foreground); }
+    #__ID__ .pd-rows dd { margin: 0; }
+    #__ID__ .pd-say { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 0.5); }
+    #__ID__ .pd-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr));
                         gap: calc(var(--font-size-base) * 0.5); }
     #__ID__ .pd-strip > div { display: flex; flex-direction: column; }
-    #__ID__ .pd-example { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.5); }
-    #__ID__ .pd-ex-row { display: grid; grid-template-columns: minmax(12em, 19em) 1fr auto; align-items: center;
-                         gap: calc(var(--font-size-base) * 0.75); }
-    #__ID__ .pd-ex-track { height: 0.9em; border-radius: 999px; background: var(--muted); overflow: hidden; }
-    #__ID__ .pd-ex-bar { display: block; height: 100%; width: 100%; border-radius: 999px; transform-origin: left;
-                         transform: scaleX(var(--share)); transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1); }
-    #__ID__ .pd-ex-bar.is-start { transform: scaleX(0); }
-    #__ID__ .pd-ex-in { background: var(--muted-foreground); }
-    #__ID__ .pd-ex-out { background: var(--muted-foreground); opacity: 0.5; }
-    #__ID__ .pd-ex-net { background: var(--foreground); }
-    #__ID__ .pd-ex-amount { min-width: 5.5em; text-align: end; }
-    #__ID__ .pd-facts { display: grid; grid-template-columns: max-content 1fr; margin: 0;
-                        gap: calc(var(--font-size-base) * 0.35) calc(var(--font-size-base) * 1); }
-    #__ID__ .pd-facts dt { color: var(--muted-foreground); }
-    #__ID__ .pd-facts dd { margin: 0; }
-    @media (max-width: 520px) {
-      #__ID__ .pd-ex-row { grid-template-columns: 1fr auto; }
-      #__ID__ .pd-ex-row > span:first-child { grid-column: 1 / -1; }
-      #__ID__ .pd-facts { grid-template-columns: 1fr; }
-      #__ID__ .pd-facts dd { margin-block-end: calc(var(--font-size-base) * 0.35); }
-    }
     #__ID__ [hidden] { display: none !important; }
+    @media (max-width: 520px) {
+      #__ID__ .pd-rows { grid-template-columns: 1fr; }
+      #__ID__ .pd-sum { flex-direction: column; }
+      #__ID__ .pd-sum .card { flex: none; }
+      #__ID__ .pd-rows dd { margin-block-end: calc(var(--font-size-base) * 0.25); }
+    }
     @media (prefers-reduced-motion: reduce) {
-      #__ID__ .pd-detail { transition: none; }
-      #__ID__ .pd-flow li.is-current .pd-node-body { transform: none; }
-      #__ID__ .pd-ex-bar { transition: none; }
+      #__ID__ .pd-card, #__ID__ .pd-circle { transition: none; }
+      #__ID__ .pd-steps li.is-current .pd-circle { transform: none; }
     }
   </style>
+
   <div class="pd-head">
     <h2>__TITLE__</h2>
     <p class="text-muted">__SUBTITLE__</p>
   </div>
-  __EXAMPLE__
-  <hr>
-  <div class="pd-legend text-small" aria-label="Who does each step">
-    <span class="pd-key"><span class="pd-dot pd-ai"></span>AI Accounting</span>
-    <span class="pd-key"><span class="pd-dot pd-you"></span>You</span>
-    <span class="pd-key"><span class="pd-dot pd-lodge"></span>You or your agent, with the ATO</span>
+
+  <div class="pd-block" aria-label="How the money works">
+    <h3>How the money works</h3>
+    <p class="text-muted">__CAPTION__</p>
+    <div class="pd-sum">__SUM__</div>
   </div>
-  <ol class="pd-flow" aria-label="Steps">
-    __NODES__
-  </ol>
-  <div class="progress" role="progressbar" aria-label="Step progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-    <div class="progress-bar" data-progress style="width:0%"></div>
+
+  <div class="card pd-shortcut">
+    <div class="pd-say">
+      <span><strong>Easiest:</strong> say <code>__SHORTCUT__</code> and AI Accounting does the steps in order, stopping only when it needs you.</span>
+      <button type="button" class="btn btn-primary" data-send="__SHORTCUT__">Send</button>
+    </div>
   </div>
-  <div class="pd-detail" data-detail aria-live="polite">
-    <strong data-detail-title></strong>
-    <dl class="pd-facts">
-      <dt>What happens</dt><dd data-f="what"></dd>
-      <dt>Why it matters</dt><dd data-f="why"></dd>
+
+  <div class="pd-block">
+    <h3>Or go step by step</h3>
+    <ol class="pd-steps" aria-label="Steps">
+      __NODES__
+    </ol>
+  </div>
+
+  <div class="card pd-card" data-card aria-live="polite">
+    <div class="pd-card-head">
+      <strong data-card-title></strong>
+      <span class="viz-badge" data-card-who></span>
+    </div>
+    <dl class="pd-rows">
+      <dt>AI Accounting does</dt><dd data-f="ai"></dd>
+      <dt>You do</dt><dd data-f="you"></dd>
       <dt>You need</dt><dd data-f="need"></dd>
-      <dt>You get</dt><dd data-f="get"></dd>
-      <dt>Your part</dt><dd data-f="part"></dd>
+      <dt>Say this</dt>
+      <dd class="pd-say"><code data-card-say></code><span class="text-muted" data-card-nosay>Nothing to type: this step is done on the ATO side.</span><button type="button" class="btn" data-send-step>Send</button></dd>
     </dl>
   </div>
+
   <div class="viz-controls">
     <button type="button" class="btn" data-prev>Back</button>
-    <button type="button" class="btn" data-play>Play</button>
-    <button type="button" class="btn" data-next>Next</button>
-    <button type="button" class="btn btn-primary" data-start>__START_LABEL__</button>
+    <button type="button" class="btn" data-next>Next step</button>
   </div>
+
   <label class="form-label" data-fallback hidden>
     Copy this into the chat
     <textarea class="form-control" readonly rows="1"></textarea>
   </label>
+
   __STRIP__
+
   <script>
     (() => {
       const root = document.getElementById("__ID__");
-      const items = [...root.querySelectorAll(".pd-flow li")];
+      const items = [...root.querySelectorAll(".pd-steps li")];
       const nodes = items.map(item => item.querySelector("button"));
-      const detail = root.querySelector("[data-detail]");
-      const title = root.querySelector("[data-detail-title]");
-      const facts = [...root.querySelectorAll("[data-f]")];
-      const bars = [...root.querySelectorAll(".pd-ex-bar")];
-      const bar = root.querySelector("[data-progress]");
-      const meter = bar.parentElement;
-      const play = root.querySelector("[data-play]");
+      const card = root.querySelector("[data-card]");
+      const title = root.querySelector("[data-card-title]");
+      const who = root.querySelector("[data-card-who]");
+      const facts = [...root.querySelectorAll("[data-card] [data-f]")];
+      const say = root.querySelector("[data-card-say]");
+      const sendStep = root.querySelector("[data-send-step]");
+      const noSay = root.querySelector("[data-card-nosay]");
+      const prev = root.querySelector("[data-prev]");
+      const next = root.querySelector("[data-next]");
       const fallback = root.querySelector("[data-fallback]");
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const STEP_MS = 5000;
       let current = 0;
-      let timer = null;
 
+      async function send(prompt) {
+        try {
+          await window.openai.sendFollowUpMessage({ prompt, title: prompt });
+        } catch {
+          fallback.querySelector("textarea").value = prompt;
+          fallback.hidden = false;
+        }
+      }
+      function fill() {
+        const node = nodes[current];
+        title.textContent = "Step " + (current + 1) + " of " + nodes.length + ": " + node.dataset.label;
+        who.textContent = node.dataset.who;
+        facts.forEach(fact => { fact.textContent = node.dataset[fact.dataset.f]; });
+        const text = node.dataset.say || "";
+        say.textContent = text;
+        say.hidden = !text;
+        sendStep.hidden = !text;
+        noSay.hidden = Boolean(text);
+        card.classList.remove("is-changing");
+      }
       function show(index) {
         current = Math.max(0, Math.min(index, nodes.length - 1));
         items.forEach((item, i) => {
           item.classList.toggle("is-done", i < current);
           item.classList.toggle("is-current", i === current);
-          nodes[i].setAttribute("aria-pressed", i === current ? "true" : "false");
+          nodes[i].setAttribute("aria-current", i === current ? "step" : "false");
         });
-        const node = nodes[current];
-        const fill = () => {
-          title.textContent = "Step " + (current + 1) + " · " + node.dataset.label + " · " + node.dataset.who;
-          facts.forEach(fact => { fact.textContent = node.dataset[fact.dataset.f]; });
-          detail.classList.remove("is-changing");
-        };
-        if (still) { fill(); } else { detail.classList.add("is-changing"); setTimeout(fill, 150); }
-        const percent = Math.round(((current + 1) / nodes.length) * 100);
-        bar.style.width = percent + "%";
-        meter.setAttribute("aria-valuenow", String(percent));
+        prev.disabled = current === 0;
+        next.disabled = current === nodes.length - 1;
+        fallback.hidden = true;
+        if (still) { fill(); } else { card.classList.add("is-changing"); setTimeout(fill, 140); }
       }
-      function stop() {
-        clearInterval(timer);
-        timer = null;
-        play.textContent = current === nodes.length - 1 ? "Replay" : "Play";
-      }
-      function start() {
-        if (current === nodes.length - 1) show(0);
-        play.textContent = "Pause";
-        timer = setInterval(() => {
-          if (current >= nodes.length - 1) { stop(); return; }
-          show(current + 1);
-          if (current === nodes.length - 1) stop();
-        }, STEP_MS);
-      }
-      nodes.forEach((node, i) => node.addEventListener("click", () => { stop(); show(i); }));
-      root.querySelector("[data-prev]").addEventListener("click", () => { stop(); show(current - 1); });
-      root.querySelector("[data-next]").addEventListener("click", () => { stop(); show(current + 1); });
-      play.addEventListener("click", () => { if (timer) stop(); else start(); });
-      root.querySelector("[data-start]").addEventListener("click", async () => {
-        const prompt = "__START_PROMPT__";
-        try {
-          await window.openai.sendFollowUpMessage({ prompt, title: "__START_LABEL__" });
-        } catch {
-          fallback.querySelector("textarea").value = prompt;
-          fallback.hidden = false;
-        }
-      });
-      if (!still) {
-        bars.forEach(bar => bar.classList.add("is-start"));
-        requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(bar => bar.classList.remove("is-start"))));
-      }
-      show(0);
-      if (!still) start();
+      nodes.forEach((node, i) => node.addEventListener("click", () => show(i)));
+      prev.addEventListener("click", () => show(current - 1));
+      next.addEventListener("click", () => show(current + 1));
+      sendStep.addEventListener("click", () => send(nodes[current].dataset.say));
+      root.querySelector("[data-send]").addEventListener("click", event => send(event.currentTarget.dataset.send));
+      show(__FIRST__);
     })();
   </script>
 </section>

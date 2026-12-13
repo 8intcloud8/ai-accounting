@@ -27,15 +27,15 @@ If the business is not registered for GST and pays no wages, it usually has no B
 
 ## How to explain
 
-Show the process as an animated diagram, not a wall of text. The diagram has a worked example (BAS: GST on sales minus GST on purchases; tax return: income minus expenses equals profit), every step with what happens, why it matters, what you need, what you get and your part, who does each step, and the due dates.
+Show the process as a step-by-step walkthrough, not a wall of text. It has the one sum the process comes down to (BAS: GST charged − GST paid = amount to pay; tax return: income − expenses = profit), a shortcut that runs everything ("Manage my BAS" / "Manage my tax return"), and each step with what AI Accounting does, what the user does, what they need and the exact words to type, with a Send button. Due dates are at the bottom.
 
-1. Build the diagram: `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax --entity sole-trader|company [--employees] [--set-up] --out <visualization folder>/<bas-process or tax-process>.html`. Read and follow the built-in Visualize skill's file rules for the visualization folder. Add `--employees` when the business pays wages, and `--set-up` when an accounting folder already exists (its button then starts the BAS or return instead of setup). Do not edit the fragment.
+1. Build the diagram: `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax --entity sole-trader|company [--employees] [--set-up] --out <visualization folder>/<bas-process or tax-process>.html`. Read and follow the built-in Visualize skill's file rules for the visualization folder. Add `--employees` when the business pays wages, and `--set-up` when an accounting folder already exists (the walkthrough then opens on the step after setup). Do not edit the fragment.
 2. Reply in this order, and nothing more:
    - The big picture in at most three short sentences: what it is, why it matters, how often. Plain words; explain any term the first time (for example "GST credits: the GST you paid on business purchases, which you get back").
    - The Visualize content reference for the file, on its own line.
-   - The command's `chat_steps` exactly as returned (so the steps show even if the diagram can't). Never write your own list, summary or numbered explanation of the steps: the diagram and `chat_steps` already explain each step (what happens, why, what you need, what you get, your part) and the worked GST or profit example.
+   - The command's `chat_steps` exactly as returned (so the steps show even if the diagram can't). Never write your own list, summary or numbered explanation of the steps: the walkthrough and `chat_steps` already give each step, what the user does and the words to type.
    - The due date for the user's next period, in one line.
-   - One next action, for example "Ready? Click **Start step 1** or say **Set up my accounting**."
+   - One next action: the shortcut, for example "Easiest: say **Manage my BAS** and I'll do the steps in order." If no accounting folder exists yet, say **Set up my accounting** first.
 3. Never mention Visualize, scripts or files to the user.
 4. When the user asks about one step, explain only that step: what, why, what they need, and an example with made-up round numbers clearly labelled as an example. When they ask what a word means, answer from "Words you'll see" in the guide, one line per word.
 
