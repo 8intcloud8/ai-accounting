@@ -1,6 +1,6 @@
 ---
 name: explain-process
-description: "Explain to a complete beginner how a BAS or a tax return works with an animated step-by-step diagram: what it is, who needs it, what to collect, what AI Accounting does at each step, what the user or their accountant does, and when it is due. Use when the user asks how BAS or tax returns work, what they need to do, where to start, or says they are new to this. To actually do the work, use manage-accounting."
+description: "Explain to a complete beginner how a BAS or a tax return works with an animated step-by-step diagram: what it is, who needs it, what to collect, what AI Accounting does at each step, what the user or their accountant does, and when it is due. Use whenever the user asks about the process or the steps, even if an accounting folder is already set up: \"what is the process to do the BAS?\", \"how do I do my BAS / tax return?\", \"what are the steps?\", \"walk me through it\", \"where do I start?\", or says they are new. Answer these with this skill's diagram, never with a paragraph. To actually do the work, use manage-accounting."
 ---
 
 ## Tell the user which skill is running
