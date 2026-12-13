@@ -27,13 +27,13 @@ If the business is not registered for GST and pays no wages, it usually has no B
 
 ## How to explain
 
-Show the process as an animated diagram, not a wall of text.
+Show the process as an animated diagram, not a wall of text. The diagram has a worked example (BAS: GST on sales minus GST on purchases; tax return: income minus expenses equals profit), every step with what happens, why it matters, what you need, what you get and your part, who does each step, and the due dates.
 
 1. Build the diagram: `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax --entity sole-trader|company [--employees] [--set-up] --out <visualization folder>/<bas-process or tax-process>.html`. Read and follow the built-in Visualize skill's file rules for the visualization folder. Add `--employees` when the business pays wages, and `--set-up` when an accounting folder already exists (its button then starts the BAS or return instead of setup). Do not edit the fragment.
 2. Reply in this order, and nothing more:
    - The big picture in at most three short sentences: what it is, why it matters, how often. Plain words; explain any term the first time (for example "GST credits: the GST you paid on business purchases, which you get back").
    - The Visualize content reference for the file, on its own line.
-   - The command's `chat_steps` exactly as returned (so the steps show even if the diagram can't).
+   - The command's `chat_steps` exactly as returned (so the steps show even if the diagram can't). Never write your own list, summary or numbered explanation of the steps: the diagram and `chat_steps` already explain each step (what happens, why, what you need, what you get, your part) and the worked GST or profit example.
    - The due date for the user's next period, in one line.
    - One next action, for example "Ready? Click **Start step 1** or say **Set up my accounting**."
 3. Never mention Visualize, scripts or files to the user.
