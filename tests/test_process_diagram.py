@@ -73,7 +73,7 @@ class ProcessDiagramTests(unittest.TestCase):
         self.assertIn("show(1);", pd.build("bas", "sole-trader", False, set_up=True)[0])
         self.assertIn("show(0);", pd.build("bas", "sole-trader", False)[0])
 
-    def test_command_writes_file_and_prints_chat_steps(self):
+    def test_command_writes_file_and_prints_only_the_path(self):
         with tempfile.TemporaryDirectory() as temp:
             out = Path(temp) / "Café folder" / "bas-process.html"
             result = subprocess.run([sys.executable, str(ROOT / "scripts/guide/process_diagram.py"),
@@ -81,7 +81,7 @@ class ProcessDiagramTests(unittest.TestCase):
                                     capture_output=True, text=True, encoding="utf-8", check=True)
             data = json.loads(result.stdout)
             self.assertTrue(out.is_file())
-            self.assertIn("| 1 | **Set up** | Answer 3 questions. | Set up my accounting |", data["chat_steps"])
+            self.assertEqual(list(data), ["path"])
             self.assertIn("Due 28 February", out.read_text(encoding="utf-8"))
 
 

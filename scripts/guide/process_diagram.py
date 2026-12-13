@@ -1,7 +1,6 @@
 """Step-by-step walkthrough of the BAS or tax return process, for beginners.
 
-Writes an inline Visualize fragment and prints JSON with the file path and a chat
-table of the same steps (shown in chat as well, in case the walkthrough can't render).
+Writes an inline Visualize fragment and prints JSON with the file path.
 """
 
 import argparse
@@ -96,11 +95,11 @@ def main(argv=None):
     parser.add_argument("--set-up", action="store_true", help="an accounting folder already exists")
     parser.add_argument("--out", required=True, type=Path, help="absolute path of the .html fragment to write")
     args = parser.parse_args(argv)
-    fragment, table = build(args.kind, args.entity, args.employees, args.set_up)
+    fragment, _ = build(args.kind, args.entity, args.employees, args.set_up)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(fragment, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
-    print(json.dumps({"path": str(args.out.resolve()), "chat_steps": table}, ensure_ascii=False))
+    print(json.dumps({"path": str(args.out.resolve())}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
