@@ -28,6 +28,23 @@ class ProcessDiagramTests(unittest.TestCase):
                 self.assertEqual(steps, table.count("\n") - 1)
                 self.assertIn("prefers-reduced-motion", fragment)
 
+    def test_each_step_explains_what_why_need_get_and_your_part(self):
+        for kind, entity, employees in VARIANTS:
+            steps = (pd.bas_steps(entity, employees) if kind == "bas" else pd.tax_steps(entity))
+            for s in steps:
+                for field in ("what", "why", "need", "get", "part"):
+                    self.assertTrue(s[field].strip(), f"{kind} {s['label']} has no {field}")
+            fragment = pd.build(kind, entity, employees)[0]
+            for label in ("What happens", "Why it matters", "You need", "You get", "Your part"):
+                self.assertIn(f"<dt>{label}</dt>", fragment)
+            self.assertIn('aria-label="Worked example"', fragment)
+
+    def test_bas_example_adds_up(self):
+        (_, gst_sales, _), (_, gst_buys, _), (_, net, _) = pd.BAS_EXAMPLE["rows"]
+        self.assertEqual((gst_sales, gst_buys, net), (11000 // 11, 3300 // 11, gst_sales - gst_buys))
+        (_, income, _), (_, costs, _), (_, profit, _) = pd.TAX_EXAMPLE["rows"]
+        self.assertEqual(profit, income - costs)
+
     def test_wages_step_only_with_employees(self):
         self.assertNotIn("Wages", pd.build("bas", "company", False)[1])
         self.assertIn("W2", pd.build("bas", "company", True)[1])
@@ -41,7 +58,7 @@ class ProcessDiagramTests(unittest.TestCase):
     def test_lodging_is_left_to_the_user(self):
         for kind, entity, _ in VARIANTS:
             table = pd.build(kind, entity, False)[1]
-            self.assertIn("| You or your agent |", table)
+            self.assertIn("AI Accounting never lodges", table)
 
     def test_start_button_matches_setup_state(self):
         self.assertIn("Set up my accounting", pd.build("bas", "sole-trader", False)[0])
@@ -55,7 +72,7 @@ class ProcessDiagramTests(unittest.TestCase):
                                     capture_output=True, text=True, encoding="utf-8", check=True)
             data = json.loads(result.stdout)
             self.assertTrue(out.is_file())
-            self.assertIn("| 1 | Set up", data["chat_steps"])
+            self.assertIn("| 1 | **Set up** |", data["chat_steps"])
             self.assertIn("Due 28 February", out.read_text(encoding="utf-8"))
 
 

@@ -221,6 +221,7 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         self.assertIn("references/process-guide.md", text)
         self.assertIn("scripts/guide/process_diagram.py", text)
         self.assertIn("`chat_steps` exactly as returned", text)
+        self.assertIn("Never write your own list", text)
         self.assertIn("never lodges or pays", text)
         self.assertTrue((skill / "agents/openai.yaml").is_file())
         for heading in ("## BAS (Business Activity Statement)", "## Tax return", "## Words you'll see"):
