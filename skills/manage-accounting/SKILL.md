@@ -1,6 +1,6 @@
 ---
 name: manage-accounting
-description: "Run a whole BAS quarter or tax year from start to finish, calling the other skills in order and stopping only when the user is needed. Use when the user says \"manage my BAS\" or \"manage my tax return\", or asks to start, continue or check progress on a BAS or tax return. Also handles reports, remembered decisions, recoding, period locks and sending the books to Xero. For a single task, use that task's own skill."
+description: "Run a whole BAS quarter or tax year from start to finish, calling the other skills in order and stopping only when the user is needed. Use when the user says \"manage my BAS\" or \"manage my tax return\", or asks to start, continue or check progress on a BAS or tax return. Also handles reports, remembered decisions, recoding, period locks and sending the books to Xero. For a single task, use that task's own skill. A question about the process or its steps (\"what is the process to do the BAS?\", \"how do I do my tax return?\") goes to explain-process."
 ---
 
 ## Tell the user which skill is running
@@ -12,6 +12,7 @@ After loading these instructions and before doing this work, say in chat: “I�
 - “Manage BAS” and “manage my BAS” start or resume BAS preparation.
 - “Manage tax return” and “manage my tax return” start or resume the annual tax-return workflow. Skip BAS-only stages and commands.
 - Treat these phrases as requests to work. Use the active workspace and period when they are known. Ask only for missing information needed to start.
+- A question about the process itself ("what is the process to do the BAS?", "what are the steps?", "how does it work?") is not a request to work: load the explain-process skill and follow it (add `--set-up` because a workspace exists). Never answer it in a paragraph. Afterwards, offer to continue with the period's work.
 - A request for a single task, such as “extract my bank statements” or “review invoices,” uses the corresponding specialist skill directly. Run the full workflow only when the user asks for it.
 
 ## How to work (default)

@@ -226,6 +226,18 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         for heading in ("## BAS (Business Activity Statement)", "## Tax return", "## Words you'll see"):
             self.assertIn(heading, guide)
 
+    def test_process_questions_route_to_the_diagram(self):
+        import yaml
+        def desc(name):
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            return yaml.safe_load(text.split("---")[1])["description"]
+        self.assertIn("what is the process to do the BAS?", desc("explain-process"))
+        self.assertIn("even if an accounting folder is already set up", desc("explain-process"))
+        self.assertIn("goes to explain-process", desc("manage-accounting"))
+        self.assertIn("go to explain-process", desc("ato-docs"))
+        manage = (ROOT / "skills/manage-accounting/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("load the explain-process skill and follow it", manage)
+
     def test_data_skills_answer_with_a_problem_table(self):
         data_skills = ["allocate-running-costs", "classify-transactions", "extract-bankstatements",
                        "extract-invoices", "manage-accounting", "match-payments", "prepare-bas",
