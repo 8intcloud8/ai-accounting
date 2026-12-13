@@ -223,6 +223,8 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         self.assertIn("`chat_steps` exactly as returned", text)
         self.assertIn("Never write your own list", text)
         self.assertIn("never lodges or pays", text)
+        self.assertIn("never mention a business name", text)
+        self.assertNotIn("case memory (`", text)
         self.assertTrue((skill / "agents/openai.yaml").is_file())
         for heading in ("## BAS (Business Activity Statement)", "## Tax return", "## Words you'll see"):
             self.assertIn(heading, guide)

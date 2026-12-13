@@ -6,7 +6,9 @@ the explain-process skill before it states them in chat.
 """
 
 ATO_LOGIN = {"sole-trader": "myGov (linked to the ATO), or a registered tax or BAS agent",
-             "company": "ATO Online services for business, or a registered tax or BAS agent"}
+             "company": "ATO Online services for business, or a registered tax or BAS agent",
+             "any": "myGov (sole traders) or ATO Online services for business (companies), "
+                    "or a registered tax or BAS agent"}
 
 WHO = {"ai": "AI Accounting", "ai_you": "AI Accounting + your OK", "you": "You"}
 
@@ -77,7 +79,13 @@ def bas_steps(entity, employees):
 
 
 def tax_steps(entity):
-    sole = entity == "sole-trader"
+    lodge_do = {"sole-trader": "Put the business figures in your own tax return (business schedule) and lodge it.",
+                "company": "Lodge the company tax return.",
+                "any": "Sole trader: put the business figures in your own tax return (business schedule). "
+                       "Company: lodge the company tax return."}[entity]
+    lodge_need = {"sole-trader": "myTax in myGov, or a registered tax agent.",
+                  "company": "A registered tax agent, or ATO Online services for business.",
+                  "any": "myTax in myGov (sole traders), or a registered tax agent."}[entity]
     return [
         step("Finish the year", "Year", "ai_you", "book-open",
              "Sorts every transaction from 1 July to 30 June, the same way as for a BAS.",
@@ -96,11 +104,7 @@ def tax_steps(entity):
              "Prepare my tax workpaper", "prepare-tax-report"),
         step("Lodge the return", "Lodge", "you", "send",
              "Nothing. AI Accounting never lodges.",
-             ("Put the business figures in your own tax return (business schedule) and lodge it."
-              if sole else "Lodge the company tax return."),
-             ("myTax in myGov, or a registered tax agent." if sole
-              else "A registered tax agent, or ATO Online services for business."),
-             None),
+             lodge_do, lodge_need, None),
         step("Pay or get a refund", "Pay", "you", "wallet",
              "Nothing.",
              "Pay the tax on your notice of assessment by its due date, or receive the refund.",
@@ -127,6 +131,7 @@ BAS_DATES = (("July–September", "Due 28 October"), ("October–December", "Due
 
 
 def tax_dates(entity):
-    due = ("31 October if you lodge yourself; later with a registered tax agent"
-           if entity == "sole-trader" else "Depends on the company: ask the ATO or your agent")
+    due = {"sole-trader": "31 October if you lodge yourself; later with a registered tax agent",
+           "company": "Depends on the company: ask the ATO or your agent",
+           "any": "Sole trader lodging yourself: 31 October. With a tax agent, or a company: later dates apply"}[entity]
     return (("Financial year", "1 July – 30 June"), ("Return due", due), ("Records", "Keep 5 years"))
