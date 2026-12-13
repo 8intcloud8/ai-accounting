@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.guide import process_diagram as pd
 
 VARIANTS = [(kind, entity, employees) for kind in ("bas", "tax")
-            for entity in ("sole-trader", "company") for employees in (False, True)]
+            for entity in ("any", "sole-trader", "company") for employees in (False, True)]
 
 
 def steps_of(kind, entity, employees):
@@ -66,9 +66,10 @@ class ProcessDiagramTests(unittest.TestCase):
             self.assertIn("never lodges", last_ai["ai"])
             self.assertIsNone(last_ai["say"])
 
-    def test_shortcut_and_first_step(self):
-        self.assertIn('data-send="Manage my BAS"', pd.build("bas", "sole-trader", False)[0])
-        self.assertIn('data-send="Manage my tax return"', pd.build("tax", "sole-trader", False)[0])
+    def test_no_shortcut_box_and_generic_by_default(self):
+        fragment = pd.build("bas", "any", False)[0]
+        self.assertNotIn("Easiest", fragment)
+        self.assertIn("for a GST-registered business", fragment)
         self.assertIn("show(1);", pd.build("bas", "sole-trader", False, set_up=True)[0])
         self.assertIn("show(0);", pd.build("bas", "sole-trader", False)[0])
 

@@ -61,15 +61,8 @@
     <div class="pd-sum">__SUM__</div>
   </div>
 
-  <div class="card pd-shortcut">
-    <div class="pd-say">
-      <span><strong>Easiest:</strong> say <code>__SHORTCUT__</code> and AI Accounting does the steps in order, stopping only when it needs you.</span>
-      <button type="button" class="btn btn-primary" data-send="__SHORTCUT__">Send</button>
-    </div>
-  </div>
-
   <div class="pd-block">
-    <h3>Or go step by step</h3>
+    <h3>Step by step</h3>
     <ol class="pd-steps" aria-label="Steps">
       __NODES__
     </ol>
@@ -155,7 +148,6 @@
       prev.addEventListener("click", () => show(current - 1));
       next.addEventListener("click", () => show(current + 1));
       sendStep.addEventListener("click", () => send(nodes[current].dataset.say));
-      root.querySelector("[data-send]").addEventListener("click", event => send(event.currentTarget.dataset.send));
       show(__FIRST__);
     })();
   </script>

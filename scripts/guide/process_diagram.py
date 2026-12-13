@@ -68,13 +68,13 @@ def build(kind, entity, employees, set_up=False):
     if entity not in ATO_LOGIN:
         raise ValueError("entity must be sole-trader or company")
     steps = bas_steps(entity, employees) if kind == "bas" else tax_steps(entity)
-    who = "sole trader" if entity == "sole-trader" else "company"
+    who = {"sole-trader": "sole trader", "company": "company", "any": "business"}[entity]
     if kind == "bas":
         title, subtitle = "How to do your BAS", f"Every quarter, for a GST-registered {who}"
-        total, dates, shortcut = BAS_SUM, dates_html(BAS_DATES, "Due dates"), "Manage my BAS"
+        total, dates = BAS_SUM, dates_html(BAS_DATES, "Due dates")
     else:
         title, subtitle = "How to do your tax return", f"Once a year, for a {who}"
-        total, dates, shortcut = TAX_SUM, dates_html(tax_dates(entity), "Key dates"), "Manage my tax return"
+        total, dates = TAX_SUM, dates_html(tax_dates(entity), "Key dates")
     first = 1 if set_up and kind == "bas" else 0  # already set up: open on the step after Set up
     fragment = (TEMPLATE.read_text(encoding="utf-8")
                 .replace("__ID__", f"process-{kind}-{secrets.token_hex(4)}")
@@ -82,7 +82,6 @@ def build(kind, entity, employees, set_up=False):
                 .replace("__SUBTITLE__", html.escape(subtitle))
                 .replace("__CAPTION__", html.escape(total["caption"]))
                 .replace("__SUM__", sum_html(total))
-                .replace("__SHORTCUT__", html.escape(shortcut))
                 .replace("__FIRST__", str(first))
                 .replace("__NODES__", "\n      ".join(node_html(i, s) for i, s in enumerate(steps, 1)))
                 .replace("__STRIP__", dates))
@@ -92,7 +91,7 @@ def build(kind, entity, employees, set_up=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kind", required=True, choices=("bas", "tax"))
-    parser.add_argument("--entity", default="sole-trader", choices=tuple(ATO_LOGIN))
+    parser.add_argument("--entity", default="any", choices=tuple(ATO_LOGIN))
     parser.add_argument("--employees", action="store_true")
     parser.add_argument("--set-up", action="store_true", help="an accounting folder already exists")
     parser.add_argument("--out", required=True, type=Path, help="absolute path of the .html fragment to write")
