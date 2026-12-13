@@ -1,7 +1,7 @@
-"""Animated step-by-step diagram of the BAS or tax return process, for beginners.
+"""Step-by-step walkthrough of the BAS or tax return process, for beginners.
 
 Writes an inline Visualize fragment and prints JSON with the file path and a chat
-table of the same steps (shown in chat as well, in case the diagram can't render).
+table of the same steps (shown in chat as well, in case the walkthrough can't render).
 """
 
 import argparse
@@ -14,41 +14,35 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))  # plugin root holds the `scripts` package
 
-from scripts.guide.process_steps import (ATO_LOGIN, BAS_DATES, BAS_EXAMPLE, SKILL_OF,  # noqa: E402,F401
-                                         TAX_EXAMPLE, bas_steps, tax_dates, tax_steps)
+from scripts.guide.process_steps import (ATO_LOGIN, BAS_DATES, BAS_SUM, SKILL_OF, TAX_SUM,  # noqa: E402,F401
+                                         WHO, bas_steps, tax_dates, tax_steps)
 
 TEMPLATE = ROOT / "assets" / "process-diagram.html"
-
-WHO = {"ai": "AI Accounting", "ai_you": "AI Accounting, then you approve", "you": "You",
-       "lodge": "You or your agent"}
-DOT = {"ai": ("pd-ai",), "ai_you": ("pd-ai", "pd-you"), "you": ("pd-you",), "lodge": ("pd-lodge",)}
-FIELDS = ("what", "why", "need", "get", "part")
+FIELDS = ("ai", "you", "need")
 
 
 def attr(value):
     return html.escape(value, quote=True)
 
 
-def node_html(number, s, last):
-    dots = "".join(f'<span class="pd-dot {c}"></span>' for c in DOT[s["who"]])
-    arrow = "" if last else '<i data-lucide="chevron-right" class="pd-arrow" aria-hidden="true"></i>'
+def node_html(number, s):
     data = " ".join(f'data-{f}="{attr(s[f])}"' for f in FIELDS)
-    return (f'<li><button type="button" class="btn" aria-pressed="false" '
-            f'data-label="{attr(s["label"])}" data-who="{attr(WHO[s["who"]])}" {data}>'
-            f'<span class="pd-node-body">{dots}'
-            f'<i data-lucide="{attr(s["icon"])}" aria-hidden="true"></i>'
-            f'<span class="pd-num">{number}</span> {html.escape(s["label"])}</span></button>{arrow}</li>')
+    say = f' data-say="{attr(s["say"])}"' if s["say"] else ""
+    return (f'<li><button type="button" class="cursor-interaction" aria-current="false" '
+            f'data-label="{attr(s["label"])}" data-who="{attr(WHO[s["who"]])}" {data}{say}>'
+            f'<span class="pd-circle"><span class="pd-num tabular-nums">{number}</span>'
+            f'<span class="pd-done-mark" aria-hidden="true">✓</span></span>'
+            f'<span class="pd-short text-small">{html.escape(s["short"])}</span></button></li>')
 
 
-def example_html(example):
-    top = max(amount for _, amount, _ in example["rows"])
-    rows = "".join(
-        f'<div class="pd-ex-row"><span>{html.escape(label)}</span>'
-        f'<span class="pd-ex-track"><span class="pd-ex-bar pd-ex-{kind}" style="--share:{amount / top:.3f}"></span></span>'
-        f'<span class="tabular-nums pd-ex-amount">${amount:,}</span></div>'
-        for label, amount, kind in example["rows"])
-    return (f'<div class="pd-example" aria-label="Worked example">'
-            f'<span class="text-muted">{html.escape(example["caption"])}</span>{rows}</div>')
+def sum_html(total):
+    (a, x), (b, y), (c, z) = total["terms"]
+    op1, op2 = total["ops"]
+    card = lambda label, amount, extra="": (
+        f'<div class="card viz-stat{extra}"><span class="text-muted">{html.escape(label)}</span>'
+        f'<span class="viz-stat-value tabular-nums">${amount:,}</span></div>')
+    return (card(a, x) + f'<span class="pd-op" aria-hidden="true">{op1}</span>' + card(b, y)
+            + f'<span class="pd-op" aria-hidden="true">{op2}</span>' + card(c, z, " pd-total"))
 
 
 def dates_html(dates, label):
@@ -62,8 +56,8 @@ def cell(text):
 
 
 def chat_steps(steps):
-    lines = ["| # | Step | What happens | Your part |", "|---:|---|---|---|"]
-    lines += [f"| {i} | **{s['label']}** | {cell(s['what'])} | {cell(s['part'])} |"
+    lines = ["| # | Step | You do | Say this |", "|---:|---|---|---|"]
+    lines += [f"| {i} | **{s['label']}** | {cell(s['you'])} | {cell(s['say']) if s['say'] else '—'} |"
               for i, s in enumerate(steps, 1)]
     return "\n".join(lines)
 
@@ -76,26 +70,22 @@ def build(kind, entity, employees, set_up=False):
     steps = bas_steps(entity, employees) if kind == "bas" else tax_steps(entity)
     who = "sole trader" if entity == "sole-trader" else "company"
     if kind == "bas":
-        title, subtitle = "How your BAS works", f"Every quarter, for a GST-registered {who}"
-        example, dates = BAS_EXAMPLE, dates_html(BAS_DATES, "Quarterly due dates")
+        title, subtitle = "How to do your BAS", f"Every quarter, for a GST-registered {who}"
+        total, dates, shortcut = BAS_SUM, dates_html(BAS_DATES, "Due dates"), "Manage my BAS"
     else:
-        title, subtitle = "How your tax return works", f"Once a year, for a {who}"
-        example, dates = TAX_EXAMPLE, dates_html(tax_dates(entity), "Key dates")
-    if set_up:
-        start_label = "Start my BAS" if kind == "bas" else "Start my tax return"
-        start_prompt = "Manage my BAS" if kind == "bas" else "Manage my tax return"
-    else:
-        start_label, start_prompt = "Start step 1", "Set up my accounting"
+        title, subtitle = "How to do your tax return", f"Once a year, for a {who}"
+        total, dates, shortcut = TAX_SUM, dates_html(tax_dates(entity), "Key dates"), "Manage my tax return"
+    first = 1 if set_up and kind == "bas" else 0  # already set up: open on the step after Set up
     fragment = (TEMPLATE.read_text(encoding="utf-8")
                 .replace("__ID__", f"process-{kind}-{secrets.token_hex(4)}")
                 .replace("__TITLE__", html.escape(title))
                 .replace("__SUBTITLE__", html.escape(subtitle))
-                .replace("__EXAMPLE__", example_html(example))
-                .replace("__NODES__", "\n    ".join(node_html(i, s, i == len(steps))
-                                                    for i, s in enumerate(steps, 1)))
-                .replace("__STRIP__", dates)
-                .replace("__START_LABEL__", html.escape(start_label))
-                .replace("__START_PROMPT__", start_prompt))
+                .replace("__CAPTION__", html.escape(total["caption"]))
+                .replace("__SUM__", sum_html(total))
+                .replace("__SHORTCUT__", html.escape(shortcut))
+                .replace("__FIRST__", str(first))
+                .replace("__NODES__", "\n      ".join(node_html(i, s) for i, s in enumerate(steps, 1)))
+                .replace("__STRIP__", dates))
     return fragment, chat_steps(steps)
 
 
