@@ -8,6 +8,7 @@ computer; nothing is lodged.
 
 | Skill | What it does |
 |---|---|
+| explain-process | Explains the BAS and tax return process for beginners |
 | setup-accounting | Computer check, accounting folder, business name and type |
 | manage-accounting | Checks missing evidence, guides the BAS or return workflow and shows the BAS view |
 | extract-bankstatements | Reads bank statements (CSV, Excel, PDF) |

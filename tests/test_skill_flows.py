@@ -4,6 +4,7 @@ path has spaces and non-English letters. On Windows the interpreter comes from t
 find_python.ps1, as the skills require there. Runs on Mac, Linux and Windows in CI."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -211,6 +212,23 @@ class SkillWindowsInstructionTests(unittest.TestCase):
                     and "Keep the plain chat text" in text):
                 missing.append(name)
         self.assertEqual(missing, [], "these skills show data but don't use Visualize")
+
+    def test_explain_process_skill_teaches_beginners(self):
+        skill = ROOT / "skills/explain-process"
+        text = (skill / "SKILL.md").read_text(encoding="utf-8")
+        guide = (skill / "references/process-guide.md").read_text(encoding="utf-8")
+        self.assertIn("name: explain-process", text)
+        self.assertIn("references/process-guide.md", text)
+        self.assertIn("| Step | What happens | What you need | Who does it |", text)
+        self.assertIn("never lodges or pays", text)
+        self.assertTrue((skill / "agents/openai.yaml").is_file())
+        for heading in ("## BAS (Business Activity Statement)", "## Tax return", "## Words you'll see"):
+            self.assertIn(heading, guide)
+        named = {n for group in re.findall(r"AI Accounting[a-z ]*\(([^)]*)\)", guide)
+                 for n in re.findall(r"[a-z]+(?:-[a-z]+)+", group)}
+        self.assertGreater(len(named), 8)
+        for name in named:
+            self.assertTrue((ROOT / "skills" / name).is_dir(), f"guide names a missing skill: {name}")
 
     def test_data_skills_answer_with_a_problem_table(self):
         data_skills = ["allocate-running-costs", "classify-transactions", "extract-bankstatements",
