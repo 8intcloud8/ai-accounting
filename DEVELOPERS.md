@@ -32,6 +32,7 @@ ai-accounting/
 
 | Skill | Role |
 |---|---|
+| explain-process | Beginner walkthrough of the BAS and tax return process |
 | setup-accounting | Workspace and business setup |
 | ato-docs | Research official ATO guidance with citations and year/entity checks |
 | setup-xero-mcp | Optional Xero OAuth setup and automatically refreshed MCP connection |

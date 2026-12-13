@@ -104,6 +104,7 @@ Codex can choose a skill from your request. To name one directly, say **Use AI A
 
 | Skill | What it does |
 | --- | --- |
+| [`explain-process`](skills/explain-process/SKILL.md) | New to this? Explains how BAS and tax returns work, step by step. |
 | [`setup-accounting`](skills/setup-accounting/SKILL.md) | Set up your accounting folder and business profile. |
 | [`manage-accounting`](skills/manage-accounting/SKILL.md) | Start or resume a BAS or tax return when you ask to “manage BAS” or “manage tax return”. |
 | [`extract-bankstatements`](skills/extract-bankstatements/SKILL.md) | Combine bank statements into a standard CSV and an Excel review workbook. |
