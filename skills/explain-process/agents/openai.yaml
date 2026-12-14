@@ -1,4 +1,4 @@
 interface:
-  display_name: "How BAS and tax returns work"
-  short_description: "Step-by-step guide for beginners: what to collect, who does what, when it's due"
-  default_prompt: "Use $explain-process to explain how BAS works. I'm new to this."
+  display_name: "Using AI Accounting for BAS and tax returns"
+  short_description: "Learn what to type, which records to add and how to review the results"
+  default_prompt: "Use $explain-process to show me how to use AI Accounting for my BAS and tax return."

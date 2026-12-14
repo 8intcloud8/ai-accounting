@@ -26,23 +26,23 @@ STATEMENT_ROWS = (("Client payment", "+5,500.00"), ("Officeworks", "−110.00"),
                   ("Telstra", "−88.00"), ("Woolworths", "−64.00"))
 
 BAS_INTRO = scene(
-    "Your sales include GST you collected for the ATO. Your purchases include GST you can claim back. "
-    "Each quarter you pay the difference.",
+    "In this GST-only example, sales include $1,000 GST and business purchases qualify for $300 in GST credits. "
+    "That leaves $700 to pay.",
     [plate("doc", "Sales", "GST you collected", [("Sold", "11,000"), ("GST in it ÷ 11", "1,000")]),
      plate("doc", "Purchases", "GST you claim back", [("Bought", "3,300"), ("GST in it ÷ 11", "300")]),
      plate("place", "ATO", "1,000 − 300", [("You pay", "700")], icon="landmark", count=True)])
 
 BAS_SCENES = {
     "Set up": scene(
-        "You ask once. AI Accounting makes a folder on your computer with a place for each kind of paper.",
-        [plate("place", "Chat", "You type", [("“Set up my accounting”", "")], icon="message-square"),
+        "Ask AI Accounting to guide you. It helps set up your business folder and asks for the records it needs.",
+        [plate("place", "Chat", "You type", [("“Help me prepare my BAS”", "")], icon="message-square"),
          plate("folder", "Your folder", "Made for you", [("bankstatements/", ""), ("invoices/", ""), ("output/", "")])]),
     "Bank statements": scene(
         "You download the quarter's statements from internet banking. AI Accounting reads every line.",
         [plate("place", "Internet banking", "Download CSV or PDF", icon="landmark"),
          plate("doc", "Statement Jul–Sep", "Every line read", STATEMENT_ROWS)]),
     "Invoices": scene(
-        "AI Accounting finds your bills in Gmail, saves them and reads the GST on each one.",
+        "AI Accounting reads your saved invoices and receipts. It can also find bills in connected Gmail.",
         [plate("place", "Gmail", "Bills and receipts found", icon="mail"),
          plate("folder", "invoices/", "Saved, GST read",
                [("Officeworks.pdf", "GST 10.00"), ("Telstra.pdf", "GST 8.00")], mark="Saved ✓")]),
@@ -53,7 +53,7 @@ BAS_SCENES = {
                [("Officeworks", "Office · GST 10"), ("Telstra", "Phone · GST 8"),
                 ("Woolworths", "Personal")], mark="Your OK ✓")]),
     "Match payments": scene(
-        "Each invoice is linked to the payment that paid it, so every GST claim has proof.",
+        "AI Accounting suggests which bank payment goes with each invoice. You check the suggested pairs.",
         [plate("doc", "Officeworks invoice", "Tax invoice", [("Total", "110.00"), ("GST", "10.00")]),
          plate("doc", "Bank line", "Paid", [("Officeworks", "−110.00")], mark="Matched ✓")],
         link="plain"),
@@ -62,7 +62,7 @@ BAS_SCENES = {
         [plate("doc", "Pay runs", "From your payroll", [("Wages paid", "20,000"), ("Tax held back", "3,000")]),
          plate("form", "BAS", "Wages boxes", [("W1 Wages", "20,000"), ("W2 Tax withheld", "3,000")], count=True)]),
     "Check balances": scene(
-        "The books must land on the same closing balance as the bank. If they do, nothing is missing.",
+        "The books must land on the same closing balance as the bank. A difference means the entries need another check.",
         [plate("form", "Check", "Worked out",
                [("Opening", "2,000.00"), ("+ Money in", "5,500.00"), ("− Money out", "262.00"),
                 ("= Closing", "7,238.00")]),
@@ -77,7 +77,7 @@ BAS_SCENES = {
         "You, or your agent, type the figures into the ATO site, lodge and pay by the due date. "
         "AI Accounting never lodges.",
         [plate("form", "BAS", "Your figures", [("1A", "1,000"), ("1B", "300"), ("To pay", "700")]),
-         plate("place", "ATO", "Lodged and paid", [("Pay by", "the 28th")], icon="landmark", mark="Lodged ✓")]),
+         plate("place", "ATO", "Lodgement receipt", [("Due date", "See your BAS")], icon="landmark", mark="Lodged ✓")]),
 }
 
 TAX_INTRO = scene(
