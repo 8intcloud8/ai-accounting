@@ -29,7 +29,7 @@ If they ask about BAS, stay with BAS. Where applicability is unclear, tell them 
 
 Build the practical product guide with `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax|both --entity any|sole-trader|company [--employees] --out <visualization folder>/accounting-guide.html`. Read and follow the Visualize skill’s file and content-reference rules. If the host cannot show it inline, link the generated guide and include the first setup prompt in chat.
 
-Introduce the guide in one sentence and show it. It teaches setup, the exact chat prompts, how to supply records, how to answer review questions, and what to do with each output. Let the reader choose when to start. For a follow-up about one step, explain that action directly.
+Introduce the guide in one sentence and show it. It is a clickable step map: each step says who does it, the exact words to type (with a Send button), what to have ready and what comes back, with the due dates underneath. Do not repeat the steps in chat as a table or list. Let the reader choose when to start. For a follow-up about one step, explain that action directly.
 
 ## Facts and sources
 
