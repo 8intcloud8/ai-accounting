@@ -13,4 +13,4 @@ if ($t -match 'how much|how many') { exit 0 }
 
 $root = if ($env:PLUGIN_ROOT) { $env:PLUGIN_ROOT } else { $env:CLAUDE_PLUGIN_ROOT }
 $skill = Join-Path $root 'skills\how-to-do-bas-or-tax-return\SKILL.md'
-Write-Output "AI Accounting: this message asks how to do a BAS or tax return, or about its steps. Use the how-to-do-bas-or-tax-return skill now: read $skill and follow it exactly (run its guide command and reply with the reply it prints). Do not write your own steps, list or lesson. Ignore this note only if the message asks to do actual work on the user's books or about a specific figure."
+Write-Output "AI Accounting: this message asks how to do a BAS or tax return, or about its steps. Use the how-to-do-bas-or-tax-return skill now: read $skill and reply with its guide text exactly as written. Do not write your own steps, list or lesson. Ignore this note only if the message asks to do actual work on the user's books or about a specific figure."

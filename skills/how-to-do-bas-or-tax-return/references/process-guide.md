@@ -38,7 +38,7 @@ Accrual: count it on the invoice date. Small businesses usually use cash.
 A registered tax or BAS agent may get later dates. Weekend or public holiday:
 the next business day.
 
-**Steps.** Shown by the diagram command (`scripts/guide/process_diagram.py`).
+**Steps.** In the skill's text guide (SKILL.md).
 
 **Key rule.** To claim GST back on a purchase over $82.50 (including GST) you need
 a tax invoice from the supplier showing their ABN and the GST.
@@ -57,7 +57,7 @@ tax agent: usually later.
 company tax. The director's salary or dividends go in the director's own return.
 Company returns are usually lodged by a tax agent; due dates vary, so check.
 
-**Steps.** Shown by the diagram command (`scripts/guide/process_diagram.py`).
+**Steps.** In the skill's text guide (SKILL.md).
 
 ## Words you'll see
 
