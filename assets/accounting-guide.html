@@ -3,14 +3,12 @@
     #__ID__ { display: flex; flex-direction: column; gap: var(--font-size-base); }
     #__ID__ [hidden] { display: none !important; }
     #__ID__ .ag-journey { display: flex; flex-direction: column; gap: var(--font-size-base); }
-    #__ID__ .ag-progress { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.35); }
 
     #__ID__ .ag-map { list-style: none; margin: 0; padding: 0; display: grid;
                       grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
     #__ID__ .ag-map li { position: relative; display: flex; justify-content: center; }
     #__ID__ .ag-map li + li::before { content: ""; position: absolute; top: 1.3em; right: 50%; width: 100%;
                                       height: 2px; background: var(--border); }
-    #__ID__ .ag-map li.is-done + li::before { background: var(--foreground); }
     #__ID__ .ag-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;
                        gap: calc(var(--font-size-base) * 0.35); background: none; border: 0; padding: 0;
                        color: var(--foreground); font: inherit; min-width: 0; max-width: 100%; }
@@ -22,10 +20,6 @@
     #__ID__ .ag-node:hover .ag-dot { transform: scale(1.08); }
     #__ID__ .ag-node[aria-current="step"] .ag-dot { background: var(--primary); color: var(--primary-foreground);
                                                     box-shadow: none; transform: scale(1.12); }
-    #__ID__ .ag-check { display: none; }
-    #__ID__ .is-done .ag-dot { background: var(--foreground); color: var(--background); box-shadow: none; }
-    #__ID__ .is-done .ag-icon { display: none; }
-    #__ID__ .is-done .ag-check { display: contents; }
     #__ID__ .ag-label { text-align: center; overflow-wrap: anywhere; }
     #__ID__ .ag-node[aria-current="step"] .ag-label { font-weight: 500; }
     #__ID__ [data-who="ai"] { --who: var(--viz-series-1); }
@@ -77,42 +71,14 @@ __BODY__
   <script>
     (() => {
       const root = document.getElementById("__ID__");
-      const saved = (window.openai && window.openai.widgetState && window.openai.widgetState.privateContent) || {};
-      const state = {};
-
-      function save() {
-        if (!window.openai || !window.openai.setWidgetState) return;
-        const done = {};
-        Object.entries(state).forEach(([kind, s]) => { done[kind] = s.doneKeys(); });
-        window.openai.setWidgetState({
-          modelContent: { stepsDone: done },
-          privateContent: Object.fromEntries(Object.entries(state).map(([k, s]) => [k, s.snapshot()])),
-        }).catch(() => {});
-      }
-
       root.querySelectorAll("[data-journey]").forEach(journey => {
-        const kind = journey.dataset.journey;
         const nodes = [...journey.querySelectorAll(".ag-node")];
-        const items = nodes.map(n => n.closest("li"));
         const panels = [...journey.querySelectorAll(".ag-panel")];
-        const done = journey.querySelector("[data-done]");
         const prev = journey.querySelector("[data-prev]");
         const next = journey.querySelector("[data-next]");
-        const bar = journey.querySelector(".progress-bar");
-        const meter = journey.querySelector(".progress");
-        const count = journey.querySelector("[data-count]");
         const fallback = journey.querySelector("[data-fallback]");
-        const prior = saved[kind] || {};
-        const finished = new Set((prior.done || []).filter(i => i >= 0 && i < nodes.length));
-        let current = Number.isInteger(prior.current) && prior.current < nodes.length ? prior.current : 0;
+        let current = 0;
 
-        function paintProgress() {
-          const pct = Math.round(finished.size / nodes.length * 100);
-          bar.style.width = pct + "%";
-          meter.setAttribute("aria-valuenow", String(pct));
-          count.textContent = finished.size + " of " + nodes.length + " steps done";
-          items.forEach((li, i) => li.classList.toggle("is-done", finished.has(i)));
-        }
         function show(index, animate) {
           current = Math.max(0, Math.min(index, nodes.length - 1));
           nodes.forEach((n, i) => n.setAttribute("aria-current", i === current ? "step" : "false"));
@@ -121,24 +87,13 @@ __BODY__
             p.classList.remove("is-entering");
           });
           if (animate) { void panels[current].offsetWidth; panels[current].classList.add("is-entering"); }
-          done.checked = finished.has(current);
           prev.disabled = current === 0;
           next.disabled = current === nodes.length - 1;
           fallback.hidden = true;
         }
-        state[kind] = {
-          doneKeys: () => [...finished].sort((a, b) => a - b).map(i => nodes[i].dataset.key),
-          snapshot: () => ({ current, done: [...finished] }),
-        };
-        nodes.forEach((n, i) => n.addEventListener("click", () => { show(i, true); save(); }));
-        prev.addEventListener("click", () => { show(current - 1, true); save(); });
-        next.addEventListener("click", () => { show(current + 1, true); save(); });
-        done.addEventListener("change", () => {
-          if (done.checked) finished.add(current); else finished.delete(current);
-          paintProgress();
-          if (done.checked && current < nodes.length - 1) show(current + 1, true);
-          save();
-        });
+        nodes.forEach((n, i) => n.addEventListener("click", () => show(i, true)));
+        prev.addEventListener("click", () => show(current - 1, true));
+        next.addEventListener("click", () => show(current + 1, true));
         journey.querySelectorAll("[data-send]").forEach(button => button.addEventListener("click", async () => {
           const prompt = button.dataset.send;
           try {
@@ -148,8 +103,7 @@ __BODY__
             fallback.hidden = false;
           }
         }));
-        paintProgress();
-        show(current, false);
+        show(0, false);
       });
     })();
   </script>

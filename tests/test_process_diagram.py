@@ -73,6 +73,11 @@ class GuideFragmentTests(unittest.TestCase):
         self.assertIn('data-send="Show my BAS"', guide)
         self.assertIn('data-send="My BAS is lodged"', guide)
 
+    def test_guide_does_not_track_progress(self):
+        guide = build("both")
+        for word in ("progress", "data-done", "steps done", "widgetState"):
+            self.assertNotIn(word, guide)
+
     def test_generic_with_no_business_details(self):
         guide = build("both")
         self.assertNotIn("Intelligent Cloud", guide)
