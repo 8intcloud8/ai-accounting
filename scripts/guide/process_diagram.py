@@ -25,8 +25,7 @@ def _node(index: int, step) -> str:
     return (f'<li><button type="button" class="ag-node cursor-interaction" data-step="{index}" '
             f'data-key="{step.key}" data-who="{step.who}" aria-current="false" '
             f'aria-label="Step {index + 1}: {escape(step.title)}">'
-            f'<span class="ag-dot"><span class="ag-icon"><i data-lucide="{step.icon}" aria-hidden="true"></i></span>'
-            f'<span class="ag-check"><i data-lucide="check" aria-hidden="true"></i></span></span>'
+            f'<span class="ag-dot"><i data-lucide="{step.icon}" aria-hidden="true"></i></span>'
             f'<span class="ag-label text-small">{escape(step.short)}</span></button></li>')
 
 
@@ -58,16 +57,11 @@ def journey(kind: str, entity: str, employees: bool) -> str:
     total = len(steps)
     legend = "".join(f'<span data-who="{who}">{escape(text)}</span>' for who, text in WHO.items())
     return (f'<div class="ag-journey" data-journey="{kind}">'
-            f'<div class="ag-progress"><span class="text-small text-muted" data-count aria-live="polite"></span>'
-            f'<div class="progress" role="progressbar" aria-label="Steps done" aria-valuenow="0" '
-            f'aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:0%"></div></div></div>'
             f'<ol class="ag-map" style="--n:{total}" aria-label="Steps">'
             + "".join(_node(i, s) for i, s in enumerate(steps)) +
             f'</ol><div class="ag-legend text-small">{legend}</div>'
             f'<div aria-live="polite">' + "".join(_panel(i, total, s) for i, s in enumerate(steps)) + '</div>'
             '<div class="viz-controls"><button type="button" class="btn" data-prev>Back</button>'
-            '<label class="form-check"><input type="checkbox" class="form-check-input" data-done>'
-            '<span class="form-check-label">I\'ve done this step</span></label>'
             '<button type="button" class="btn" data-next>Next</button></div>'
             '<label class="form-label" data-fallback hidden>Copy this into the chat'
             '<textarea class="form-control" readonly rows="1"></textarea></label>'
