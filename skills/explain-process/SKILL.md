@@ -1,11 +1,11 @@
 ---
 name: explain-process
-description: "Beginner user guide to using AI Accounting in Codex for BAS, tax return preparation, or both. Use for questions such as what is the process to do the BAS?, how do I use this for my tax return?, or how do I get started?, even if an accounting folder is already set up. When asked to actually start the books, use manage-accounting."
+description: "Shows the step-by-step guide to doing a BAS or a tax return with AI Accounting. Use it, and never answer in your own words, for ANY question about how to do a BAS or tax return or what the steps or process are, including short or misspelt ones: \"how to do my bas\", \"how do I do my BAS?\", \"what is the process to do the BAS?\", \"how do I lodge my BAS?\", \"how do I do my tax return?\", \"what are the steps?\", \"where do I start?\", \"I'm new to this\". Use it even if an accounting folder is already set up. To start the actual work (\"manage my BAS\"), use manage-accounting."
 ---
 
 ## Tell the user which skill is running
 
-After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Using AI Accounting for BAS and Tax Returns skill.” Say it once per request.
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s How to do your BAS or tax return skill.” Say it once per request.
 
 # Explain the BAS and tax return process
 
