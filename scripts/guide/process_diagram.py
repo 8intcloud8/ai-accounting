@@ -45,9 +45,9 @@ def _panel(index: int, total: int, step) -> str:
 
 def _dates(kind: str, entity: str) -> str:
     rows = BAS_DATES if kind == "bas" else TAX_DATES[entity]
-    label = "BAS due (quarterly)" if kind == "bas" else "Tax return due"
+    label = "When your BAS is due" if kind == "bas" else "When your tax return is due"
     cells = "".join(f'<span><span class="text-muted">{escape(a)}</span> {escape(b)}</span>' for a, b in rows)
-    note = ('<span class="text-muted">Lodging through an agent can give later dates</span>'
+    note = ('<span class="text-muted">An accountant or BAS agent may get you more time</span>'
             if kind == "bas" else "")
     return f'<div class="ag-dates text-small"><span class="ag-label-sm">{label}</span>{cells}{note}</div>'
 
