@@ -38,8 +38,7 @@
                           background: color-mix(in srgb, var(--who) 22%, transparent); font-weight: 500; }
     #__ID__ .ag-label-sm { font-weight: 500; }
     #__ID__ .ag-say { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 0.4); }
-    #__ID__ .ag-say-row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 0.5); }
-    #__ID__ .ag-say code { flex: 1 1 14em; padding: calc(var(--font-size-base) * 0.6) calc(var(--font-size-base) * 0.8);
+    #__ID__ .ag-say code { padding: calc(var(--font-size-base) * 0.6) calc(var(--font-size-base) * 0.8);
                            border-radius: 8px; background: color-mix(in srgb, var(--who) 12%, transparent);
                            white-space: normal; overflow-wrap: anywhere; }
     #__ID__ .ag-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
@@ -76,7 +75,6 @@ __BODY__
         const panels = [...journey.querySelectorAll(".ag-panel")];
         const prev = journey.querySelector("[data-prev]");
         const next = journey.querySelector("[data-next]");
-        const fallback = journey.querySelector("[data-fallback]");
         let current = 0;
 
         function show(index, animate) {
@@ -89,20 +87,10 @@ __BODY__
           if (animate) { void panels[current].offsetWidth; panels[current].classList.add("is-entering"); }
           prev.disabled = current === 0;
           next.disabled = current === nodes.length - 1;
-          fallback.hidden = true;
         }
         nodes.forEach((n, i) => n.addEventListener("click", () => show(i, true)));
         prev.addEventListener("click", () => show(current - 1, true));
         next.addEventListener("click", () => show(current + 1, true));
-        journey.querySelectorAll("[data-send]").forEach(button => button.addEventListener("click", async () => {
-          const prompt = button.dataset.send;
-          try {
-            await window.openai.sendFollowUpMessage({ prompt, title: prompt });
-          } catch {
-            fallback.querySelector("textarea").value = prompt;
-            fallback.hidden = false;
-          }
-        }));
         show(0, false);
       });
     })();

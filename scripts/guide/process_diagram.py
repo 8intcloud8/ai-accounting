@@ -7,7 +7,7 @@ from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from scripts.guide.guide_steps import BAS_DATES, TAX_DATES, WHO, bas_steps, tax_steps  # noqa: E402
+from scripts.guide.guide_steps import BAS_DATES, SECTIONS, TAX_DATES, WHO, bas_steps, tax_steps  # noqa: E402
 
 TEMPLATE = Path(__file__).resolve().parents[2] / "assets" / "accounting-guide.html"
 TITLES = {"bas": "Do your BAS with AI Accounting",
@@ -33,14 +33,13 @@ def _panel(index: int, total: int, step) -> str:
     say = ""
     if step.say:
         say = (f'<div class="ag-say"><span class="ag-label-sm">Type in chat</span>'
-               f'<div class="ag-say-row"><code>{escape(step.say)}</code>'
-               f'<button type="button" class="btn btn-primary" data-send="{escape(step.say)}">'
-               f'<i data-lucide="send" aria-hidden="true"></i> Send</button></div></div>')
+               f'<code>{escape(step.say)}</code></div>')
+    lists = "".join(f'<div><span class="ag-label-sm">{label}</span><ul>{_list(getattr(step, field))}</ul></div>'
+                    for field, label in SECTIONS if getattr(step, field))
     return (f'<div class="card ag-card ag-panel" data-who="{step.who}" hidden>'
             f'<div class="ag-card-head"><span class="ag-step-no tabular-nums" aria-label="Step {index + 1} of {total}">'
             f'{index + 1}</span><h3>{escape(step.title)}</h3><span class="viz-badge">{WHO[step.who]}</span></div>'
-            f'{say}<div class="ag-lists"><div><span class="ag-label-sm">Have ready</span><ul>{_list(step.ready)}</ul></div>'
-            f'<div><span class="ag-label-sm">What you get</span><ul>{_list(step.back)}</ul></div></div></div>')
+            f'{say}<div class="ag-lists">{lists}</div></div>')
 
 
 def _dates(kind: str, entity: str) -> str:
@@ -63,8 +62,6 @@ def journey(kind: str, entity: str, employees: bool) -> str:
             f'<div aria-live="polite">' + "".join(_panel(i, total, s) for i, s in enumerate(steps)) + '</div>'
             '<div class="viz-controls"><button type="button" class="btn" data-prev>Back</button>'
             '<button type="button" class="btn" data-next>Next</button></div>'
-            '<label class="form-label" data-fallback hidden>Copy this into the chat'
-            '<textarea class="form-control" readonly rows="1"></textarea></label>'
             f'{_dates(kind, entity)}</div>')
 
 

@@ -72,7 +72,7 @@ It updates itself when Codex starts. Command line users can instead run `codex p
 
 That's it. Codex asks a few questions and installs anything else it needs (it asks you first).
 
-**New to BAS or tax returns?** Ask about the process, for example **What is the process to do the BAS?** or **How do I do my tax return?** It shows an animated step-by-step diagram of what happens, what you need, who does each step and when it's due, even after setup. Its **Start** button then begins the work.
+**New to BAS or tax returns?** Ask about the process, for example **What is the process to do the BAS?** or **How do I do my tax return?** It shows a step-by-step guide: what to type, what to upload, who does each step and when it's due. It works even after setup.
 
 <details>
 <summary>Is the install line safe?</summary>

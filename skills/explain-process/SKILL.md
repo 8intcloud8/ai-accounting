@@ -37,7 +37,7 @@ After the line naming the skill, reply with exactly this, and nothing else:
    - Both: "Here's how to do your BAS and your tax return with AI Accounting. Click a step to see what to do."
 2. The Visualize content reference on its own line.
 
-No other text: no summary of the steps, no table or list, no "Sources:" line, no ATO links. The guide shows each step, who does it, the words to type (with a Send button), what to have ready, what comes back and the due dates.
+No other text: no summary of the steps, no table or list, no "Sources:" line, no ATO links. The guide shows each step, who does it, the words to type, what to upload, what to tell AI Accounting, what comes back and the due dates.
 
 For a follow-up about one step or one word, answer in plain, everyday English, as you would explain it to a friend who has never done a BAS. Use short sentences. Say "send your BAS to the ATO", not "lodge"; "your accountant or BAS agent", not "registered agent"; "the BAS the ATO sends you", not "activity statement". If you must use a tax term, explain it in the same sentence.
 
