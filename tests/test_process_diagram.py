@@ -88,9 +88,9 @@ class GuideFragmentTests(unittest.TestCase):
 
     def test_skill_reply_is_fixed_and_plain(self):
         skill = (ROOT / "skills/explain-process/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("Here's how to do your BAS with AI Accounting. Click a step to see what to do.", skill)
-        self.assertIn('no "Sources:" line', skill)
+        self.assertIn('"Sources:" line or links', skill)
         self.assertIn("plain, everyday English", skill)
+        self.assertLess(skill.index("Run the guide command"), skill.index("## Follow-up questions"))
 
     def test_generic_with_no_business_details(self):
         guide = build("both")
@@ -102,7 +102,12 @@ class GuideFragmentTests(unittest.TestCase):
             result = subprocess.run([sys.executable, str(ROOT / "scripts/guide/process_diagram.py"),
                                      "--kind", "both", "--out", str(out)], capture_output=True,
                                     text=True, check=True)
-            self.assertEqual(json.loads(result.stdout)["path"], str(out.resolve()))
+            printed = json.loads(result.stdout)
+            self.assertEqual(printed["path"], str(out.resolve()))
+            self.assertEqual(printed["reply"],
+                             "Here's how to do your BAS and your tax return with AI Accounting. "
+                             "Click a step to see what to do.\n\nvisualize"
+                             + json.dumps({"path": str(out.resolve())}, ensure_ascii=False, separators=(",", ":")))
             self.assertIn("Do your BAS and tax return with AI Accounting", out.read_text(encoding="utf-8"))
 
 
