@@ -1,6 +1,6 @@
 ---
 name: prepare-bas
-description: "Prepare the Australian Simpler BAS draft (G1, 1A, 1B) from approved transactions and list missing evidence. Use when the user asks for BAS figures, a BAS draft or how much GST to pay for a quarter. Not for how to do a BAS (\"how to do my bas\"): that goes to explain-process."
+description: "Prepare the Australian Simpler BAS draft (G1, 1A, 1B) from approved transactions and list missing evidence. Use when the user asks for BAS figures, a BAS draft or how much GST to pay for a quarter. Not for how to do a BAS (\"how to do my bas\"): that goes to how-to-do-bas-or-tax-return."
 ---
 
 ## Tell the user which skill is running
