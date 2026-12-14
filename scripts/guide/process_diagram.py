@@ -14,6 +14,9 @@ TITLES = {"bas": "Do your BAS with AI Accounting",
           "tax": "Do your tax return with AI Accounting",
           "both": "Do your BAS and tax return with AI Accounting"}
 ENTITIES = ("any", "sole-trader", "company")
+INTROS = {"bas": "Here's how to do your BAS with AI Accounting. Click a step to see what to do.",
+          "tax": "Here's how to do your tax return with AI Accounting. Click a step to see what to do.",
+          "both": "Here's how to do your BAS and your tax return with AI Accounting. Click a step to see what to do."}
 TAB_NAMES = {"bas": "BAS (every quarter)", "tax": "Tax return (every year)"}
 
 
@@ -93,7 +96,9 @@ def main(argv=None) -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(fragment, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
-    print(json.dumps({"path": str(args.out.resolve())}, ensure_ascii=False))
+    path = str(args.out.resolve())
+    reply = INTROS[args.kind] + "\n\n" + "visualize" + json.dumps({"path": path}, ensure_ascii=False, separators=(",", ":"))
+    print(json.dumps({"path": path, "reply": reply}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
