@@ -24,13 +24,13 @@ class GuideStepsTests(unittest.TestCase):
 
     def test_tax_covers_year_end_and_workpaper(self):
         keys = [s.key for s in tax_steps("any")]
-        self.assertEqual(keys, ["setup", "start", "gaps", "sort", "yearend", "balances", "workpaper", "lodge"])
+        self.assertEqual(keys, ["setup", "start", "gaps", "sort", "yearend", "balances", "figures", "lodge"])
 
     def test_user_always_lodges(self):
         for steps in (bas_steps("company", False), tax_steps("sole-trader")):
             lodge = steps[-1]
             self.assertEqual(lodge.who, "you")
-            self.assertIn("AI Accounting never lodges or pays", lodge.back)
+            self.assertTrue(any("AI Accounting never sends" in b for b in lodge.back))
 
     def test_key_rules_are_taught(self):
         text = " ".join(" ".join(s.ready + s.back) for s in bas_steps("any", True))
@@ -71,12 +71,23 @@ class GuideFragmentTests(unittest.TestCase):
     def test_send_buttons_carry_the_prompt(self):
         guide = build("bas")
         self.assertIn('data-send="Show my BAS"', guide)
-        self.assertIn('data-send="My BAS is lodged"', guide)
+        self.assertIn('data-send="I&#x27;ve sent my BAS to the ATO"', guide)
 
     def test_guide_does_not_track_progress(self):
         guide = build("both")
         for word in ("progress", "data-done", "steps done", "widgetState"):
             self.assertNotIn(word, guide)
+
+    def test_guide_uses_plain_words(self):
+        guide = build("both", "any", True)
+        for jargon in ("activity statement", "registered agent", "lodges", "workpaper", "Lodge "):
+            self.assertNotIn(jargon, guide)
+
+    def test_skill_reply_is_fixed_and_plain(self):
+        skill = (ROOT / "skills/explain-process/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Here's how to do your BAS with AI Accounting. Click a step to see what to do.", skill)
+        self.assertIn('no "Sources:" line', skill)
+        self.assertIn("plain, everyday English", skill)
 
     def test_generic_with_no_business_details(self):
         guide = build("both")

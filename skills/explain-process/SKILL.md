@@ -23,16 +23,26 @@ Use only what the user said in this request:
 2. Business type: `--entity sole-trader` or `--entity company` only if they said so; otherwise `--entity any`. Do not ask.
 3. `--employees` only if they mention staff or wages.
 
-If they ask about BAS, stay with BAS. Where applicability is unclear, tell them to check which obligations appear on their activity statement.
+If they ask about BAS, stay with BAS.
 
 ## How to explain
 
 Build the practical product guide with `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax|both --entity any|sole-trader|company [--employees] --out <visualization folder>/accounting-guide.html`. Read and follow the Visualize skill’s file and content-reference rules. If the host cannot show it inline, link the generated guide and include the first setup prompt in chat.
 
-Introduce the guide in one sentence and show it. It is a clickable step map: each step says who does it, the exact words to type (with a Send button), what to have ready and what comes back, with the due dates underneath. Do not repeat the steps in chat as a table or list. Let the reader choose when to start. For a follow-up about one step, explain that action directly.
+After the line naming the skill, reply with exactly this, and nothing else:
+
+1. One sentence, word for word:
+   - BAS: "Here's how to do your BAS with AI Accounting. Click a step to see what to do."
+   - Tax return: "Here's how to do your tax return with AI Accounting. Click a step to see what to do."
+   - Both: "Here's how to do your BAS and your tax return with AI Accounting. Click a step to see what to do."
+2. The Visualize content reference on its own line.
+
+No other text: no summary of the steps, no table or list, no "Sources:" line, no ATO links. The guide shows each step, who does it, the words to type (with a Send button), what to have ready, what comes back and the due dates.
+
+For a follow-up about one step or one word, answer in plain, everyday English, as you would explain it to a friend who has never done a BAS. Use short sentences. Say "send your BAS to the ATO", not "lodge"; "your accountant or BAS agent", not "registered agent"; "the BAS the ATO sends you", not "activity statement". If you must use a tax term, explain it in the same sentence.
 
 ## Facts and sources
 
-- Due dates, thresholds and rules come from the ATO. Check each one you state through the ato-docs skill's library workflow (`ato-search` with the period end) before giving it, and put the links on one short "Sources:" line at the end. If something could not be checked, say so instead of guessing.
+- In a follow-up answer, check each due date, threshold or rule you state through the ato-docs skill's library workflow (`ato-search` with the period end). Add a "Sources:" line only when the user asks where a fact comes from. If something could not be checked, say so instead of guessing.
 - This is general information about the process, not advice on the user's own tax position. For decisions about their situation, the doing skills look at their actual records.
 - AI Accounting prepares figures and workpapers. It never lodges or pays. The user lodges and pays through the ATO (myGov for individuals and sole traders, Online services for business), or a registered tax or BAS agent does it for them.
