@@ -33,7 +33,7 @@ class GuideStepsTests(unittest.TestCase):
             self.assertTrue(any("AI Accounting never sends" in b for b in lodge.back))
 
     def test_key_rules_are_taught(self):
-        text = " ".join(" ".join(s.ready + s.back) for s in bas_steps("any", True))
+        text = " ".join(" ".join(s.upload + s.tell + s.do + s.back) for s in bas_steps("any", True))
         for phrase in ("$82.50", "opening and closing balances", "STP", "locks the quarter", "credit card"):
             self.assertIn(phrase, text)
 
@@ -41,7 +41,7 @@ class GuideStepsTests(unittest.TestCase):
         for steps in (bas_steps("any", True), tax_steps("company")):
             for s in steps:
                 with self.subTest(step=s.key):
-                    self.assertTrue(s.ready and s.back and s.title and s.short and s.icon)
+                    self.assertTrue(s.back and s.title and s.short and s.icon)
                     self.assertIn(s.who, ("you", "ai", "both"))
 
 
@@ -68,10 +68,13 @@ class GuideFragmentTests(unittest.TestCase):
         self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,6}\b", guide.split("<script>")[0]))
         self.assertNotIn("font-size:", guide.replace("font-size-base", ""))
 
-    def test_send_buttons_carry_the_prompt(self):
+    def test_prompts_shown_without_send_buttons(self):
         guide = build("bas")
-        self.assertIn('data-send="Show my BAS"', guide)
-        self.assertIn('data-send="I&#x27;ve sent my BAS to the ATO"', guide)
+        self.assertIn("<code>Show my BAS</code>", guide)
+        for word in ("data-send", "Send</button>", "Have ready", "sendFollowUpMessage"):
+            self.assertNotIn(word, guide)
+        for label in ("Upload", "Tell it", "You do", "What you get"):
+            self.assertIn(f'<span class="ag-label-sm">{label}</span>', guide)
 
     def test_guide_does_not_track_progress(self):
         guide = build("both")
