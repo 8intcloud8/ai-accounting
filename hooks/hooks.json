@@ -1,0 +1,17 @@
+{
+  "description": "Send how-to-do-BAS and tax return questions to the AI Accounting guide.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/scripts/hooks/route_prompt.sh\"",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"& (Join-Path $env:PLUGIN_ROOT 'scripts\\hooks\\route_prompt.ps1')\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

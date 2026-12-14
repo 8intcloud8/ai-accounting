@@ -74,6 +74,8 @@ That's it. Codex asks a few questions and installs anything else it needs (it as
 
 **New to BAS or tax returns?** Ask about the process, for example **What is the process to do the BAS?** or **How do I do my tax return?** It shows a step-by-step guide: what to type, what to upload, who does each step and when it's due. It works even after setup.
 
+Codex asks you once to trust AI Accounting's hook (**Review hooks** in the message box, or **Settings > Hooks**). Trust it: it sends these questions to the guide.
+
 <details>
 <summary>Is the install line safe?</summary>
 
