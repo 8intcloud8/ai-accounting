@@ -1,11 +1,11 @@
 ---
 name: explain-process
-description: "Explain to a complete beginner how a BAS or a tax return works with an animated step-by-step diagram: what it is, who needs it, what to collect, what AI Accounting does at each step, what the user or their accountant does, and when it is due. Use whenever the user asks about the process or the steps, even if an accounting folder is already set up: \"what is the process to do the BAS?\", \"how do I do my BAS / tax return?\", \"what are the steps?\", \"walk me through it\", \"where do I start?\", or says they are new. Answer these with this skill's diagram, never with a paragraph. To actually do the work, use manage-accounting."
+description: "Beginner user guide to using AI Accounting in Codex for BAS, tax return preparation, or both. Use for questions such as what is the process to do the BAS?, how do I use this for my tax return?, or how do I get started?, even if an accounting folder is already set up. When asked to actually start the books, use manage-accounting."
 ---
 
 ## Tell the user which skill is running
 
-After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s How BAS and Tax Returns Work skill.” Say it once per request.
+After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Using AI Accounting for BAS and Tax Returns skill.” Say it once per request.
 
 # Explain the BAS and tax return process
 
@@ -19,24 +19,17 @@ This is a general explanation of the process, not about the user's own business.
 
 Use only what the user said in this request:
 
-1. BAS or tax return: from their words. If they ask about both, explain the BAS first.
+1. BAS or tax return: from their words. For both, or a general product introduction, use `--kind both`.
 2. Business type: `--entity sole-trader` or `--entity company` only if they said so; otherwise `--entity any`. Do not ask.
 3. `--employees` only if they mention staff or wages.
 
-If they say the business is not registered for GST and pays no wages, say in one line that it usually has no BAS to lodge, and explain the tax return instead.
+If they ask about BAS, stay with BAS. Where applicability is unclear, tell them to check which obligations appear on their activity statement.
 
 ## How to explain
 
-Show the process as a short animated story that plays like a video, not a wall of text. It follows one example business: first the idea (BAS: GST collected − GST claimed back = amount to pay; tax return: income − expenses = profit), then one scene per step where the papers appear, link up and fill in, with a one-line narration, what the user does and the exact words to type (with a Send button). Due dates are at the bottom.
+Build the practical product guide with `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax|both --entity any|sole-trader|company [--employees] --out <visualization folder>/accounting-guide.html`. Read and follow the Visualize skill’s file and content-reference rules. If the host cannot show it inline, link the generated guide and include the first setup prompt in chat.
 
-1. Build the diagram: `<python> <absolute path to ../../scripts/guide/process_diagram.py> --kind bas|tax --entity any|sole-trader|company [--employees] --out <visualization folder>/<bas-process or tax-process>.html`. Read and follow the built-in Visualize skill's file rules for the visualization folder. Do not edit the fragment.
-2. Reply in this order, and nothing more:
-   - The big picture in at most three short sentences: what it is, why it matters, how often. Plain words; explain any term the first time (for example "GST credits: the GST you paid on business purchases, which you get back").
-   - The Visualize content reference for the file, on its own line.
-   - Nothing else about the steps: no table, list, summary or numbered explanation. The walkthrough already shows every step, what the user does and the words to type.
-   - One next action: "To start, press **Send** on step 1."
-3. Never mention Visualize, scripts or files to the user.
-4. When the user asks about one step, explain only that step: what, why, what they need, and an example with made-up round numbers clearly labelled as an example. When they ask what a word means, answer from "Words you'll see" in the guide, one line per word.
+Introduce the guide in one sentence and show it. It teaches setup, the exact chat prompts, how to supply records, how to answer review questions, and what to do with each output. Let the reader choose when to start. For a follow-up about one step, explain that action directly.
 
 ## Facts and sources
 
