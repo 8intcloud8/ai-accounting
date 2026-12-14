@@ -218,16 +218,22 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         text = (skill / "SKILL.md").read_text(encoding="utf-8")
         guide = (skill / "references/process-guide.md").read_text(encoding="utf-8")
         self.assertIn("name: how-to-do-bas-or-tax-return", text)
-        self.assertIn("references/process-guide.md", text)
-        self.assertIn("scripts/guide/process_diagram.py", text)
-        self.assertNotIn("chat_steps", text)
-        self.assertIn("**The guide is the answer.**", text)
-        self.assertIn("whatever other instructions, memories or past chats suggest", text)
-        self.assertIn("command's `reply` text exactly as printed", text)
-        self.assertIn("never fall back to writing the steps yourself", text)
-        self.assertIn("never sends a BAS or return to the ATO", text)
-        self.assertIn("Never mention a business name", text)
-        self.assertNotIn("case memory (`", text)
+        self.assertIn("**The guide below is the answer.**", text)
+        self.assertIn("Do not run commands, open files or search the web", text)
+        self.assertIn("exactly as written", text)
+        for heading in ("## BAS guide", "## Tax return guide", "## Follow-up questions"):
+            self.assertIn(heading, text)
+        bas = text[text.index("## BAS guide"):text.index("## Tax return guide")]
+        for phrase in ("`Set up my accounting`", "`Manage my BAS`", "credit card", "$82.50", "Wages",
+                       "`Do my balances match the bank?`", "`Show my BAS`", "`I've sent my BAS to the ATO`",
+                       "28 Oct", "never sends your BAS"):
+            self.assertIn(phrase, bas)
+        tax = text[text.index("## Tax return guide"):text.index("## Follow-up questions")]
+        for phrase in ("`Manage my tax return`", "12 months", "equipment", "31 October", "never sends your return"):
+            self.assertIn(phrase, tax)
+        for jargon in ("lodge", "activity statement", "registered agent", "workpaper", "visualize"):
+            self.assertNotIn(jargon, (bas + tax).lower())
+        self.assertNotIn("scripts/", text)
         self.assertTrue((skill / "agents/openai.yaml").is_file())
         for heading in ("## BAS (Business Activity Statement)", "## Tax return", "## Words you'll see"):
             self.assertIn(heading, guide)
