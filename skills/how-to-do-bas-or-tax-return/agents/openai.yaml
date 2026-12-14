@@ -1,4 +1,4 @@
 interface:
   display_name: "How to do your BAS or tax return"
   short_description: "Step-by-step guide: what to type, what to upload, who does what, when it's due"
-  default_prompt: "Use $explain-process to show me how to do my BAS."
+  default_prompt: "Use $how-to-do-bas-or-tax-return to show me how to do my BAS."

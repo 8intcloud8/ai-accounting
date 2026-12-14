@@ -87,7 +87,7 @@ class GuideFragmentTests(unittest.TestCase):
             self.assertNotIn(jargon, guide)
 
     def test_skill_reply_is_fixed_and_plain(self):
-        skill = (ROOT / "skills/explain-process/SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "skills/how-to-do-bas-or-tax-return/SKILL.md").read_text(encoding="utf-8")
         self.assertIn('"Sources:" line or links', skill)
         self.assertIn("plain, everyday English", skill)
         self.assertLess(skill.index("Run the guide command"), skill.index("## Follow-up questions"))

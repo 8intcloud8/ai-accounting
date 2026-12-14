@@ -1,6 +1,6 @@
 ---
-name: explain-process
-description: "Shows the step-by-step guide to doing a BAS or a tax return with AI Accounting. Use it, and never answer in your own words, for ANY question about how to do a BAS or tax return or what the steps or process are, including short or misspelt ones: \"how to do my bas\", \"how do I do my BAS?\", \"what is the process to do the BAS?\", \"how do I lodge my BAS?\", \"how do I do my tax return?\", \"what are the steps?\", \"where do I start?\", \"I'm new to this\". Use it even if an accounting folder is already set up. To start the actual work (\"manage my BAS\"), use manage-accounting."
+name: how-to-do-bas-or-tax-return
+description: "How to do BAS/tax return: shows the step-by-step guide. Use it, and never answer in your own words, for ANY question about how to do a BAS or tax return or what the steps or process are, including short or misspelt ones: \"how to do bas\", \"how to do my bas\", \"how do I do my BAS?\", \"what is the process to do the BAS?\", \"how do I lodge my BAS?\", \"how do I do my tax return?\", \"what are the steps?\", \"where do I start?\", \"I'm new to this\". Use it even if an accounting folder is already set up. To start the actual work (\"manage my BAS\"), use manage-accounting."
 ---
 
 # How to do your BAS or tax return

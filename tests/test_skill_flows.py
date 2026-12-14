@@ -214,10 +214,10 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         self.assertEqual(missing, [], "these skills show data but don't use Visualize")
 
     def test_explain_process_skill_teaches_beginners(self):
-        skill = ROOT / "skills/explain-process"
+        skill = ROOT / "skills/how-to-do-bas-or-tax-return"
         text = (skill / "SKILL.md").read_text(encoding="utf-8")
         guide = (skill / "references/process-guide.md").read_text(encoding="utf-8")
-        self.assertIn("name: explain-process", text)
+        self.assertIn("name: how-to-do-bas-or-tax-return", text)
         self.assertIn("references/process-guide.md", text)
         self.assertIn("scripts/guide/process_diagram.py", text)
         self.assertNotIn("chat_steps", text)
@@ -237,15 +237,17 @@ class SkillWindowsInstructionTests(unittest.TestCase):
             text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
             line = next(l for l in text.split("---")[1].splitlines() if l.startswith("description:"))
             return json.loads(line.split(":", 1)[1].strip())
-        self.assertIn("how to do my bas", desc("explain-process"))
-        self.assertIn("never answer in your own words", desc("explain-process"))
-        self.assertIn("explain-process", desc("prepare-bas"))
-        self.assertIn("what is the process to do the BAS?", desc("explain-process"))
-        self.assertIn("even if an accounting folder is already set up", desc("explain-process"))
-        self.assertIn("goes to explain-process", desc("manage-accounting"))
-        self.assertIn("go to explain-process", desc("ato-docs"))
+        self.assertIn("how to do my bas", desc("how-to-do-bas-or-tax-return"))
+        # Codex shows the model only ~24 characters of each description.
+        self.assertTrue(desc("how-to-do-bas-or-tax-return").startswith("How to do BAS/tax return"))
+        self.assertIn("never answer in your own words", desc("how-to-do-bas-or-tax-return"))
+        self.assertIn("how-to-do-bas-or-tax-return", desc("prepare-bas"))
+        self.assertIn("what is the process to do the BAS?", desc("how-to-do-bas-or-tax-return"))
+        self.assertIn("even if an accounting folder is already set up", desc("how-to-do-bas-or-tax-return"))
+        self.assertIn("goes to how-to-do-bas-or-tax-return", desc("manage-accounting"))
+        self.assertIn("go to how-to-do-bas-or-tax-return", desc("ato-docs"))
         manage = (ROOT / "skills/manage-accounting/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("load the explain-process skill and follow it", manage)
+        self.assertIn("load the how-to-do-bas-or-tax-return skill and follow it", manage)
 
     def test_data_skills_answer_with_a_problem_table(self):
         data_skills = ["allocate-running-costs", "classify-transactions", "extract-bankstatements",

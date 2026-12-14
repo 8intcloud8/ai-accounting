@@ -1,6 +1,6 @@
 # BAS and tax return process guide
 
-Plain-language source for the explain-process skill. Check every date and threshold
+Plain-language source for the how-to-do-bas-or-tax-return skill. Check every date and threshold
 against the ATO library or ato.gov.au for the user's period before stating it.
 
 ## BAS (Business Activity Statement)
