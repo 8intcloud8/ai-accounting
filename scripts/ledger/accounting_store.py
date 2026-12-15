@@ -148,6 +148,7 @@ def connect(path: Path) -> sqlite3.Connection:
             + fixed_assets.SCHEMA
         )
         chart.migrate(db)  # same transaction as the schema: all or nothing
+        chart.ensure_accounts(db)
         db.execute(f"PRAGMA user_version={chart.VERSION}")
         db.commit()
         path.chmod(0o600)

@@ -24,6 +24,7 @@ GST = "820"
 DRAWINGS = "880"
 FUNDS_INTRODUCED = "881"
 LOAN = "900"
+TRANSFERS = "855"  # money moved between the business's own accounts; nets to zero
 
 # (code, name, kind). kind is the engine's ledger class, not Xero's finer account type.
 CHART = [
@@ -66,6 +67,7 @@ CHART = [
     ("826", "Superannuation Payable", "liability"),
     ("830", "Income Tax Payable", "liability"),
     ("850", "Suspense", "liability"),
+    (TRANSFERS, "Transfers Between Own Accounts", "asset"),
     (DRAWINGS, "Owner A Drawings", "equity"),
     (FUNDS_INTRODUCED, "Owner A Funds Introduced", "equity"),
     (LOAN, "Loan", "liability"),
@@ -95,6 +97,18 @@ LEGACY = {
     "5200": "493",
     "5300": "433",
 }
+
+
+def is_own_transfer(journal):
+    """A journal that only moves money between the business's own bank accounts: no GST."""
+    accounts = {line.get("account") for line in journal.get("lines") or [] if isinstance(line, dict)}
+    return accounts == {BANK, TRANSFERS} and (journal.get("gst") or {}).get("label") == "excluded"
+
+
+def ensure_accounts(db):
+    """Add accounts that later chart versions introduced to a workspace already set up."""
+    if db.execute("SELECT 1 FROM ledger_accounts LIMIT 1").fetchone():
+        db.executemany("INSERT OR IGNORE INTO ledger_accounts VALUES (?,?,?)", CHART)
 
 
 def current(code):
