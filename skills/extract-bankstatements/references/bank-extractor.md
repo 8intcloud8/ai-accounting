@@ -40,7 +40,7 @@ If `extract.py`'s output is wrong or incomplete for this file's quirks:
 
 - Debug and adapt in your own scratch space under `/tmp` (e.g. `/tmp/bank-extractor-scratch.py`) — write one-off logic to handle this file's specific format, using the mapping as a starting point.
 - **Never edit the shared scripts.** `extract.py`, `inspect_statement.py`, and `validate.py` are shared infrastructure — modifying them would break other files and steps. All fixes are local, one-off scratch code.
-- PDF statements are not handled here: `extract.py` refuses them. Read the PDF yourself as SKILL.md "PDF statements" says.
+- PDF statements are not handled here: `extract.py` refuses them. Extract the PDF yourself, with any tool, as SKILL.md "PDF statements" says.
 
 ## Output
 

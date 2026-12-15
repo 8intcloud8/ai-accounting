@@ -24,7 +24,7 @@ class PdfStatementTests(unittest.TestCase):
     def test_extract_refuses_pdf_and_points_to_the_skill(self):
         with self.assertRaises(ValueError) as caught:
             extract_rows(str(self.pdf), {})
-        self.assertIn("Read the PDF yourself", str(caught.exception))
+        self.assertIn("Extract the PDF yourself", str(caught.exception))
 
     def test_extract_cli_reports_refusal_as_issue(self):
         run = subprocess.run([sys.executable, str(ROOT / "scripts/intake/extract.py"),
@@ -43,7 +43,7 @@ class PdfStatementTests(unittest.TestCase):
     def test_no_pdf_statement_reader_remains(self):
         self.assertFalse((ROOT / "scripts/intake/pdf_lines.py").exists())
         for name in ("extract.py", "inspect_statement.py"):
-            self.assertNotIn("pdfplumber", (ROOT / "scripts/intake" / name).read_text())
+            self.assertNotIn("import pdfplumber", (ROOT / "scripts/intake" / name).read_text())
 
 
 if __name__ == "__main__":

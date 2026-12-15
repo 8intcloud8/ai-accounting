@@ -23,7 +23,7 @@ import sys
 MIN_PYTHON = (3, 11)
 # Keep in step with requirements.txt.
 PACKAGES = {"pdfplumber": "pdfplumber>=0.11,<0.12", "openpyxl": "openpyxl>=3.1,<4"}
-USES = {"pdfplumber": "reading ATO guide PDFs", "openpyxl": "the Excel review file"}
+USES = {"pdfplumber": "reading PDFs", "openpyxl": "the Excel review file"}
 NODE_PLACES = (
     "/usr/local/bin/node",
     "/opt/homebrew/bin/node",

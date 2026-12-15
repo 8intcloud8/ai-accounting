@@ -30,7 +30,7 @@ python3 ../../scripts/intake/inspect_statement.py --file "<path>" --rows 15
 
 This prints the file's headers and a sample of rows as JSON so you can reason about what each column means. Run it more than once with different `--rows` values if the sample is ambiguous (e.g. to skip past a title block or find where the real header row starts).
 
-PDF statements need no mapping: read them yourself as SKILL.md "PDF statements" says.
+PDF statements need no mapping: extract them yourself, with any tool, as SKILL.md "PDF statements" says.
 
 If it warns that the first row looks like data rather than column names, the file is likely headerless — set `"header_row": null` in your mapping and identify columns by integer position (0-based) instead of by name.
 

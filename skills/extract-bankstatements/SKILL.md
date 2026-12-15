@@ -90,9 +90,9 @@ For multiple files, also include a compact table in the report with one row per 
 
 ## PDF statements
 
-CSV and Excel files go through the scripts. PDF statements do not: no script reads them, so you read the PDF yourself, text or scanned. Do not write or run a parser for it.
+CSV and Excel files go through the scripts. Nabu has no fixed PDF statement reader: you extract each PDF yourself, text or scanned, with whatever works for that file — pdfplumber (installed by the setup check), pdftotext, a one-off script in your scratch space, or looking at the page images. Write any such code for this file only; never add it to the plugin's scripts.
 
-- Read every page in full. If you cannot see a page's text, look at an image of the page.
+- Read every page in full. If a page has no text, look at an image of the page.
 - Write one JSON row per transaction, in printed order: `date` (DD/MM/YYYY), `description` as printed, `debit` or `credit` (positive, exactly one), `balance` as printed when the line shows one, `file` (file name) and `source_type: "pdf"`. Skip opening/closing balance lines, carried-forward lines, page totals and headings.
 - Copy the statement's printed opening and closing balances, and its printed total debits and credits when shown. Never work them out from your own rows.
 - Check your rows with validate.py (`--opening`, `--closing`, never `--balances-optional`), and compare your debit and credit totals with the printed totals. If anything breaks or does not tie, reread those lines of the PDF and fix the rows, up to 3 rounds. Never change a number to make it tie.

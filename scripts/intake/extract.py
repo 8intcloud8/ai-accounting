@@ -24,8 +24,8 @@ from scripts.install import check_environment
 check_environment.activate()
 
 PDF_NOT_SCRIPTED = (
-    "PDF statements are not read by a script. Read the PDF yourself and write "
-    "its rows as JSON (see the extract-bankstatements skill, 'PDF statements')."
+    "PDF statements have no fixed reader. Extract the PDF yourself with any tool "
+    "(pdfplumber, page images, a one-off script) and write its rows as JSON (see the extract-bankstatements skill, 'PDF statements')."
 )
 
 DATE_FORMATS = [
