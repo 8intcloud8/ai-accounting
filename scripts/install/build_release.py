@@ -42,13 +42,13 @@ def build(root, output):
     marketplace = root / ".agents/plugins/marketplace.json"
     marketplace.parent.mkdir(parents=True, exist_ok=True)
     marketplace.write_text(json.dumps({
-        "name": "ai-accounting",
-        "interface": {"displayName": "AI Accounting"},
+        "name": metadata["name"],
+        "interface": {"displayName": metadata["interface"]["displayName"]},
         "plugins": [entry],
     }, indent=2) + "\n", encoding="utf-8")
     if output:
         output.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(output / "ai-accounting.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        with zipfile.ZipFile(output / f'{metadata["name"]}.zip', "w", zipfile.ZIP_DEFLATED) as archive:
             for rel in release_files(root):
                 archive.write(root / rel, rel)
         checksums = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in output.glob("*.zip")}

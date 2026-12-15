@@ -198,8 +198,8 @@ class ReleaseTests(unittest.TestCase):
             ]
             subprocess.run(command, check=True, capture_output=True, text=True)
             config = tomllib.loads((codex / "config.toml").read_text())
-            self.assertEqual(list(config["plugins"]), ["ai-accounting@ai-accounting"])
-            marketplace = Path(config["marketplaces"]["ai-accounting"]["source"])
+            self.assertEqual(list(config["plugins"]), ["nabu@nabu"])
+            marketplace = Path(config["marketplaces"]["nabu"]["source"])
             self.assertTrue((marketplace / ".codex-plugin/plugin.json").is_file())
             self.assertFalse((marketplace / "private.db").exists())
             self.assertTrue((workspace / "db/accounting.db").exists())
@@ -261,7 +261,7 @@ class ReleaseTests(unittest.TestCase):
                 command, env=env, check=True, capture_output=True, text=True
             )
             enabled = set(json.loads(state.read_text()))
-            self.assertEqual({"ai-accounting"}, enabled)
+            self.assertEqual({"nabu"}, enabled)
             selector = json.loads((codex_home / "accounting-workspace.json").read_text())
             self.assertEqual(selector["workspace"], str(workspace.resolve()))
 
@@ -277,7 +277,7 @@ class ReleaseTests(unittest.TestCase):
             codex_home = root / "codex"
             workspace = root / "accounting"
             state = root / "fake-codex-state.json"
-            env = write_fake_codex(root, state, fail_plugin="ai-accounting")
+            env = write_fake_codex(root, state, fail_plugin="nabu")
             command = [
                 sys.executable,
                 str(suite / "scripts/install/install.py"),
@@ -297,7 +297,7 @@ class ReleaseTests(unittest.TestCase):
             selector = json.loads(selector_path.read_text())
             self.assertEqual(selector["workspace"], str(workspace.resolve()))
             enabled = set(json.loads(state.read_text())) if state.exists() else set()
-            self.assertNotIn("ai-accounting", enabled)
+            self.assertNotIn("nabu", enabled)
 
 
 
@@ -309,14 +309,21 @@ class RetiredPluginTests(unittest.TestCase):
             suite = build_suite(root)
             profile = write_profile(root)
             state = root / "fake-codex-state.json"
-            state.write_text(json.dumps(["manage-accounting", "prepare-bas"]))
+            state.write_text(json.dumps(["ai-accounting", "manage-accounting", "prepare-bas"]))
+            codex_home = root / "codex"
+            codex_home.mkdir()
+            (codex_home / "config.toml").write_text(
+                '[plugins."ai-accounting@ai-accounting"]\nenabled = true\n'
+                '[plugins."manage-accounting@ai-accounting"]\nenabled = true\n'
+                '[plugins."prepare-bas@ai-accounting"]\nenabled = true\n'
+            )
             env = write_fake_codex(root, state)
             subprocess.run(
                 [sys.executable, str(suite / "scripts/install/install.py"), "--workspace", str(root / "accounting"),
                  "--profile", str(profile), "--codex-home", str(root / "codex")],
                 env=env, check=True, capture_output=True, text=True,
             )
-            self.assertEqual(["ai-accounting"], json.loads(state.read_text()))
+            self.assertEqual(["nabu"], json.loads(state.read_text()))
 
 
 if __name__ == "__main__":

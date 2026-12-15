@@ -17,18 +17,19 @@ import runpy
 import shutil
 import sys
 
-MARKETPLACE = "ai-accounting"
-PLUGIN = "ai-accounting"
+MARKETPLACE = "nabu"
+PLUGIN = "nabu"
 # server name -> the bundled script and its fixed arguments
 SERVERS = {"bas": ("bas/bas_mcp.py",), "xero": ("xero/xero_auth.py", "serve")}
 # Entries from older versions, removed from the config so Codex does not try to start
 # them: retired servers (the Gmail server became built-in Gmail), and (plugin, server) switches.
 RETIRED_SERVERS = ("save-invoices", "bill-search-app")
 RETIRED_SWITCHES = (
-    ("save-invoices", "save-invoices"),
-    ("manage-accounting", "bas"),
-    ("search-email-invoices", "bill-search-app"),
-    (PLUGIN, "bill-search-app"),
+    ("save-invoices@ai-accounting", "save-invoices"),
+    ("manage-accounting@ai-accounting", "bas"),
+    ("search-email-invoices@ai-accounting", "bill-search-app"),
+    ("ai-accounting@ai-accounting", "bill-search-app"),
+    ("nabu@nabu", "bill-search-app"),
 )
 FOLDER = "accounting-mcp"
 
@@ -83,7 +84,7 @@ def drop_retired(text):
     """`text` without the tables of retired servers (all other lines kept as they are)."""
     import tomllib
     retired = {("mcp_servers", s) for s in RETIRED_SERVERS} | {
-        ("plugins", p + "@" + MARKETPLACE, "mcp_servers", s) for p, s in RETIRED_SWITCHES}
+        ("plugins", p, "mcp_servers", s) for p, s in RETIRED_SWITCHES}
     kept, skipping = [], False
     for line in text.splitlines(keepends=True):
         header = line.strip()

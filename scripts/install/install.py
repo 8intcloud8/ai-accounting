@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the AI Accounting suite into Codex from this checkout and set up a workspace.
+"""Install the Nabu suite into Codex from this checkout and set up a workspace.
 
 For maintainers. Users add the repository as a plugin source in Codex Desktop instead.
 Requires Python 3.11+. With --dependencies, installs the Python packages into the
@@ -25,8 +25,8 @@ from scripts.agent import workspace_instructions  # noqa: E402
 from scripts.install.build_release import release_files
 
 
-MARKETPLACE = "ai-accounting"
-PLUGIN = "ai-accounting"
+MARKETPLACE = "nabu"
+PLUGIN = "nabu"
 LOCAL_SERVER_QUESTION = (
     "\nTurn on the buttons in the review pages (Save selection, Choose folder)?\n"
     "Without them you copy a line from the page and paste it into the chat.\n"
@@ -81,7 +81,7 @@ def planned_config(config, plugins, marketplace):
 
 def install_dependencies(codex_home):
     os.environ["CODEX_HOME"] = str(codex_home)
-    check_environment.install()
+    check_environment.install(remove_retired=False)
 
 
 def write_json(path, value, private=False):
@@ -143,14 +143,12 @@ def install_plugins(codex, codex_home, plugins, marketplace):
         if len(skills) != expected:
             raise RuntimeError(f"{name}: expected {expected} installed skills, found {len(skills)}")
     discovered = run_codex("list", "--marketplace", MARKETPLACE)
-    installed = {i["name"] for i in discovered["installed"] if i.get("installed")}
-    for old in sorted(installed & set(check_environment.RETIRED_PLUGINS)):
-        run_codex("remove", f"{old}@{MARKETPLACE}")
-    discovered = run_codex("list", "--marketplace", MARKETPLACE)
     enabled = {i["name"] for i in discovered["installed"] if i.get("installed") and i.get("enabled")}
     missing = set(plugins) - enabled
     if missing:
         raise RuntimeError(f"Plugins not enabled after installation: {sorted(missing)}")
+    for old in check_environment.old_plugins(codex_home):
+        run_codex("remove", f"{old}@{check_environment.LEGACY_MARKETPLACE}")
 
 
 def local_server_choice(choice, codex_home):

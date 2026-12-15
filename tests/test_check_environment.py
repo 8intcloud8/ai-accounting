@@ -86,7 +86,7 @@ class CheckEnvironmentTests(unittest.TestCase):
         with mock.patch.object(check, "has_package", return_value=True), \
                 mock.patch.object(check, "find_node", return_value="/usr/local/bin/node"):
             result = check.status()
-            self.assertEqual(["manage-accounting", "prepare-bas"], result["old_plugins"])
+            self.assertEqual(["ai-accounting", "manage-accounting", "prepare-bas"], result["old_plugins"])
             self.assertFalse(result["ready"])
             self.assertTrue(result["can_install_packages"])
             self.assertIn("older version", result["messages"][0])
@@ -99,7 +99,7 @@ class CheckEnvironmentTests(unittest.TestCase):
             with mock.patch.object(check, "find_codex", return_value="codex"), \
                     mock.patch.object(check.subprocess, "run", side_effect=fake_remove) as run:
                 after = check.install()
-        self.assertEqual(["codex", "plugin", "remove", "manage-accounting@ai-accounting"], run.call_args_list[0].args[0])
+        self.assertEqual(["codex", "plugin", "remove", "ai-accounting@ai-accounting"], run.call_args_list[0].args[0])
         self.assertEqual([], after["old_plugins"])
         self.assertTrue(after["ready"] and after["restart_codex"])
 

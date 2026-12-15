@@ -1,4 +1,4 @@
-# One-step install of AI Accounting on Windows.
+# One-step install of Nabu on Windows.
 # Usage (paste into PowerShell):
 #   irm https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install/install.ps1 | iex
 #
@@ -8,7 +8,7 @@
 
 $ErrorActionPreference = 'Stop'
 $Repo = '8intcloud8/ai-accounting'
-$Marketplace = 'ai-accounting'
+$Marketplace = 'nabu'
 
 function Update-Path {
     # Pick up programs installed a moment ago without opening a new window.
@@ -95,21 +95,22 @@ try {
 
 $codex = Get-Command codex -ErrorAction SilentlyContinue
 if ($codex) {
-    Write-Host 'Adding AI Accounting to Codex...'
+    Write-Host 'Adding Nabu to Codex...'
     # A repeat add succeeds without fetching. Refresh only an existing marketplace.
     $marketplaceResult = & codex plugin marketplace add $Repo --json
-    if ($LASTEXITCODE -ne 0) { throw 'Codex could not add the AI Accounting marketplace.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Codex could not add the Nabu marketplace.' }
     if (($marketplaceResult | ConvertFrom-Json).alreadyAdded) {
         & codex plugin marketplace upgrade $Marketplace | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'Codex could not refresh the AI Accounting marketplace.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Codex could not refresh the Nabu marketplace.' }
     }
-    & codex plugin add "ai-accounting@$Marketplace" | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Codex could not install AI Accounting.' }
+    & codex plugin add "nabu@$Marketplace" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Codex could not install Nabu.' }
+    & codex plugin remove 'ai-accounting@ai-accounting' 2>$null | Out-Null
     Write-Host 'Done. Quit Codex completely and open it again.'
     Write-Host 'Then start a new chat and type: Set up my accounting'
 } else {
     Write-Host 'Programs are ready. Quit Codex completely and open it again, then in Codex go to'
-    Write-Host 'Plugins > Add marketplace, paste this link and click Install on AI Accounting:'
+    Write-Host 'Plugins > Add marketplace, paste this link and click Install on Nabu:'
     Write-Host "  https://github.com/$Repo.git"
     Write-Host 'Then start a new chat and type: Set up my accounting'
 }

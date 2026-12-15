@@ -5,7 +5,7 @@ description: "Read bank statements (CSV, Excel or PDF) into the books and produc
 
 ## Tell the user which skill is running
 
-After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Extract Bank Statements skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+After loading these instructions and before doing this work, say in chat: “I’m using Nabu’s Extract Bank Statements skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
 
 ## Shared case memory
 

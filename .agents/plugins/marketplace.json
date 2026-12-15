@@ -1,11 +1,11 @@
 {
-  "name": "ai-accounting",
+  "name": "nabu",
   "interface": {
-    "displayName": "AI Accounting"
+    "displayName": "Nabu"
   },
   "plugins": [
     {
-      "name": "ai-accounting",
+      "name": "nabu",
       "category": "Productivity",
       "source": {
         "source": "local",

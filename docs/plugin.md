@@ -1,6 +1,6 @@
-# AI Accounting plugin
+# Nabu plugin
 
-One Codex plugin with every AI Accounting skill. Bookkeeping, BAS and tax return
+One Codex plugin with every Nabu skill. Bookkeeping, BAS and tax return
 workpapers for Australian small businesses and sole traders. Files stay on the
 computer; nothing is lodged.
 

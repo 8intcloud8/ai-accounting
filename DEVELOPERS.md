@@ -1,4 +1,4 @@
-# AI Accounting: developer notes
+# Nabu: developer notes
 
 
 Install from a local checkout (maintainers):
@@ -9,7 +9,7 @@ python3 scripts/install/install.py --workspace "/path/to/Accounting" --profile p
 
 Finds Codex on `PATH` or inside the Codex app. `--dependencies` installs the Python packages (`pdfplumber`, `openpyxl`) into a private folder in the Codex home. Use `--local-server yes|no` to answer the page-buttons question. Profile fields: business_id, legal_name, entity_type (company/sole_trader/trust/partnership), gst_registered (true/false/null), gst_basis (cash/accrual/unknown). Open a new chat after installing.
 
-`scripts/install/install.sh` is the one-line installer above: it adds this repository as a Codex plugin marketplace, installs the `ai-accounting` plugin and removes the per-skill plugins from before 0.9.
+`scripts/install/install.sh` is the one-line installer above: it adds this repository as a Codex plugin marketplace, installs the `nabu` plugin and removes the per-skill plugins from before 0.9.
 
 ## BAS view in the chat
 
@@ -97,7 +97,7 @@ Folders under `scripts/` are Python packages and import each other as `scripts.<
 ```sh
 python3 -m unittest discover -s tests -v
 node --test tests/test_xero_token_manager.mjs
-python3 scripts/install/build_release.py --output /tmp/ai-accounting-release
+python3 scripts/install/build_release.py --output /tmp/nabu-release
 ```
 
 CI runs the Python tests on macOS and Linux and launches the BAS server from a packaged copy of the plugin. Run fresh-install validation before public distribution.

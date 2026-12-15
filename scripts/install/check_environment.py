@@ -50,12 +50,13 @@ NODE_HELP = (
 
 
 OLD_HELP = (
-    "An older version of AI Accounting is still installed, so some skills show twice. "
+    "An older version of Nabu is still installed, so some skills show twice. "
     "Setup removes it (your accounting files are not touched). After it, quit and reopen Codex."
 )
-MARKETPLACE = "ai-accounting"
-# Before 0.9 every skill was its own plugin (also used by scripts/install/install.py).
+LEGACY_MARKETPLACE = "ai-accounting"
+# Retired names used before the Nabu rename and the earlier per-skill consolidation.
 RETIRED_PLUGINS = (
+    "ai-accounting",
     "allocate-running-costs", "ato-docs", "classify-transactions", "extract-bankstatements",
     "extract-invoices", "manage-accounting", "match-payments", "prepare-bas",
     "prepare-tax-report", "reconcile-accounts", "review-invoices", "save-invoices",
@@ -68,17 +69,17 @@ def codex_home():
     return os.path.expanduser(os.environ.get("CODEX_HOME") or "~/.codex")
 
 
-def old_plugins():
-    """Per-skill plugins from before 0.9 still in the Codex config or plugin cache."""
-    home = codex_home()
+def old_plugins(home=None):
+    """Retired accounting plugins still in the Codex config or plugin cache."""
+    home = home or codex_home()
     try:
         with open(os.path.join(home, "config.toml"), encoding="utf-8") as handle:
             config = handle.read()
     except OSError:
         config = ""
-    cache = os.path.join(home, "plugins", "cache", MARKETPLACE)
+    cache = os.path.join(home, "plugins", "cache", LEGACY_MARKETPLACE)
     return [name for name in RETIRED_PLUGINS
-            if '[plugins."%s@%s"' % (name, MARKETPLACE) in config
+            if '[plugins."%s@%s"' % (name, LEGACY_MARKETPLACE) in config
             or os.path.isdir(os.path.join(cache, name))]
 
 
@@ -88,7 +89,7 @@ def remove_old_plugins(names):
     if not codex:
         return names
     for name in names:
-        subprocess.run([codex, "plugin", "remove", "%s@%s" % (name, MARKETPLACE)],
+        subprocess.run([codex, "plugin", "remove", "%s@%s" % (name, LEGACY_MARKETPLACE)],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     return old_plugins()
 
@@ -200,7 +201,7 @@ def install(*, remove_retired=True):
         left = remove_old_plugins(before["old_plugins"])
         restart = True
         if left:
-            raise SystemExit("Could not remove the older AI Accounting plugins: " + ", ".join(left)
+            raise SystemExit("Could not remove the older Nabu plugins: " + ", ".join(left)
                              + ". Remove them in Codex (Plugins), then quit and reopen Codex.")
     if not before["windows_servers_ok"]:
         windows_mcp = windows_launcher()

@@ -5,7 +5,7 @@ description: "Set up once: check Python, create the accounting folder and save t
 
 ## Tell the user which skill is running
 
-After loading these instructions and before doing this work, say in chat: “I’m using AI Accounting’s Set Up Accounting skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
+After loading these instructions and before doing this work, say in chat: “I’m using Nabu’s Set Up Accounting skill.” Use this as the opening update for a direct request. Within a longer workflow, include it in the progress update for this step. Say it once per request when this skill is actually used. If a worker runs it, the coordinator gives the update.
 
 ## Shared case memory
 
@@ -29,7 +29,7 @@ Before asking for business details, run `<python> ../../scripts/install/check_en
 
 - On Windows, try the discovery fallbacks above before requesting access. If none can verify Python and access may be the cause, make one approval request for the read-only Python check. Use this exact text as the approval question in the tool call: “Can Codex check whether Python is installed? This won’t change anything.” Let the approval card ask the question. Skip the separate explanation or chat confirmation. Leave any command details the app displays in the approval card.
 - If the check finds Python 3.11 or newer, continue setup. If Python launches and the setup helper fails, explain the specific blocker in plain language.
-- If a completed check on Windows or macOS finds no Python installation, say “Python wasn’t found. Here’s how to install it.” If it finds only an older version, say which version was found, explain that AI Accounting needs 3.11 or newer, and give the same steps. Use the steps for the user’s operating system. If the check was blocked or declined, say “I couldn’t check whether Python is installed.” If the user knows it’s missing, give the steps below.
+- If a completed check on Windows or macOS finds no Python installation, say “Python wasn’t found. Here’s how to install it.” If it finds only an older version, say which version was found, explain that Nabu needs 3.11 or newer, and give the same steps. Use the steps for the user’s operating system. If the check was blocked or declined, say “I couldn’t check whether Python is installed.” If the user knows it’s missing, give the steps below.
 
 - `missing_packages` not empty, `windows_servers_ok` false or `old_plugins` not empty: give its message and ask "OK to fix?" On a yes, run `<python> ../../scripts/install/check_environment.py install`. It needs the internet, writes to a private folder in the Codex home and removes the old plugins with the Codex command, so request approval for that one command. If it fails, pass on its message. When it returns `restart_codex` true, tell the user to quit and reopen Codex, then continue.
 - `xero_ready` false: give the Node message once, only if the user wants Xero. Gmail invoices do not need Node; continue with everything else.

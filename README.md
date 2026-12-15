@@ -1,4 +1,4 @@
-# AI Accounting
+# Nabu
 
 Bookkeeping, BAS and tax return preparation for Australian small businesses and sole traders, done by chatting with Codex.
 
@@ -13,7 +13,7 @@ Bookkeeping, BAS and tax return preparation for Australian small businesses and 
 
 ## Install in Codex Desktop on Windows or macOS
 
-Use the Codex Desktop app for AI Accounting. The web ChatGPT chat runs separately from this local plugin.
+Use the Codex Desktop app for Nabu. The web ChatGPT chat runs separately from this local plugin.
 
 **1. Get Codex.** Download it from [openai.com/codex](https://openai.com/codex/), open it and sign in.
 
@@ -39,7 +39,7 @@ Use the Codex Desktop app for AI Accounting. The web ChatGPT chat runs separatel
 
 **Finding invoices in Gmail (optional):** in **Plugins**, install **Gmail** and sign in.
 
-**Connecting Xero (optional):** Choose **Connect Xero** under the **AI Accounting** plugin, or type **Set up my local Xero connection using AI Accounting**. The ChatGPT Xero connector has its own sign-in. Codex guides the one-time Xero app setup, opens the consent page, provides a clickable link if the browser stays closed, and checks the connection. You provide the Client ID once, then choose your organisation and click **Allow access**.
+**Connecting Xero (optional):** Choose **Connect Xero** under the **Nabu** plugin, or type **Set up my local Xero connection using Nabu**. The ChatGPT Xero connector has its own sign-in. Codex guides the one-time Xero app setup, opens the consent page, provides a clickable link if the browser stays closed, and checks the connection. You provide the Client ID once, then choose your organisation and click **Allow access**.
 
 <details>
 <summary>Rather install the programs yourself?</summary>
@@ -58,13 +58,15 @@ Node.js 22.12 or newer:
 
 </details>
 
-**3. Restart Codex and add the plugin.** Quit Codex completely so it sees the new programs. Open it again, go to **Plugins → Add marketplace**, paste this link and click **Install** on **AI Accounting**:
+**3. Restart Codex and add the plugin.** Quit Codex completely so it sees the new programs. Open it again, go to **Plugins → Add marketplace**, paste this link and click **Install** on **Nabu**:
 
 ```
 https://github.com/8intcloud8/ai-accounting.git
 ```
 
-It updates itself when Codex starts. Command line users can instead run `codex plugin marketplace add 8intcloud8/ai-accounting` and `codex plugin add ai-accounting@ai-accounting`.
+It updates itself when Codex starts. Command line users can instead run `codex plugin marketplace add 8intcloud8/ai-accounting` and `codex plugin add nabu@nabu`.
+
+**Upgrading from AI Accounting?** Add the marketplace from the same repository and install Nabu. Remove the previous AI Accounting plugin in Codex after Nabu is installed. Open your existing business folder to resume.
 
 **4. Start.** Open a new chat and type:
 
@@ -74,7 +76,7 @@ That's it. Codex asks a few questions and installs anything else it needs (it as
 
 **New to BAS or tax returns?** Ask about the process, for example **What is the process to do the BAS?** or **How do I do my tax return?** It shows a step-by-step guide: what to type, what to upload, who does each step and when it's due. It works even after setup.
 
-Codex asks you once to trust AI Accounting's hook (**Review hooks** in the message box, or **Settings > Hooks**). Trust it: it sends these questions to the guide.
+Codex asks you once to trust Nabu's hook (**Review hooks** in the message box, or **Settings > Hooks**). Trust it: it sends these questions to the guide.
 
 <details>
 <summary>Is the install line safe?</summary>
@@ -97,7 +99,7 @@ Just say what you want:
 - "Manage BAS for July to September"
 - "Manage tax return"
 
-For BAS or a tax return, AI Accounting checks your saved records, proposes what's clear and asks only for the missing facts or documents for that period. Answers are short: one status line, then a table of what needs you (item, amount, problem, what it needs).
+For BAS or a tax return, Nabu checks your saved records, proposes what's clear and asks only for the missing facts or documents for that period. Answers are short: one status line, then a table of what needs you (item, amount, problem, what it needs).
 
 Setup creates an accounting folder you choose:
 
@@ -107,7 +109,7 @@ Setup creates an accounting folder you choose:
 
 ## Included skills
 
-Codex can choose a skill from your request. To name one directly, say **Use AI Accounting’s Extract Bank Statements skill to extract my bank statements**. Each AI Accounting skill names itself in chat when it starts. You can use the same wording with any skill listed below.
+Codex can choose a skill from your request. To name one directly, say **Use Nabu’s Extract Bank Statements skill to extract my bank statements**. Each Nabu skill names itself in chat when it starts. You can use the same wording with any skill listed below.
 
 | Skill | What it does |
 | --- | --- |

@@ -1,5 +1,5 @@
 {
-  "description": "Send how-to-do-BAS and tax return questions to the AI Accounting guide.",
+  "description": "Send how-to-do-BAS and tax return questions to the Nabu guide.",
   "hooks": {
     "UserPromptSubmit": [
       {

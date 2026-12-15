@@ -53,14 +53,14 @@ class WindowsMcpTests(unittest.TestCase):
         self.assertTrue(windows_mcp.status(str(self.home)))
 
     def test_newest_installed_version_is_used(self):
-        cache = self.home / "plugins/cache/ai-accounting/ai-accounting"
+        cache = self.home / "plugins/cache/nabu/nabu"
         for version in ("0.2.9", "0.2.71", "0.2.10"):
             (cache / version).mkdir(parents=True)
         self.assertTrue(windows_mcp.newest(home=str(self.home)).endswith("0.2.71"))
         self.assertIsNone(windows_mcp.newest("missing", str(self.home)))
 
     def test_launcher_starts_the_bas_server(self):
-        version = self.home / "plugins/cache/ai-accounting/ai-accounting/1.0.0"
+        version = self.home / "plugins/cache/nabu/nabu/1.0.0"
         shutil.copytree(ROOT / "scripts", version / "scripts")
         windows_mcp.apply(str(self.home))
         launcher = self.home / "accounting-mcp" / "windows_mcp.py"

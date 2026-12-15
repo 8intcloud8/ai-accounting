@@ -1,6 +1,6 @@
 # ATO source notes for the user guide
 
-The steps to use AI Accounting are in [SKILL.md](../SKILL.md). These notes point to the supporting pages in the bundled `ato-library`. Use ato-docs for follow-up questions that depend on particular facts or reporting periods.
+The steps to use Nabu are in [SKILL.md](../SKILL.md). These notes point to the supporting pages in the bundled `ato-library`. Use ato-docs for follow-up questions that depend on particular facts or reporting periods.
 
 ## BAS (Business Activity Statement)
 

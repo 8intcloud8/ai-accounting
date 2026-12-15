@@ -1,11 +1,12 @@
 #!/bin/sh
-# One-step install of AI Accounting into Codex on a Mac.
+# One-step install of Nabu into Codex on a Mac.
 # Usage (paste into Terminal):
 #   curl -fsSL https://raw.githubusercontent.com/8intcloud8/ai-accounting/main/scripts/install/install.sh | sh
 set -e
 
 REPO="8intcloud8/ai-accounting"
-MARKETPLACE="ai-accounting"
+MARKETPLACE="nabu"
+LEGACY_MARKETPLACE="ai-accounting"
 
 codex=""
 for candidate in "$(command -v codex 2>/dev/null)" \
@@ -29,22 +30,22 @@ if [ -z "$git_path" ] || { [ "$git_path" = /usr/bin/git ] && ! xcode-select -p >
   exit 1
 fi
 
-echo "Adding AI Accounting to Codex..."
+echo "Adding Nabu to Codex..."
 # A repeat add succeeds without fetching. Refresh only an existing marketplace.
 marketplace_result=$("$codex" plugin marketplace add "$REPO" --json)
 if printf '%s\n' "$marketplace_result" | grep -Eq '"alreadyAdded"[[:space:]]*:[[:space:]]*true'; then
   "$codex" plugin marketplace upgrade "$MARKETPLACE" >/dev/null
 fi
 
-echo "Installing AI Accounting..."
-"$codex" plugin add "ai-accounting@$MARKETPLACE" >/dev/null
+echo "Installing Nabu..."
+"$codex" plugin add "nabu@$MARKETPLACE" >/dev/null
 
-# Before 0.9 every skill was its own plugin; remove those so no skill shows twice.
-for old in allocate-running-costs ato-docs classify-transactions extract-bankstatements \
+# Remove the old plugin ID and per-skill installs after Nabu is installed.
+for old in ai-accounting allocate-running-costs ato-docs classify-transactions extract-bankstatements \
     extract-invoices manage-accounting match-payments prepare-bas prepare-tax-report \
     reconcile-accounts review-invoices save-invoices search-email-invoices setup-accounting \
     setup-xero-mcp tax-intake upload-invoices-drive; do
-  "$codex" plugin remove "$old@$MARKETPLACE" >/dev/null 2>&1 || true
+  "$codex" plugin remove "$old@$LEGACY_MARKETPLACE" >/dev/null 2>&1 || true
 done
 
 # Python and Node.js: check first, install only what is missing or too old.

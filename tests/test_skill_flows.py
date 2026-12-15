@@ -221,18 +221,19 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         self.assertIn("**The guide below is the answer.**", text)
         self.assertIn("Do not run commands, open files or search the web", text)
         self.assertIn("exactly as written", text)
-        for heading in ("## BAS guide", "## Tax return guide", "## Follow-up questions"):
+        for heading in ("## First-time setup", "## BAS guide", "## Tax return guide",
+                        "## Coming back later", "## Follow-up questions"):
             self.assertIn(heading, text)
+        self.assertIn("`Set up my accounting`", text)
         bas = text[text.index("## BAS guide"):text.index("## Tax return guide")]
-        for phrase in ("`Set up my accounting`", "`Manage my BAS`", "credit card", "$82.50", "wages",
-                       "`Do my balances match the bank?`", "`Show my BAS`", "`I've sent my BAS to the ATO`",
-                       "28 Oct", "non-cash method", "$110", "Completing your BAS for GST",
-                       "pay any amount due separately"):
+        for phrase in ("`Manage my BAS`", "credit card", "wages", "Decision column",
+                       "`Show my BAS`", "`I've sent my BAS to the ATO`"):
             self.assertIn(phrase, bas)
-        tax = text[text.index("## Tax return guide"):text.index("## Follow-up questions")]
-        for phrase in ("`Manage my tax return`", "12 months", "equipment", "31 October",
-                       "P8", "item 6", "item 7", "myTax", "Company tax return instructions 2026"):
+        tax = text[text.index("## Tax return guide"):text.index("## Coming back later")]
+        for phrase in ("`Manage my tax return`", "equipment", "annual report", "Excel"):
             self.assertIn(phrase, tax)
+        for tax_topic in ("$82.50", "31 October", "non-cash method", "item 7"):
+            self.assertNotIn(tax_topic, bas + tax)
         for internal_name in ("prepare-bas", "prepare-tax-report", "manage-accounting", "visualize"):
             self.assertNotIn(internal_name, (bas + tax).lower())
         self.assertNotIn("scripts/", text)

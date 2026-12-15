@@ -13,4 +13,4 @@ printf '%s' "$prompt" | grep -Eq '(^|[^a-z])how([^a-z]|$)|process|steps|walk me 
 printf '%s' "$prompt" | grep -Eq 'how much|how many' && exit 0
 
 skill="${PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}/skills/how-to-do-bas-or-tax-return/SKILL.md"
-printf '%s\n' "AI Accounting: this message asks how to do a BAS or tax return, or about its steps. Use the how-to-do-bas-or-tax-return skill now: read $skill and reply with its guide text exactly as written. Do not write your own steps, list or lesson. Ignore this note only if the message asks to do actual work on the user's books or about a specific figure."
+printf '%s\n' "Nabu: this message asks how to do a BAS or tax return, or about its steps. Use the how-to-do-bas-or-tax-return skill now: read $skill and reply with its guide text exactly as written. Do not write your own steps, list or lesson. Ignore this note only if the message asks to do actual work on the user's books or about a specific figure."

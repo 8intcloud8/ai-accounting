@@ -91,7 +91,7 @@ class WindowsRetiredServerTests(unittest.TestCase):
             self.assertEqual([str(Path(temp) / "accounting-mcp/windows_mcp.py"), "launch", "bas"],
                              entry["args"])
             self.assertNotIn("bill-search-app", config["mcp_servers"])
-            switches = config["plugins"]["ai-accounting@ai-accounting"]["mcp_servers"]
+            switches = config["plugins"]["nabu@nabu"]["mcp_servers"]
             self.assertFalse(switches["bas"]["enabled"])
             self.assertFalse(switches["xero"]["enabled"])
             self.assertEqual("xero", config["mcp_servers"]["xero"]["args"][-1])
@@ -122,7 +122,7 @@ class WindowsRetiredServerTests(unittest.TestCase):
         updated = windows_mcp.planned_config(old, "py", "l")
         self.assertNotIn('manage-accounting@', updated)
         self.assertNotIn('search-email-invoices@', updated)
-        self.assertIn('[plugins."ai-accounting@ai-accounting".mcp_servers."bas"]', updated)
+        self.assertIn('[plugins."nabu@nabu".mcp_servers."bas"]', updated)
         self.assertIn('[mcp_servers."bas"]', updated)
 
     def test_old_gmail_server_entries_are_removed(self):
