@@ -224,15 +224,17 @@ class SkillWindowsInstructionTests(unittest.TestCase):
         for heading in ("## BAS guide", "## Tax return guide", "## Follow-up questions"):
             self.assertIn(heading, text)
         bas = text[text.index("## BAS guide"):text.index("## Tax return guide")]
-        for phrase in ("`Set up my accounting`", "`Manage my BAS`", "credit card", "$82.50", "Wages",
+        for phrase in ("`Set up my accounting`", "`Manage my BAS`", "credit card", "$82.50", "wages",
                        "`Do my balances match the bank?`", "`Show my BAS`", "`I've sent my BAS to the ATO`",
-                       "28 Oct", "never sends your BAS"):
+                       "28 Oct", "non-cash method", "$110", "Completing your BAS for GST",
+                       "pay any amount due separately"):
             self.assertIn(phrase, bas)
         tax = text[text.index("## Tax return guide"):text.index("## Follow-up questions")]
-        for phrase in ("`Manage my tax return`", "12 months", "equipment", "31 October", "never sends your return"):
+        for phrase in ("`Manage my tax return`", "12 months", "equipment", "31 October",
+                       "P8", "item 6", "item 7", "myTax", "Company tax return instructions 2026"):
             self.assertIn(phrase, tax)
-        for jargon in ("lodge", "activity statement", "registered agent", "workpaper", "visualize"):
-            self.assertNotIn(jargon, (bas + tax).lower())
+        for internal_name in ("prepare-bas", "prepare-tax-report", "manage-accounting", "visualize"):
+            self.assertNotIn(internal_name, (bas + tax).lower())
         self.assertNotIn("scripts/", text)
         self.assertTrue((skill / "agents/openai.yaml").is_file())
         for heading in ("## BAS (Business Activity Statement)", "## Tax return", "## Words you'll see"):

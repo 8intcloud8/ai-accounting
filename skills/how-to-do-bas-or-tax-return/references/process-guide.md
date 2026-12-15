@@ -1,78 +1,24 @@
-# BAS and tax return process guide
+# ATO source notes for the user guide
 
-Plain-language source for the how-to-do-bas-or-tax-return skill. Check every date and threshold
-against the ATO library or ato.gov.au for the user's period before stating it.
+The steps to use AI Accounting are in [SKILL.md](../SKILL.md). These notes point to the supporting pages in the bundled `ato-library`. Use ato-docs for follow-up questions that depend on particular facts or reporting periods.
 
 ## BAS (Business Activity Statement)
 
-**What it is.** A short form a business sends the ATO, usually every quarter. It
-reports the GST charged on sales, the GST paid on business purchases, and tax held
-back from wages. The difference is paid to the ATO, or refunded.
-
-**Who needs it.** Businesses registered for GST. Registration is required once
-GST turnover reaches $75,000 a year and optional below that. Employers that
-withhold tax from wages also report it on the BAS.
-
-**Simpler BAS.** Most small businesses (GST turnover under $10 million) report only:
-
-| Label | Meaning |
-|---|---|
-| G1 | Total sales, including GST |
-| 1A | GST on sales (owed to the ATO) |
-| 1B | GST on purchases (claimed back) |
-
-With employees also: W1 total wages, W2 tax withheld from them.
-
-**Cash or accrual.** Cash: count a sale or purchase when the money moves.
-Accrual: count it on the invoice date. Small businesses usually use cash.
-
-**Quarterly due dates** (lodge and pay):
-
-| Quarter | Due |
-|---|---|
-| July–September | 28 October |
-| October–December | 28 February |
-| January–March | 28 April |
-| April–June | 28 July |
-
-A registered tax or BAS agent may get later dates. Weekend or public holiday:
-the next business day.
-
-**Steps.** In the skill's text guide (SKILL.md).
-
-**Key rule.** To claim GST back on a purchase over $82.50 (including GST) you need
-a tax invoice from the supplier showing their ABN and the GST.
+- **What to check before starting.** *Completing your BAS for GST*, p. 3, explains checking the reporting period, reporting applicable boxes and using whole dollars. Cash reporting follows payments, including part payments. Non-cash reporting generally follows the earlier of the invoice or any payment.
+- **How to check the draft.** The same guide, pp. 2–5, explains G1 total sales, 1A GST on sales and 1B GST on purchases. Check the method and labels on the specific form.
+- **Evidence.** *Tax invoices*, p. 1, and *GST for small business*, p. 1 (the online course transcript under “Can I claim a GST credit for a purchase?”), cover tax invoices, business use and the $82.50 threshold. A payment alone does not establish GST eligibility.
+- **Payment and reporting dates.** The course transcript under “Reporting and paying GST” lists standard quarterly dates. The ATO [BAS due dates and payment guide](https://www.ato.gov.au/api/public/content/0-9fc804ad-a043-4a35-b540-16b71d9ca9bf#page=8) confirms that the date for the user's BAS is on the statement.
 
 ## Tax return
 
-**What it is.** A yearly report of income and expenses for the financial year
-(1 July to 30 June). The ATO works out the tax from it.
-
-**Sole trader.** The business income and expenses go in the owner's own
-individual tax return, with the business and professional items schedule. Tax
-is at personal rates. Lodging yourself: due 31 October. Through a registered
-tax agent: usually later.
-
-**Company (Pty Ltd).** The company lodges its own company tax return and pays
-company tax. The director's salary or dividends go in the director's own return.
-Company returns are usually lodged by a tax agent; due dates vary, so check.
-
-**Steps.** In the skill's text guide (SKILL.md).
+- **Sole trader.** *Business and professional items schedule instructions 2026*, p. 25, explains that business income and expenses in P8 start from the accounts, with tax adjustments reviewed separately. The ATO *Individual tax return and instructions 2026*, p. 126, points sole traders to that schedule.
+- **Company.** *Company tax return instructions 2026*, pp. 103–104, shows how the company starts with total profit or loss at item 6 and adjusts it for tax at item 7.
+- **Sending the return.** *Individual tax return instructions 2026*, p. 80, covers filing options and the individual deadline. The ATO [Income tax return by business structure](https://www.ato.gov.au/api/public/content/0-46cb7702-aef5-45f6-8a16-f2e1b08c86b8#page=4) covers how to file and check due dates for sole traders and companies. Use the instructions for the actual income year.
 
 ## Words you'll see
 
-| Term | Meaning |
-|---|---|
-| ATO | Australian Taxation Office, the tax authority |
-| ABN | Australian Business Number, your business ID |
-| GST | 10% tax on most goods and services |
-| GST credit | GST you paid on business purchases, claimed back |
-| BAS | Business Activity Statement, the regular GST report |
-| Tax invoice | Supplier invoice with their ABN and GST, needed to claim GST over $82.50 |
-| PAYG withholding | Tax an employer holds back from wages and pays to the ATO |
-| PAYG instalments | Income tax paid in advance during the year |
-| STP | Single Touch Payroll, payroll software reporting wages to the ATO |
-| Financial year | 1 July to 30 June |
-| Lodge | Send the form to the ATO |
-| Reconcile | Check your records match the bank's |
-| Registered agent | A tax or BAS agent registered to lodge for you |
+- **BAS** means Business Activity Statement. Each form shows the period and boxes to report.
+- **GST credit** is an amount of GST you can claim on an eligible business purchase.
+- **PAYG withholding** is tax taken out of payments such as wages. **PAYG instalments** are advance payments towards income tax.
+- **Reconcile** means check that the transactions you recorded bring each account to the closing balance on its statement.
+- **Lodge** means submit the form to the ATO.
