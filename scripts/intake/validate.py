@@ -17,6 +17,10 @@ Usage:
 closing balances the file is then not blocked (balance_status is
 "not-available"), but every other check still applies. PDF statements
 must not use it.
+
+Any file without opening and closing balances is also accepted when every
+row has a running balance and the chain has no break (balance_status
+"boundary-not-confirmed"; never "verified").
 """
 import argparse
 import json
@@ -109,6 +113,16 @@ def check_running_balance(rows, opening=None):
         "reconciled": (not mismatches) if checked else None,
         "order": order,
     }
+
+
+def running_balance_covers_all(rows, running):
+    """True when every row carries a balance and the chain has no break.
+
+    Then the file is accepted without printed opening/closing balances, as
+    "boundary-not-confirmed": the rows agree with each other, but a missing
+    line before the first or after the last row cannot be ruled out.
+    """
+    return bool(rows) and all(row.get("balance") is not None for row in rows) and not running["mismatches"]
 
 
 def balance_status(reconciled):
@@ -263,12 +277,13 @@ def main():
     if report["checks"]["balance_reconciliation"].get("reconciled") is False:
         issues.append("Balance does not reconcile with opening/closing values.")
     reconciled = report["checks"]["balance_reconciliation"].get("reconciled")
-    report["balance_status"] = balance_status(reconciled)
+    running = report["checks"]["running_balance"]
+    chain_only = reconciled is None and running_balance_covers_all(rows, running)
+    report["balance_status"] = "boundary-not-confirmed" if chain_only else balance_status(reconciled)
     if args.balances_optional and not balances_optional:
         issues.append("--balances-optional refused: rows are not all from CSV/Excel.")
-    if reconciled is None and not balances_optional:
+    if reconciled is None and not balances_optional and not chain_only:
         issues.append("Not verified: opening and closing balance not supplied.")
-    running = report["checks"]["running_balance"]
     if running["mismatches"]:
         issues.append(f"Running balance breaks at {len(running['mismatches'])} row(s).")
     if report["checks"]["suspiciously_few_transactions"]["flag"]:
