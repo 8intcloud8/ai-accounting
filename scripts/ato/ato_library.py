@@ -163,9 +163,10 @@ def _iso(value, name):
         raise ValueError(f"{name} must be YYYY-MM-DD") from None
 
 
-def add(file, title=None, url=None, issued=None, applies_from=None, applies_to=None):
+def add(file, title=None, url=None, issued=None, applies_from=None, applies_to=None, checked=None):
     """Maintainer command: copy a guide into the code's ato-library/ and extract its pages
-    into the search index. Re-adding the same file updates its details."""
+    into the search index. Re-adding the same file updates its details.
+    `checked`: the date someone confirmed on the ATO site that this is still the current version."""
     source = Path(file).expanduser().resolve(strict=True)
     if url and not url.startswith("https://"):
         raise ValueError("url must be the https address the guide came from")
@@ -183,6 +184,7 @@ def add(file, title=None, url=None, issued=None, applies_from=None, applies_to=N
              "issued": _iso(issued, "issued") or old.get("issued"),
              "applies_from": _iso(applies_from, "applies_from") or old.get("applies_from"),
              "applies_to": _iso(applies_to, "applies_to") or old.get("applies_to"),
+             "checked": _iso(checked, "checked") or old.get("checked"),
              "added": old.get("added") or date.today().isoformat(), "pages": pages}
     if not stored.exists():
         shutil.copy2(source, stored)
@@ -238,9 +240,11 @@ def _warnings(guide, period_end=None):
     period_warning = _period_warning(guide, period_end)
     if period_warning:
         out.append(period_warning)
-    dated = guide.get("issued") or guide.get("added")
+    # Age counts from the later of the issue date and the last check that it is still current.
+    dated = max((d for d in (guide.get("issued") or guide.get("added"), guide.get("checked")) if d), default=None)
     if dated and (date.today() - date.fromisoformat(dated)).days > STALE_DAYS:
-        out.append(f"dated {dated}, over 12 months old: check the ATO site for a newer version")
+        out.append(f"dated {dated}, over 12 months old: check the ATO site for a newer version, "
+                   "or record that this one is still current (ato-add --checked)")
     if not guide.get("url"):
         out.append("no ATO source address recorded")
     else:
@@ -392,7 +396,7 @@ def verify_quote(citation, period_end=None):
 def add_commands(sub):
     a = sub.add_parser("ato-add", help="Maintainer: add an ATO guide to the code's library")
     a.add_argument("--file", type=Path, required=True)
-    for name in ("title", "url", "issued", "applies-from", "applies-to"):
+    for name in ("title", "url", "issued", "applies-from", "applies-to", "checked"):
         a.add_argument(f"--{name}")
     sub.add_parser("ato-sync", help="Maintainer: extract guides dropped into ato-library/")
     s = sub.add_parser("ato-search", help="Search the ATO library")
@@ -414,7 +418,8 @@ LIBRARY_COMMANDS = ("ato-add", "ato-sync", "ato-search", "ato-outline", "ato-pag
 
 def dispatch(args):
     if args.command == "ato-add":
-        return add(args.file, args.title, args.url, args.issued, args.applies_from, args.applies_to)
+        return add(args.file, args.title, args.url, args.issued, args.applies_from, args.applies_to,
+                   args.checked)
     if args.command == "ato-sync":
         return sync()
     if args.command == "ato-search":
