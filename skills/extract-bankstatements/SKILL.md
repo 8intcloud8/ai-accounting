@@ -95,10 +95,10 @@ CSV and Excel files go through the scripts. Nabu has no fixed PDF statement read
 - Read every page in full. If a page has no text, look at an image of the page.
 - Write one JSON row per transaction, in printed order: `date` (DD/MM/YYYY), `description` as printed, `debit` or `credit` (positive, exactly one), `balance` as printed when the line shows one, `file` (file name) and `source_type: "pdf"`. Skip opening/closing balance lines, carried-forward lines, page totals and headings.
 - Copy the statement's printed opening and closing balances, and its printed total debits and credits when shown. Never work them out from your own rows.
-- Check your rows with validate.py (`--opening`, `--closing`, never `--balances-optional`), and compare your debit and credit totals with the printed totals. If anything breaks or does not tie, reread those lines of the PDF and fix the rows, up to 3 rounds. Never change a number to make it tie.
-- If the statement prints no opening or closing balance (an app export or screenshot), run validate.py without them. When every row has a printed running balance and the chain has no break, it reports `balance_status: boundary-not-confirmed` and the file may be approved. Never report it as verified or reconciled; say in the report that the first and last lines were not confirmed against a statement balance. Without a running balance on every row and without opening and closing balances, it is not approved: tell the user what is missing.
+- Check your rows with validate.py (`--opening`, `--closing`), and compare your debit and credit totals with the printed totals. If anything breaks or does not tie, reread those lines of the PDF and fix the rows, up to 3 rounds. Never change a number to make it tie.
+- If the statement prints no opening or closing balance (an app export or screenshot), run validate.py without them. When every row has a printed running balance and the chain has no break, it reports `balance_status: boundary-not-confirmed` and the file may be approved. Never report it as verified or reconciled; show validate.py's `flags` entry to the user next to that file. Without a running balance on every row and without opening and closing balances, it is not approved: tell the user what is missing.
 
-CSV and Excel files may be approved without opening and closing balances when they are otherwise clean (`validate.py --balances-optional`). Report their balance status as not-available, not verified.
+CSV and Excel files are accepted without opening and closing balances. validate.py then returns a `flags` entry: show it to the user next to that file in the report and the workbook, and never call the file verified or reconciled.
 
 ## Shared runtime
 

@@ -13,10 +13,10 @@ Usage:
                          [--fy-start 2024-07-01] [--fy-end 2025-06-30]
                          [--balances-optional]
 
---balances-optional is for CSV/Excel sources only. Without opening and
-closing balances the file is then not blocked (balance_status is
-"not-available"), but every other check still applies. PDF statements
-must not use it.
+CSV/Excel rows never need opening and closing balances: without them the
+file is not blocked (balance_status "not-available"), but every other check
+still applies. --balances-optional is kept for old callers and is refused
+for PDF or untagged rows.
 
 Any file without opening and closing balances is also accepted when every
 row has a running balance and the chain has no break (balance_status
@@ -30,6 +30,7 @@ from collections import Counter
 from datetime import datetime
 
 TOLERANCE = 0.01
+UNCHECKED_FLAG = "Accepted without opening and closing balances: not checked against the bank's balance."
 
 # Only these row sources may skip opening/closing balances. PDF rows and
 # rows with no source_type always need them.
@@ -150,7 +151,7 @@ def main():
         print(json.dumps({"error": f"Could not parse rows: {e}"}))
         sys.exit(1)
 
-    balances_optional = args.balances_optional and balances_optional_allowed(rows)
+    balances_optional = balances_optional_allowed(rows)  # CSV/Excel never need opening/closing
     report = {
         "row_count": len(rows),
         "balances_optional": balances_optional,
@@ -290,6 +291,8 @@ def main():
         issues.append("Suspiciously few transactions for a file that appears to span a full month.")
 
     report["issues"] = issues
+    # Accepted but not checked against the bank's balance: shown to the user, does not block.
+    report["flags"] = [UNCHECKED_FLAG] if reconciled is None and (balances_optional or chain_only) else []
     report["verified"] = report["checks"]["balance_reconciliation"].get("reconciled") is True
     report["clean"] = len(issues) == 0
 
