@@ -29,7 +29,7 @@ Read `../../references/proactive-tax-review.md` during every transaction-use/cla
 
 Combine bank statement files (CSV, Excel, PDF) into a standardised CSV with columns: `date, description, debit, credit, file`, plus an editable `.xlsx` review workbook. Excel is the default user-facing review; retain CSV and local storage for source integrity.
 
-Each file goes through three steps — map, extract, validate — in a review loop so each statement's quirks are handled correctly before being added to the combined output. Follow `references/bank-mapper.md`, `references/bank-extractor.md` and `references/bank-validator.md` for each step.
+Each CSV or Excel file goes through three steps — map, extract, validate — in a review loop so each statement's quirks are handled correctly before being added to the combined output. Follow `references/bank-mapper.md`, `references/bank-extractor.md` and `references/bank-validator.md` for each step.
 
 ## Steps
 
@@ -43,7 +43,7 @@ Each file goes through three steps — map, extract, validate — in a review lo
 
 **4. List and identify files.** List all CSV/Excel/PDF files in the folder. Identify which are actual bank statements — skip anything that's clearly an invoice, bill, or receipt (those aren't statements and belong to a different workflow).
 
-**5. Run the mapper → extractor → validator loop for each statement file:**
+**5. Run the mapper → extractor → validator loop for each CSV or Excel statement file.** For a PDF, follow "PDF statements" below instead of the mapper and extractor, then validate the same way:
 
 - Map: follow `references/bank-mapper.md` for the file → get a column mapping.
 - Extract: follow `references/bank-extractor.md` with the file + mapping → get extracted rows.
@@ -88,9 +88,15 @@ Omit `--account` only when exporting all imported accounts intentionally. Use `s
 
 For multiple files, also include a compact table in the report with one row per file: filename, transaction count, total debit, total credit, balance status (`reconciled` / `not-available` / `mismatch`), followed by combined totals. Combined totals use the final deduplicated output. Do not equate bank credits with taxable income or debits with deductible expenses.
 
-## Text PDF statements
+## PDF statements
 
-The inspector and extractor read any text-based PDF the same way, with no per-bank layout. Each transaction line is date, description, amount, balance. Every balance must move by its amount, and the reader keeps the order (printed or reversed) that makes every balance match. It refuses rather than guesses: a balance mismatch, a date-led line it cannot read, a printed summary that does not tie, or no transaction lines. Debit or credit comes from the printed sign, or from the balance change when amounts are unsigned; the first line of an unsigned statement needs an opening balance. Scanned PDFs still need OCR first. A file is verified only when validate.py gets both opening and closing balances, from the statement's printed balances or from the user. PDF statements without them are not approved.
+CSV and Excel files go through the scripts. PDF statements do not: no script reads them, so you read the PDF yourself, text or scanned. Do not write or run a parser for it.
+
+- Read every page in full. If you cannot see a page's text, look at an image of the page.
+- Write one JSON row per transaction, in printed order: `date` (DD/MM/YYYY), `description` as printed, `debit` or `credit` (positive, exactly one), `balance` as printed when the line shows one, `file` (file name) and `source_type: "pdf"`. Skip opening/closing balance lines, carried-forward lines, page totals and headings.
+- Copy the statement's printed opening and closing balances, and its printed total debits and credits when shown. Never work them out from your own rows.
+- Check your rows with validate.py (`--opening`, `--closing`, never `--balances-optional`), and compare your debit and credit totals with the printed totals. If anything breaks or does not tie, reread those lines of the PDF and fix the rows, up to 3 rounds. Never change a number to make it tie.
+- A PDF is approved only when validate.py verifies it with printed opening and closing balances (or balances the user gives). If it has none, it is not approved: tell the user what is missing.
 
 CSV and Excel files may be approved without opening and closing balances when they are otherwise clean (`validate.py --balances-optional`). Report their balance status as not-available, not verified.
 

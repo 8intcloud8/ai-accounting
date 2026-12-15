@@ -85,7 +85,7 @@ Folders under `scripts/` are Python packages and import each other as `scripts.<
 | Folder | What is in it |
 |---|---|
 | `ledger/` | Books and stores: `accounting_store.py` (command-line entry), chart, products, proposals, journals, locks, recodes, bank rules, memory |
-| `intake/` | Source documents in: bank statements (`extract.py`, `inspect_statement.py`, `pdf_lines.py`, `validate.py`) and Gmail invoices (`email_invoices.py`) |
+| `intake/` | Source documents in: bank statements (`extract.py` and `inspect_statement.py` for CSV/Excel; PDFs are read by the agent; `validate.py` checks all) and Gmail invoices (`email_invoices.py`) |
 | `bas/` | BAS and PAYG: applicability, labels, dashboard and its MCP view (`bas_mcp.py`, `bas_view.html`) |
 | `reports/` | Workbooks and returns: Xero-style reports, the master workbook, GST reconciliation, tax labels |
 | `xero/` | Xero connection and push: `xero_auth.py` (launcher and OAuth), `xero_push.py`, `xero_tax.py`, the token helpers and Node server |
