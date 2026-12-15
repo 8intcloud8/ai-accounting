@@ -65,7 +65,7 @@ python3 ../../scripts/ledger/accounting_store.py import --source "<original stat
 
 - The script validates every row before writing, saves amounts as integer cents, and atomically saves the source hash, import history, transactions, and source links. A failure must be reported; never claim data was saved if the command fails.
 - Identical source reimports are skipped. Changed extracted rows for an already imported source require explicit correction; never delete old history to force reimport.
-- Matching rows in a different source are ambiguous without bank transaction IDs. The script rejects the entire import for review instead of silently discarding legitimate payments. Repeated identical rows within one file are retained. Report the conflict; do not alter descriptions or account IDs to bypass it. Exact source reimports are safely skipped.
+- Statements for the same account may overlap (for example a formal statement and an app export). Rows already in the books (same date, description and amount) are linked to the new file, not added again; only the rest are added, and the file is kept as a source. If a new row has the same date and amount as an existing transaction but different wording, the script refuses the whole file: tell the user which row, and do not change descriptions or account IDs to get past it. Repeated identical rows within one file are kept.
 - Exclude generated CSV exports from source discovery. Preserve source files.
 - Retrieve the deduplicated records for the requested financial-year dates and create a fresh CSV export. If the destination exists, choose a new filename; the exporter refuses to overwrite files:
 

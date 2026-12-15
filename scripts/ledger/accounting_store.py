@@ -170,6 +170,37 @@ def backup_before_chart_migration(path: Path) -> Path:
     return output
 
 
+def refuse_reworded_overlap(db: sqlite3.Connection, account: str, rows: list) -> None:
+    """Statements that overlap: rows already in the books are linked, not re-added.
+
+    A row matches an existing transaction when date, description, amount and
+    occurrence agree. A new row with the same date and amount as an existing,
+    unmatched transaction may be the same payment worded differently by another
+    statement, so the whole import is refused rather than counting it twice.
+    """
+    matched = set()
+    unmatched = []
+    for day, _description, debit, credit, fingerprint, occurrence in rows:
+        existing = db.execute(
+            "SELECT id FROM transactions WHERE account_id=? AND fingerprint=? AND occurrence=?",
+            (account, fingerprint, occurrence),
+        ).fetchone()
+        if existing:
+            matched.add(existing[0])
+        else:
+            unmatched.append((day, debit, credit))
+    for day, debit, credit in unmatched:
+        for (other,) in db.execute(
+            "SELECT id FROM transactions WHERE account_id=? AND date=? AND debit_cents=? AND credit_cents=?",
+            (account, day, debit, credit),
+        ).fetchall():
+            if other not in matched:
+                raise ValueError(
+                    f"Row on {day} has the same date and amount as existing transaction {other} "
+                    "but different wording; check whether it is the same payment before importing"
+                )
+
+
 def import_approved(path: Path, source: Path, account: str, payload: dict) -> dict:
     """Persist validator-approved rows atomically; reject altered reimports."""
     if payload.get("decision") != "approved":
@@ -199,15 +230,7 @@ def import_approved(path: Path, source: Path, account: str, payload: dict) -> di
                 "existing_transactions": len(rows),
                 "already_imported": True,
             }
-        for row in rows:
-            existing = db.execute(
-                "SELECT id FROM transactions WHERE account_id=? AND fingerprint=?",
-                (account, row[4]),
-            ).fetchone()
-            if existing:
-                raise ValueError(
-                    f"Ambiguous overlap with existing transaction {existing[0]}; review required before importing this source"
-                )
+        refuse_reworded_overlap(db, account, rows)
         db.execute("INSERT OR IGNORE INTO accounts(id) VALUES (?)", (account,))
         import_id = db.execute(
             "INSERT INTO imports(account_id,source_path,source_sha256,rows_sha256,row_count) VALUES (?,?,?,?,?)",
