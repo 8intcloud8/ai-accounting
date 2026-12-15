@@ -9,7 +9,7 @@ import hashlib
 import json
 import os
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import date
 from pathlib import Path
 from scripts.bas import bas_labels
@@ -421,7 +421,18 @@ def personal_source(db, account_id):
         "SELECT suffix FROM payment_sources WHERE owner='personal' AND suffix<>''"))
 
 
-def post_journal(path, payload, connect):
+@contextmanager
+def journal_db(path, connect, db=None):
+    """Own connection and transaction, or the caller's shared one (it commits)."""
+    if db is not None:
+        yield db
+        return
+    with closing(connect(path)) as own, own:
+        own.execute("BEGIN IMMEDIATE")
+        yield own
+
+
+def post_journal(path, payload, connect, db=None):
     lines = payload.get("lines")
     if not isinstance(lines, list) or len(lines) < 2:
         raise ValueError("At least two ledger lines required")
@@ -471,9 +482,8 @@ def post_journal(path, payload, connect):
     attribution = day(tax.get("attribution_date"))
     if status == "reviewed" and gst is None:
         raise ValueError("Reviewed GST cannot be unknown")
-    with closing(connect(path)) as db, db:
+    with journal_db(path, connect, db) as db:
         db.row_factory = sqlite3.Row
-        db.execute("BEGIN IMMEDIATE")
         lock_date.check(db, posting_day)
         if isinstance(tax.get("attribution_date"), str):
             lock_date.check(db, tax["attribution_date"], "GST attribution")
