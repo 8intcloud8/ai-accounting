@@ -34,8 +34,8 @@ class NextStepTests(unittest.TestCase):
         self.temp.cleanup()
 
     def add_transaction(self, day="15/08/2026"):
-        source = self.root / "statement.csv"
-        source.write_text("statement")
+        source = self.root / f"statement-{day.replace('/', '-')}.csv"
+        source.write_text("statement " + day)
         import_approved(self.db, source, "bank", {"decision": "approved", "rows": [
             {"date": day, "description": "Customer", "credit": "110.00"}]})
 
@@ -45,6 +45,32 @@ class NextStepTests(unittest.TestCase):
 
     def test_period_without_transactions_is_last_finished_quarter(self):
         self.assertEqual(next_step.active_period(self.db, today=date(2026, 11, 17)),
+                         ("2026-07-01", "2026-09-30"))
+
+    def work_on(self, start, end):
+        with closing(connect(self.db)) as db, db:
+            db.execute("INSERT INTO workflow_events(start,end,step,evidence,state_digest) "
+                       "VALUES (?,?,'source_completeness','test','x')", (start, end))
+
+    def test_later_lines_do_not_move_off_the_quarter_being_worked_on(self):
+        self.add_transaction("15/08/2026")
+        self.add_transaction("10/11/2026")
+        self.work_on("2026-07-01", "2026-09-30")
+        self.assertEqual(next_step.active_period(self.db, today=date(2026, 12, 15)),
+                         ("2026-07-01", "2026-09-30"))
+
+    def test_finished_quarter_moves_on_to_the_next(self):
+        self.add_transaction("15/08/2026")
+        self.add_transaction("10/11/2026")
+        self.work_on("2026-07-01", "2026-09-30")
+        with patch.object(next_step, "first_problem", return_value=None):
+            self.assertEqual(next_step.active_period(self.db, today=date(2026, 12, 15)),
+                             ("2026-10-01", "2026-12-31"))
+
+    def test_no_work_yet_starts_at_last_ended_quarter_with_transactions(self):
+        self.add_transaction("15/08/2026")
+        self.add_transaction("10/11/2026")
+        self.assertEqual(next_step.active_period(self.db, today=date(2026, 12, 15)),
                          ("2026-07-01", "2026-09-30"))
 
     def test_explicit_period_wins(self):
