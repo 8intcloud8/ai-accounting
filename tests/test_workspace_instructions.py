@@ -27,6 +27,12 @@ class WorkspaceInstructionsTests(unittest.TestCase):
         self.assertIn("Never open other accounting folders", text)
         self.assertIn("extract every statement and invoice here yourself", text)
 
+    def test_rule_checks_status_before_ending_a_reply(self):
+        wi.ensure(self.root)
+        text = self.agents.read_text()
+        self.assertIn("before you end a reply, run `workflow-status`", text)
+        self.assertIn("ask_all", text)
+
     def test_creates_file_with_guided_rule(self):
         wi.ensure(self.root)
         content = self.agents.read_text()

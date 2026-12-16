@@ -480,6 +480,8 @@ def post_journal(path, payload, connect, db=None):
         raise ValueError("Excluded movements must have zero GST and gross")
     evidence = text(tax.get("evidence"), "GST treatment evidence")
     attribution = day(tax.get("attribution_date"))
+    if status == "reviewed":
+        bas_labels.check_small_purchase_credit(label, gross, gst, evidence)
     if status == "reviewed" and gst is None:
         raise ValueError("Reviewed GST cannot be unknown")
     with journal_db(path, connect, db) as db:

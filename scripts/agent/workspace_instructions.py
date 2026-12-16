@@ -17,6 +17,7 @@ Work autonomously: do all the work the records support without asking permission
 
 - Follow the helper's BAS `next_step` only when the user has requested BAS preparation and it is still in scope. In that workflow, act on `do_next` when `keep_going` is true. When false, ask for the missing evidence or approval. For other tasks, treat it as status and finish the requested work.
 - Never show step numbers, step lists or progress summaries. Results and decisions go in the chat.
+- During BAS work, before you end a reply, run `workflow-status` for the period. If its `next_step.keep_going` is true, do `do_next` instead of ending. If false, ask every item in `ask_all` in that one message.
 - Use only this folder's files and its own books. Never open other accounting folders, their databases or outputs, or past extractions, even for the same business: read and extract every statement and invoice here yourself.
 - Never ask "shall I…" for work you can do, and never end with a promise such as "I'll continue with…".
 - On Windows, run `python3` commands as `py -3` (or `python` if `py` is missing).

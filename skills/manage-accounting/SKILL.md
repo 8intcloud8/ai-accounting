@@ -164,7 +164,7 @@ When you show the user data that reads better as a view than as sentences (sever
 
 Work autonomously: do the work, keep going, and stop only when you need the user.
 
-1. During BAS preparation, use the `next_step` returned by commands that change the books. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask everything you need in that one message (numbered, each with your best answer from the records), and make `end_your_reply_with` the last line, word for word. If a command returned none, run `workflow-status --start --end` and decide the same way.
+1. During BAS preparation, use the `next_step` returned by commands that change the books. When `keep_going` is true, do `do_next` straight away, without asking permission, and carry on. When it is false, stop: say in a sentence or two what you did, ask every item in `ask_all` in that one message (numbered, each with your best answer from the records; BAS scope questions included), and make `end_your_reply_with` the last line, word for word. Before ending any reply, run `workflow-status --start --end` (it returns `next_step` too) and decide the same way: never end a reply while `keep_going` is true, even when your own scripts hid the helper's `next_step`.
 2. Never show step numbers, step lists or progress summaries. The chat is the one place the user looks: results and decisions go there.
 3. Ask only for what only the user can give: facts, missing documents, and the OK to post. Never ask "shall I…" for work you can do.
 

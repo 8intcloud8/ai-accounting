@@ -104,6 +104,28 @@ class NextStepTests(unittest.TestCase):
         self.assertIn("only when the user has requested BAS preparation", guide["instruction"])
         self.assertEqual(guide["do_next"], "Classify the 13 uncategorised transactions")
 
+    def test_stop_lists_every_open_question_including_bas_scope(self):
+        approval = {"code": "proposals_awaiting_approval", "count": 3, "text": "3 proposals", "who": "user", "step": 4}
+        problems = [approval,
+                    {"code": "intake_question", "count": 1, "who": "user", "step": 5,
+                     "text": "BAS scope — fuel_tax_credits: Are you registered for fuel tax credits?"},
+                    {"code": "intake_question", "count": 1, "who": "user", "step": 5,
+                     "text": "BAS scope — capital_events: Review asset versus expense treatment."},
+                    {"code": "transactions_unclassified", "count": 9, "text": "9", "who": "worker", "step": 4}]
+        with patch.object(next_step, "first_problem", return_value=approval), \
+                patch.object(next_step, "open_problems", return_value=problems):
+            guide = next_step.guidance(self.db)
+        self.assertFalse(guide["keep_going"])
+        self.assertEqual(guide["ask_all"], ["3 proposals", "Are you registered for fuel tax credits?"])
+        self.assertIn("ask_all", guide["instruction"])
+
+    def test_workflow_status_carries_next_step(self):
+        self.add_transaction()
+        out = subprocess.run([sys.executable, str(CORE / "accounting_store.py"), "--db", str(self.db),
+                              "workflow-status", "--start", "2026-07-01", "--end", "2026-09-30"],
+                             capture_output=True, text=True, check=True)
+        self.assertIn("keep_going", json.loads(out.stdout)["next_step"])
+
     def test_question_names_the_work(self):
         self.assertEqual(next_step.question({"code": "transactions_unclassified", "count": 275, "text": ""}),
                          "Shall I classify the 275 uncategorised transactions now?")

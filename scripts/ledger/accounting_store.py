@@ -454,7 +454,7 @@ def main() -> None:
                     result["csv"] = str(args.output)
         from scripts.agent import next_step  # Imported here: it reads the dashboard, which imports this module's peers.
 
-        if args.command in next_step.WRITE_COMMANDS and isinstance(result, dict):
+        if args.command in (next_step.WRITE_COMMANDS | next_step.STATUS_COMMANDS) and isinstance(result, dict):
             guide = next_step.safe_guidance(args.db, getattr(args, "start", None), getattr(args, "end", None))
             if guide:
                 result["next_step"] = guide

@@ -2,6 +2,7 @@
 whole-dollar labels, lodgment due date and PAYG withholding (W1-W5)."""
 
 import json
+import re
 from datetime import date, timedelta
 
 BAS_LABELS_SCHEMA = """
@@ -79,6 +80,23 @@ def check_unlinked_purchase(gross, gst):
     if gst * 11 > gross + 5:
         raise ValueError("GST cannot exceed 1/11 of a GST-inclusive purchase")
     return gross > TAX_INVOICE_THRESHOLD_CENTS
+
+
+NO_INVOICE_REASON = re.compile(r"\b(no|without|missing|lacks?|unavailable)\b[^.]*\b(tax invoice|invoice|receipt)", re.I)
+USER_CHOICE = re.compile(r"\buser\b", re.I)
+
+
+def check_small_purchase_credit(label, gross, gst, evidence):
+    """Refuse a $0 credit on a purchase of $82.50 or less when the only reason given is a
+    missing invoice or receipt: the ATO needs no tax invoice at that size. GST-free supplies
+    and the user's own choice to leave the credit out are still allowed."""
+    if label != "purchase" or gst != 0 or not 0 < gross <= TAX_INVOICE_THRESHOLD_CENTS:
+        return
+    if NO_INVOICE_REASON.search(evidence) and not USER_CHOICE.search(evidence):
+        raise ValueError(
+            "Purchases of $82.50 or less (GST-inclusive) need no tax invoice to claim the GST credit. "
+            "If the supplier charged GST, claim 1/11 from the bank record; if the supply is GST-free or "
+            "input-taxed, say that in the evidence; if the user chose to leave it out, say so")
 
 
 def set_eligibility(db, payload):

@@ -24,6 +24,9 @@ WRITE_COMMANDS = frozenset({
     "decide-proposals", "apply-proposals-workbook", "save-payg-withholding",
     "save-bank-rule", "end-bank-rule", "apply-bank-rules", "set-lock-date", "recode",
 })
+# Read commands that still return guidance: checking status before ending a reply must say
+# whether work is left, so Codex never stops with its own work undone.
+STATUS_COMMANDS = frozenset({"workflow-status"})
 LINE_LIMIT = 320
 BAS_SCOPE = "Follow this guidance only when the user has requested BAS preparation and it is still in scope. "
 KEEP_GOING = (
@@ -36,7 +39,7 @@ KEEP_GOING = (
 STOP = (
     f"{BAS_SCOPE}"
     "You need the user now. Say in one or two sentences what you did since they last spoke, then "
-    "ask everything you need in this one message (numbered if more than one, each with your best "
+    "ask every item in ask_all in this one message (numbered if more than one, each with your best "
     "answer from the records), and make end_your_reply_with, word for word, the last line. "
     "Never show step numbers, step lists or progress summaries."
 )
@@ -138,14 +141,39 @@ def question(problem):
         account=clean(problem["text"].rpartition(": ")[2])[:40])
 
 
+def open_problems(db_path, start, end):
+    from scripts.ledger import product_store
+
+    with closing(bas_dashboard.read_only(db_path)) as db:
+        return product_store.status_report(db, start, end)["problems"]
+
+
 def first_problem(db_path, start, end):
     """The lowest open step's first problem, in pipeline order."""
     from scripts.ledger import product_store
 
-    with closing(bas_dashboard.read_only(db_path)) as db:
-        problems = product_store.status_report(db, start, end)["problems"]
     order = {code: i for i, code in enumerate(product_store.PROBLEM_ORDER)}
-    return min(problems, key=lambda p: (p["step"], order.get(p["code"], 99)), default=None)
+    return min(open_problems(db_path, start, end),
+               key=lambda p: (p["step"], order.get(p["code"], 99)), default=None)
+
+
+def user_question(problem):
+    """What to put to the user for an open problem of theirs, or None when it is a review
+    task rather than a question ("BAS scope — x: Review ..."). Scope questions lose their prefix."""
+    text = clean(problem["text"])
+    if problem["code"] == "intake_question" and text.startswith("BAS scope"):
+        text = text.partition(": ")[2]
+        return text if text.endswith("?") else None
+    return text
+
+
+def ask_all(db_path, start, end, first):
+    """Every open question for the user, the first one leading, so they are asked once."""
+    asked = [user_question(first)]
+    for problem in open_problems(db_path, start, end):
+        if problem["who"] == "user" and problem is not first:
+            asked.append(user_question(problem))
+    return list(dict.fromkeys(q for q in asked if q))
 
 
 def action(problem):
@@ -161,7 +189,7 @@ def guidance(db_path, start=None, end=None):
     period = f"{start} to {end}"
     if first is not None and first["who"] == "user":
         return {"keep_going": False, "period": period, "instruction": STOP,
-                "needs_user": clean(first["text"]),
+                "needs_user": clean(first["text"]), "ask_all": ask_all(db_path, start, end, first),
                 "end_your_reply_with": USER_ENDINGS.get(first["code"], question(first))}
     return {"keep_going": True, "period": period, "instruction": KEEP_GOING,
             "do_next": action(first) if first else "Prepare the BAS draft and show it to the user"}
