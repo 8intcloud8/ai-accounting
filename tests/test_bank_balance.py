@@ -193,6 +193,7 @@ class VerificationGateTests(unittest.TestCase):
         return json.loads(proc.stdout)
 
     def test_without_opening_and_closing_file_is_unverified(self):
+        self.ROWS = [{k: v for k, v in row.items() if k != "balance"} for row in VerificationGateTests.ROWS]
         report = self.run_validate()
 
         self.assertIs(report["verified"], False)
@@ -212,6 +213,7 @@ class VerificationGateTests(unittest.TestCase):
         self.assertFalse(report["clean"])
 
     def test_default_without_balances_reports_balance_status_not_available(self):
+        self.ROWS = [{k: v for k, v in row.items() if k != "balance"} for row in VerificationGateTests.ROWS]
         report = self.run_validate()
 
         self.assertEqual(report["balance_status"], "not-available")
@@ -248,7 +250,7 @@ class BalancesOptionalTests(unittest.TestCase):
 
         self.assertIs(report["clean"], True)
         self.assertIs(report["verified"], False)
-        self.assertEqual(report["balance_status"], "not-available")
+        self.assertEqual(report["balance_status"], "boundary-not-confirmed")
         self.assertFalse(any(issue.startswith("Not verified") for issue in report["issues"]))
 
     def test_tying_balances_still_verify(self):
@@ -274,7 +276,7 @@ class BalancesOptionalTests(unittest.TestCase):
         self.assertIn("Running balance breaks at 1 row(s).", report["issues"])
 
     def test_pdf_rows_refuse_the_flag(self):
-        rows = [{**row, "source_type": "pdf"} for row in self.ROWS]
+        rows = [{k: v for k, v in row.items() if k != "balance"} | {"source_type": "pdf"} for row in self.ROWS]
         report = self.run_rows(rows)
 
         self.assertIs(report["verified"], False)
@@ -283,7 +285,7 @@ class BalancesOptionalTests(unittest.TestCase):
         self.assertTrue(any(issue.startswith("Not verified") for issue in report["issues"]))
 
     def test_untagged_rows_refuse_the_flag(self):
-        rows = [{k: v for k, v in row.items() if k != "source_type"} for row in self.ROWS]
+        rows = [{k: v for k, v in row.items() if k not in ("source_type", "balance")} for row in self.ROWS]
         report = self.run_rows(rows)
 
         self.assertFalse(report["clean"])
@@ -293,6 +295,82 @@ class BalancesOptionalTests(unittest.TestCase):
         report = self.run_rows(rows)
 
         self.assertIs(report["clean"], True)
+
+
+UNCHECKED_FLAG = "Accepted without opening and closing balances: not checked against the bank's balance."
+
+
+class CsvAcceptedWithoutBalancesTests(unittest.TestCase):
+    """CSV/Excel never need opening/closing balances, with or without the flag."""
+
+    def run_rows(self, rows):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "intake" / "validate.py"), "--rows", json.dumps(rows)],
+            capture_output=True, text=True, check=False,
+        )
+        return json.loads(proc.stdout)
+
+    def test_csv_without_any_balance_is_accepted(self):
+        rows = [{k: v for k, v in row.items() if k != "balance"} | {"source_type": "csv"}
+                for row in VerificationGateTests.ROWS]
+        report = self.run_rows(rows)
+
+        self.assertIs(report["clean"], True, report["issues"])
+        self.assertIs(report["verified"], False)
+        self.assertEqual(report["flags"], [UNCHECKED_FLAG])
+
+    def test_verified_csv_has_no_flag(self):
+        rows = [{**row, "source_type": "csv"} for row in VerificationGateTests.ROWS]
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "intake" / "validate.py"), "--rows", json.dumps(rows),
+             "--opening", "1000", "--closing", "950"], capture_output=True, text=True, check=False)
+        self.assertEqual(json.loads(proc.stdout)["flags"], [])
+
+    def test_pdf_without_any_balance_is_still_blocked(self):
+        rows = [{k: v for k, v in row.items() if k != "balance"} | {"source_type": "pdf"}
+                for row in VerificationGateTests.ROWS]
+        self.assertFalse(self.run_rows(rows)["clean"])
+
+
+class RunningBalanceOnlyTests(unittest.TestCase):
+    """No opening/closing: a clean running balance on every row is accepted, flagged unconfirmed."""
+
+    ROWS = [{**row, "source_type": "pdf"} for row in VerificationGateTests.ROWS]
+
+    def run_rows(self, rows, *extra):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "intake" / "validate.py"),
+             "--rows", json.dumps(rows), *extra],
+            capture_output=True, text=True, check=False,
+        )
+        return json.loads(proc.stdout)
+
+    def test_pdf_with_clean_running_balance_is_accepted_unconfirmed(self):
+        report = self.run_rows(self.ROWS)
+
+        self.assertIs(report["clean"], True)
+        self.assertIs(report["verified"], False)
+        self.assertEqual(report["balance_status"], "boundary-not-confirmed")
+
+    def test_running_balance_break_still_blocks(self):
+        rows = [dict(self.ROWS[0]), {**self.ROWS[1], "balance": 960.0}]
+        report = self.run_rows(rows)
+
+        self.assertFalse(report["clean"])
+        self.assertEqual(report["balance_status"], "not-available")
+
+    def test_a_row_without_balance_still_blocks(self):
+        rows = [dict(self.ROWS[0]), {k: v for k, v in self.ROWS[1].items() if k != "balance"}]
+        report = self.run_rows(rows)
+
+        self.assertFalse(report["clean"])
+        self.assertTrue(any(issue.startswith("Not verified") for issue in report["issues"]))
+
+    def test_printed_balances_still_verify(self):
+        report = self.run_rows(self.ROWS, "--opening", "1000", "--closing", "950")
+
+        self.assertIs(report["verified"], True)
+        self.assertEqual(report["balance_status"], "reconciled")
 
 
 class DuplicateBalanceTests(unittest.TestCase):

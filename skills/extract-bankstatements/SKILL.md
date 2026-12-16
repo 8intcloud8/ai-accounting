@@ -29,7 +29,7 @@ Read `../../references/proactive-tax-review.md` during every transaction-use/cla
 
 Combine bank statement files (CSV, Excel, PDF) into a standardised CSV with columns: `date, description, debit, credit, file`, plus an editable `.xlsx` review workbook. Excel is the default user-facing review; retain CSV and local storage for source integrity.
 
-Each file goes through three steps — map, extract, validate — in a review loop so each statement's quirks are handled correctly before being added to the combined output. Follow `references/bank-mapper.md`, `references/bank-extractor.md` and `references/bank-validator.md` for each step.
+Each CSV or Excel file goes through three steps — map, extract, validate — in a review loop so each statement's quirks are handled correctly before being added to the combined output. Follow `references/bank-mapper.md`, `references/bank-extractor.md` and `references/bank-validator.md` for each step.
 
 ## Steps
 
@@ -43,7 +43,7 @@ Each file goes through three steps — map, extract, validate — in a review lo
 
 **4. List and identify files.** List all CSV/Excel/PDF files in the folder. Identify which are actual bank statements — skip anything that's clearly an invoice, bill, or receipt (those aren't statements and belong to a different workflow).
 
-**5. Run the mapper → extractor → validator loop for each statement file:**
+**5. Run the mapper → extractor → validator loop for each CSV or Excel statement file.** For a PDF, follow "PDF statements" below instead of the mapper and extractor, then validate the same way:
 
 - Map: follow `references/bank-mapper.md` for the file → get a column mapping.
 - Extract: follow `references/bank-extractor.md` with the file + mapping → get extracted rows.
@@ -65,7 +65,7 @@ python3 ../../scripts/ledger/accounting_store.py import --source "<original stat
 
 - The script validates every row before writing, saves amounts as integer cents, and atomically saves the source hash, import history, transactions, and source links. A failure must be reported; never claim data was saved if the command fails.
 - Identical source reimports are skipped. Changed extracted rows for an already imported source require explicit correction; never delete old history to force reimport.
-- Matching rows in a different source are ambiguous without bank transaction IDs. The script rejects the entire import for review instead of silently discarding legitimate payments. Repeated identical rows within one file are retained. Report the conflict; do not alter descriptions or account IDs to bypass it. Exact source reimports are safely skipped.
+- Statements for the same account may overlap (for example a formal statement and an app export). Rows already in the books (same date, description and amount) are linked to the new file, not added again; only the rest are added, and the file is kept as a source. If a new row has the same date and amount as an existing transaction but different wording, the script refuses the whole file: tell the user which row, and do not change descriptions or account IDs to get past it. Repeated identical rows within one file are kept. Exact source reimports are safely skipped.
 - Exclude generated CSV exports from source discovery. Preserve source files.
 - Retrieve the deduplicated records for the requested financial-year dates and create a fresh CSV export. If the destination exists, choose a new filename; the exporter refuses to overwrite files:
 
@@ -86,13 +86,19 @@ Omit `--account` only when exporting all imported accounts intentionally. Use `s
 - Reconciliation status and any skipped files, invalid rows, or unresolved issues. Do not claim reconciled without verified balances or source totals.
 - Saved workbook and CSV locations.
 
-For multiple files, also include a compact table in the report with one row per file: filename, transaction count, total debit, total credit, balance status (`reconciled` / `not-available` / `mismatch`), followed by combined totals. Combined totals use the final deduplicated output. Do not equate bank credits with taxable income or debits with deductible expenses.
+For multiple files, also include a compact table in the report with one row per file: filename, transaction count, total debit, total credit, balance status (`reconciled` / `boundary-not-confirmed` / `not-available` / `mismatch`), followed by combined totals. Combined totals use the final deduplicated output. Do not equate bank credits with taxable income or debits with deductible expenses.
 
-## Text PDF statements
+## PDF statements
 
-The inspector and extractor read any text-based PDF the same way, with no per-bank layout. Each transaction line is date, description, amount, balance. Every balance must move by its amount, and the reader keeps the order (printed or reversed) that makes every balance match. It refuses rather than guesses: a balance mismatch, a date-led line it cannot read, a printed summary that does not tie, or no transaction lines. Debit or credit comes from the printed sign, or from the balance change when amounts are unsigned; the first line of an unsigned statement needs an opening balance. Scanned PDFs still need OCR first. A file is verified only when validate.py gets both opening and closing balances, from the statement's printed balances or from the user. PDF statements without them are not approved.
+CSV and Excel files go through the scripts. Nabu has no fixed PDF statement reader: you extract each PDF yourself, text or scanned, with whatever works for that file — pdfplumber (installed by the setup check), pdftotext, a one-off script in your scratch space, or looking at the page images. Write any such code for this file only; never add it to the plugin's scripts.
 
-CSV and Excel files may be approved without opening and closing balances when they are otherwise clean (`validate.py --balances-optional`). Report their balance status as not-available, not verified.
+- Read every page in full. If a page has no text, look at an image of the page.
+- Write one JSON row per transaction, in printed order: `date` (DD/MM/YYYY), `description` as printed, `debit` or `credit` (positive, exactly one), `balance` as printed when the line shows one, `file` (file name) and `source_type: "pdf"`. Skip opening/closing balance lines, carried-forward lines, page totals and headings.
+- Copy the statement's printed opening and closing balances, and its printed total debits and credits when shown. Never work them out from your own rows.
+- Check your rows with validate.py (`--opening`, `--closing`), and compare your debit and credit totals with the printed totals. If anything breaks or does not tie, reread those lines of the PDF and fix the rows, up to 3 rounds. Never change a number to make it tie.
+- If the statement prints no opening or closing balance (an app export or screenshot), run validate.py without them. When every row has a printed running balance and the chain has no break, it reports `balance_status: boundary-not-confirmed` and the file may be approved. Never report it as verified or reconciled; show validate.py's `flags` entry to the user next to that file. Without a running balance on every row and without opening and closing balances, it is not approved: tell the user what is missing.
+
+CSV and Excel files are accepted without opening and closing balances. validate.py then returns a `flags` entry: show it to the user next to that file in the report and the workbook, and never call the file verified or reconciled.
 
 ## Shared runtime
 

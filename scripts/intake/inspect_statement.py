@@ -6,7 +6,7 @@ as JSON, so an agent can reason about what each column means.
 Note: this script is deliberately NOT named inspect.py. A file named
 inspect.py inside scripts/ (which sits on sys.path when the script runs)
 shadows Python's stdlib `inspect` module, breaking anything that
-transitively imports it (e.g. pdfplumber) — that was a real bug.
+transitively imports it — that was a real bug.
 
 Usage:
     python3 inspect_statement.py --file <path> [--rows 15]
@@ -23,8 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # plugin root hold
 
 from scripts.install import check_environment
 
-# Packages installed privately by the setup check (pdfplumber, openpyxl).
+# Packages installed privately by the setup check (openpyxl).
 check_environment.activate()
+
+from scripts.intake.extract import PDF_NOT_SCRIPTED  # noqa: E402
 
 _NUMERIC_RE = re.compile(r"^[\-\+\$\(]?[\d,]+\.?\d*\)?%?$")
 _DATE_RE = re.compile(
@@ -106,61 +108,6 @@ def inspect_excel(path, n_rows):
     }
 
 
-def inspect_pdf(path, n_rows):
-    try:
-        import pdfplumber
-    except ImportError:
-        return {"file": path, "type": "pdf", "error": "pdfplumber not installed."}
-    from scripts.intake.extract import read_pdf_rows
-
-    result = {"file": path, "type": "pdf", "pages": [], "warning": None}
-
-    try:
-        rows = read_pdf_rows(path)
-    except ValueError as error:
-        result["transaction_read_error"] = str(error)
-    else:
-        return {"file": path, "type": "pdf", "layout": "transaction_lines",
-                "total_rows": len(rows), "sample_rows": rows[:n_rows],
-                "balance_status": "running_balance_ties"}
-
-    total_text_len = 0
-    with pdfplumber.open(path) as pdf:
-        num_pages = len(pdf.pages)
-        for page_idx, page in enumerate(pdf.pages):
-            text = page.extract_text() or ""
-            total_text_len += len(text.strip())
-
-            page_info = {"page": page_idx + 1, "text_length": len(text.strip())}
-
-            tables = page.extract_tables()
-            if tables:
-                page_info["tables_found"] = len(tables)
-                first_table = tables[0]
-                page_info["header_guess"] = first_table[0] if first_table else None
-                page_info["sample_rows"] = first_table[1 : 1 + n_rows] if len(first_table) > 1 else []
-            else:
-                page_info["tables_found"] = 0
-                lines = [l for l in text.splitlines() if l.strip()]
-                page_info["text_lines_sample"] = lines[:n_rows]
-
-            result["pages"].append(page_info)
-
-            if page_idx >= 4:  # cap inspection to first 5 pages for speed
-                result["note"] = f"Only first 5 of {num_pages} pages inspected."
-                break
-
-    avg_text_per_page = total_text_len / max(len(result["pages"]), 1)
-    if avg_text_per_page < 20:
-        result["warning"] = (
-            "This PDF appears to be SCANNED (little to no extractable text). "
-            "OCR would be required before this file can be mapped or extracted. "
-            "Do not attempt to guess a column mapping from this output."
-        )
-
-    return result
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--file", required=True)
@@ -180,7 +127,7 @@ def main():
         elif ext in (".xlsx", ".xlsm", ".xls"):
             result = inspect_excel(path, args.rows)
         elif ext == ".pdf":
-            result = inspect_pdf(path, args.rows)
+            result = {"file": path, "type": "pdf", "note": PDF_NOT_SCRIPTED}
         else:
             result = {"file": path, "error": f"Unsupported file extension: {ext}"}
     except Exception as e:

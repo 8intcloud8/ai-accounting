@@ -8,8 +8,7 @@ A negative varied amount is entered as 0 at T9; a credit for earlier instalments
 year may then be claimed at 5B.
 
 Source: ATO, "PAYG instalments - how to complete your activity statement"
-(ato-library/payg_instalments_how_to_complete_your_activity_statement_Web_*.pdf, pp. 2-5;
-https://www.ato.gov.au/forms-and-instructions/payg-instalments-how-to-complete-your-activity-statement).
+(pp. 2-5; https://www.ato.gov.au/forms-and-instructions/payg-instalments-how-to-complete-your-activity-statement).
 T1 is worked out from the books: "generally, your instalment income is your gross business
 and investment income, excluding GST" (p. 3). The ATO's T7, T2 and any 5B credit are read
 from the ATO notice or prefilled BAS, never guessed.

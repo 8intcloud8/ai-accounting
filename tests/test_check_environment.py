@@ -49,7 +49,7 @@ class CheckEnvironmentTests(unittest.TestCase):
         self.assertEqual(result["missing_packages"], ["pdfplumber"])
         self.assertTrue(result["can_install_packages"])
         self.assertFalse(result["xero_ready"])
-        self.assertIn("PDF bank statements", result["messages"][0])
+        self.assertIn("reading PDFs", result["messages"][0])
         self.assertIn("nodejs.org", result["messages"][1])
 
     def test_everything_present_is_ready_with_no_messages(self):

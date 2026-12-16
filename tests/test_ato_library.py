@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,6 +90,18 @@ class LibraryTest(unittest.TestCase):
                     dict(cite, page=2), dict(cite, quote="short"), dict(cite, sha256="abc")):
             with self.assertRaises(ValueError):
                 ato_library.verify_quote(bad)
+
+    def test_old_guide_checked_current_on_the_ato_site_is_not_stale(self):
+        old = self.src / "old-current.txt"
+        old.write_text("Guidance about the W2 label for amounts withheld from salary and wages.")
+        recent = (date.today() - timedelta(days=30)).isoformat()
+        added = ato_library.add(old, url="https://www.ato.gov.au/bas", issued="2020-01-01", checked=recent)
+        cite = {"sha256": added["sha256"], "page": 1, "quote": old.read_text()}
+        self.assertEqual([], ato_library.verify_quote(cite)["warnings"])
+
+        long_ago = (date.today() - timedelta(days=400)).isoformat()
+        ato_library.add(old, checked=long_ago)
+        self.assertTrue(any("over 12 months" in w for w in ato_library.verify_quote(cite)["warnings"]))
 
     def test_stale_and_out_of_period_warnings(self):
         old = self.src / "old.txt"

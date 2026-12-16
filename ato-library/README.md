@@ -19,6 +19,10 @@ If PDF extraction reports unmapped characters, install Poppler and rerun `ato-ad
 Use the source's publication or last-updated date for `--issued`, and record the
 income-year bounds for year-specific guidance.
 
+A guide over 12 months old counts as unverified unless someone has checked the ATO
+site and found it is still the current version. Record that check with
+`ato-add --file <same guide> --checked YYYY-MM-DD`; the 12 months then run from that date.
+
 The ATO Docs skill checks the PageIndex Flash outlines for BAS and tax-return
 questions, then searches the full library when an outline cannot help. The
 outlines cover the 2026 company tax return and GST BAS guides. To rebuild them,

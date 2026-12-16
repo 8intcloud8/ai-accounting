@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime
 
 from pathlib import Path
 
@@ -19,9 +20,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # plugin root hold
 
 from scripts.install import check_environment
 
-# Packages installed privately by the setup check (pdfplumber, openpyxl).
+# Packages installed privately by the setup check (openpyxl).
 check_environment.activate()
-from datetime import datetime
+
+PDF_NOT_SCRIPTED = (
+    "PDF statements have no fixed reader. Extract the PDF yourself with any tool "
+    "(pdfplumber, page images, a one-off script) and write its rows as JSON (see the extract-bankstatements skill, 'PDF statements')."
+)
 
 DATE_FORMATS = [
     "%Y-%m-%d",
@@ -233,42 +238,14 @@ def read_rows_excel(path, mapping):
     return header, data_rows
 
 
-def read_pdf_rows(path):
-    """Transactions from any text-based statement PDF. Layout-free: see pdf_lines."""
-    import pdfplumber
-    from scripts.intake.pdf_lines import read_transactions
-
-    with pdfplumber.open(path) as pdf:
-        text = "\n".join(page.extract_text() or "" for page in pdf.pages)
-    if len(text.strip()) < 20:
-        raise ValueError(
-            "This PDF appears to be scanned (no extractable text). "
-            "OCR is required before extraction — refusing to produce garbage output."
-        )
-    rows = read_transactions(text)
-    if not rows:
-        raise ValueError("No transaction lines found in this PDF; refusing an empty result.")
-    return rows
-
-
 def extract_rows(path, mapping):
     ext = os.path.splitext(path)[1].lower()
 
-    # Accept either the full bank-mapper output ({"file":..., "mapping": {...}})
-    # or just the flat inner mapping dict directly. Unwrap once here so
-    # header_row/skip_rows/sheet_name (read by the row readers below) and
-    # the column identifiers (read further down) always come from the same
-    # flat dict — previously the row readers looked at the outer object
-    # while column identifiers looked at the inner one, so header_row and
-    # skip_rows were silently ignored whenever a wrapped mapping was passed.
     if ext == ".pdf":
-        file_name = os.path.basename(path)
-        return [
-            {**row, "file": file_name, "source_type": "pdf"}
-            for row in read_pdf_rows(path)
-            if row["debit"] is not None or row["credit"] is not None
-        ]
+        raise ValueError(PDF_NOT_SCRIPTED)
 
+    # Accept either the full bank-mapper output ({"file":..., "mapping": {...}})
+    # or just the flat inner mapping dict.
     m = mapping.get("mapping", mapping)
 
     if ext in (".csv", ".tsv"):

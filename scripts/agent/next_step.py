@@ -84,16 +84,45 @@ def quarter(day):
     return first.isoformat(), last.isoformat()
 
 
+def worked_period(db):
+    """The period of the latest saved BAS work (a completed step, PAYG, a report), if any."""
+    row = db.execute(
+        "SELECT start, end FROM ("
+        " SELECT start, end, created_at FROM workflow_events"
+        " UNION ALL SELECT start, end, created_at FROM payg_withholding"
+        " UNION ALL SELECT start, end, created_at FROM report_snapshots WHERE kind='bas')"
+        " ORDER BY created_at DESC LIMIT 1").fetchone()
+    return tuple(row) if row else None
+
+
+def next_quarter(end):
+    return quarter(date.fromisoformat(end) + timedelta(days=1))
+
+
 def active_period(db_path, start=None, end=None, today=None):
-    """The period given, else the quarter of the latest transaction, else the last ended quarter."""
+    """The period given, else the quarter being worked on until it is finished.
+
+    Lines dated after that quarter (a statement that runs on) never move off it.
+    With no work saved yet: the last ended quarter that has transactions.
+    """
     if start and end:
         return start, end
-    with closing(bas_dashboard.read_only(db_path)) as db:
-        latest = db.execute("SELECT max(date) FROM transactions").fetchone()[0]
-    if latest:
-        return quarter(date.fromisoformat(latest))
     today = today or date.today()
-    return quarter(date.fromisoformat(quarter(today)[0]) - timedelta(days=1))
+    with closing(bas_dashboard.read_only(db_path)) as db:
+        try:
+            worked = worked_period(db)
+        except sqlite3.OperationalError:  # older workspace without one of the tables
+            worked = None
+        current_start = quarter(today)[0]
+        ended = db.execute("SELECT max(date) FROM transactions WHERE date < ?", (current_start,)).fetchone()[0]
+        latest = db.execute("SELECT max(date) FROM transactions").fetchone()[0]
+    if worked:
+        if first_problem(db_path, *worked) is not None or not latest or latest <= worked[1]:
+            return worked
+        return next_quarter(worked[1])
+    if ended or latest:
+        return quarter(date.fromisoformat(ended or latest))
+    return quarter(date.fromisoformat(current_start) - timedelta(days=1))
 
 
 def question(problem):

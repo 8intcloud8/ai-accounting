@@ -67,6 +67,7 @@ journal (`gst.label`, `gst_cents`), never from the account.
 | 826 | Superannuation Payable | Super owed, until paid to the fund. |
 | 830 | Income Tax Payable | Company income tax owed. |
 | 850 | Suspense | Temporary holding only, never a final category. |
+| 855 | Transfers Between Own Accounts | Money moved between the business's own bank accounts. Each side posts bank 090 against 855; the two sides cancel to zero. |
 | 960 | Retained Earnings | Year-end only. |
 | 970 | Owner A Share Capital | Share capital paid in. |
 

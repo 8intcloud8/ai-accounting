@@ -132,6 +132,27 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(cited["gst"]["source"]["url"], evidence["source_url"])
         self.assertEqual("2026-11-12", evidence["source_accessed"])
 
+    def test_approving_a_group_saves_all_or_nothing(self):
+        from scripts.ledger import proposal_store
+
+        good = self.cited(self.sale())
+        broken = self.cited(dict(self.sale(), reference="sale-2", transaction_id=2,
+                                 lines=[{"account": "090", "debit_cents": 11000},
+                                        {"account": "200", "credit_cents": 9000}]))
+        saved = proposal_store.save(self.db, {"proposals": [
+            {"journal": good, "reason": "ok"}, {"journal": broken, "reason": "does not balance"}]}, connect)["saved"]
+
+        with self.assertRaisesRegex(ValueError, f"Proposal {saved[1]}.*Nothing was saved"):
+            proposal_store.decide(self.db, {"approve": saved}, connect, post_journal)
+
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(0, db.execute("SELECT count(*) FROM journals").fetchone()[0])
+            self.assertEqual({"proposed"}, {r[0] for r in db.execute("SELECT status FROM proposals")})
+
+        proposal_store.decide(self.db, {"approve": saved[:1], "reject": saved[1:]}, connect, post_journal)
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(1, db.execute("SELECT count(*) FROM journals").fetchone()[0])
+
     def cited(self, journal, **source):
         return dict(journal, gst=dict(journal["gst"], source=source or {"url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst", "section": "Taxable sales", "accessed": "2026-11-12"}))
 

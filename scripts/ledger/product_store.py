@@ -9,7 +9,7 @@ import hashlib
 import json
 import os
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import date
 from pathlib import Path
 from scripts.bas import bas_labels
@@ -421,7 +421,18 @@ def personal_source(db, account_id):
         "SELECT suffix FROM payment_sources WHERE owner='personal' AND suffix<>''"))
 
 
-def post_journal(path, payload, connect):
+@contextmanager
+def journal_db(path, connect, db=None):
+    """Own connection and transaction, or the caller's shared one (it commits)."""
+    if db is not None:
+        yield db
+        return
+    with closing(connect(path)) as own, own:
+        own.execute("BEGIN IMMEDIATE")
+        yield own
+
+
+def post_journal(path, payload, connect, db=None):
     lines = payload.get("lines")
     if not isinstance(lines, list) or len(lines) < 2:
         raise ValueError("At least two ledger lines required")
@@ -471,9 +482,8 @@ def post_journal(path, payload, connect):
     attribution = day(tax.get("attribution_date"))
     if status == "reviewed" and gst is None:
         raise ValueError("Reviewed GST cannot be unknown")
-    with closing(connect(path)) as db, db:
+    with journal_db(path, connect, db) as db:
         db.row_factory = sqlite3.Row
-        db.execute("BEGIN IMMEDIATE")
         lock_date.check(db, posting_day)
         if isinstance(tax.get("attribution_date"), str):
             lock_date.check(db, tax["attribution_date"], "GST attribution")
@@ -1164,6 +1174,7 @@ PROBLEMS = {
     "transactions_unclassified": ("classify-transactions", "worker"),
     "proposals_awaiting_approval": ("classify-transactions", "user"),
     "gst_pending": ("classify-transactions", "worker"),
+    "transfers_unmatched": ("classify-transactions", "worker"),
     "reconciliation_required": ("reconcile-accounts", "worker"),
     "invoices_missing": ("extract-invoices", "user"),
     "review_required": ("manage-accounting", "worker"),
@@ -1194,7 +1205,7 @@ def unread_files(db, kind):
 # Guided walkthrough steps: 1 setup, 2 bank statements, 3 invoices, 4 transactions,
 # 5 payroll and BAS items, 6 reconciliation, 7 BAS draft.
 STEPS = {"bank_missing": 2, "statements_unread": 2, "invoices_unread": 3, "invoice_review": 3, "documents_unresolved": 3,
-         "transactions_unclassified": 4, "proposals_awaiting_approval": 4, "gst_pending": 4,
+         "transactions_unclassified": 4, "proposals_awaiting_approval": 4, "gst_pending": 4, "transfers_unmatched": 4,
          "reconciliation_required": 6, "invoices_missing": 3}
 
 
@@ -1243,6 +1254,13 @@ def pending_text(db, start, end, count):
     return f"{count} GST item{'s' if count != 1 else ''} pending. " + "; ".join(items) + more
 
 
+def transfers_balance(db, start, end):
+    """Cents left in the transfers account for the period; 0 when every transfer has both sides."""
+    return db.execute(
+        "SELECT coalesce(sum(l.debit_cents-l.credit_cents),0) FROM journal_lines l JOIN journals j ON j.id=l.journal_id "
+        "WHERE l.account_code=? AND j.date BETWEEN ? AND ?", (chart.TRANSFERS, start, end)).fetchone()[0]
+
+
 def status_report(db, start, end):
     p = profile(db)
     unclassified = db.execute(
@@ -1287,6 +1305,11 @@ def status_report(db, start, end):
     if proposed:
         problems.append(problem("proposals_awaiting_approval",
             f"{proposed} classification proposals awaiting approval", proposed))
+    unmatched = transfers_balance(db, start, end)
+    if unmatched:
+        problems.append(problem("transfers_unmatched",
+            f"Transfers between own accounts do not net to zero (${unmatched / 100:,.2f}): "
+            "the other side of a transfer is missing or posted in another period"))
     unread = unread_files(db, "statements")
     if unread:
         problems.append(problem("statements_unread",

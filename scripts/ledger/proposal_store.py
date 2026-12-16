@@ -99,7 +99,8 @@ def save(path, payload, connect):
             transaction = journal.get("transaction_id")
             if not isinstance(transaction, int):
                 raise ValueError("Proposal journal must name its bank transaction_id")
-            gst_source(journal.get("gst"), journal.get("date"))
+            if not chart.is_own_transfer(journal):  # own-account transfers carry no GST question
+                gst_source(journal.get("gst"), journal.get("date"))
             if not db.execute("SELECT 1 FROM transactions WHERE id=?", (transaction,)).fetchone():
                 raise ValueError(f"Unknown transaction {transaction}")
             if db.execute("SELECT 1 FROM journals WHERE transaction_id=?", (transaction,)).fetchone():
@@ -155,12 +156,16 @@ def decide(path, payload, connect, post_journal):
     if missing:
         raise ValueError(f"Not open proposals: {missing}")
     posted = []
-    for proposal in approve:
-        # post_journal validates and commits each journal; a failure leaves later ones open.
-        posted.append(post_journal(path, json.loads(rows[proposal]), connect))
-        with closing(connect(path)) as db, db:
-            db.execute("UPDATE proposals SET status='approved',decided_note=? WHERE id=?", (note, proposal))
+    # One transaction for the whole group: any failure saves none of it.
     with closing(connect(path)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        for proposal in approve:
+            try:
+                posted.append(post_journal(path, json.loads(rows[proposal]), connect, db=db))
+            except ValueError as error:
+                raise ValueError(f"Proposal {proposal}: {error}. Nothing was saved; fix or reject it, "
+                                 "then approve the group again") from error
+            db.execute("UPDATE proposals SET status='approved',decided_note=? WHERE id=?", (note, proposal))
         db.executemany("UPDATE proposals SET status='rejected',decided_note=? WHERE id=?", [(note, i) for i in reject])
     return {"approved": approve, "rejected": reject, "posted": posted}
 
