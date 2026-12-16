@@ -21,6 +21,12 @@ class WorkspaceInstructionsTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_rule_keeps_the_agent_inside_this_workspace(self):
+        wi.ensure(self.root)
+        text = self.agents.read_text()
+        self.assertIn("Never open other accounting folders", text)
+        self.assertIn("extract every statement and invoice here yourself", text)
+
     def test_creates_file_with_guided_rule(self):
         wi.ensure(self.root)
         content = self.agents.read_text()
