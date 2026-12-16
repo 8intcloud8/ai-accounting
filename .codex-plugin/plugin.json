@@ -1,13 +1,12 @@
 {
   "name": "nabu",
-  "version": "0.10.68",
+  "version": "0.10.69",
   "description": "Bookkeeping, BAS and tax return preparation for Australian small businesses and sole traders. Your files stay on your computer; nothing is lodged.",
   "author": {
     "name": "Nabu contributors"
   },
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
-  "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "Nabu",
     "shortDescription": "Do your bookkeeping, BAS and tax return by chatting.",
