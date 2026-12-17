@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # plugin root holds the `scripts` package
 
-from scripts.ledger import chart
+from scripts.ledger import chart, compact_output
 from scripts.install import check_environment
 
 # Packages installed privately by the setup check (pdfplumber, openpyxl).
@@ -458,6 +458,8 @@ def main() -> None:
             guide = next_step.safe_guidance(args.db, getattr(args, "start", None), getattr(args, "end", None))
             if guide:
                 result["next_step"] = guide
+        if args.command in compact_output.COMMANDS and isinstance(result, dict) and not getattr(args, "full", False):
+            result = compact_output.compact(result)
         print(json.dumps(result, indent=2))
     except (ValueError, KeyError, TypeError, OSError, sqlite3.Error, subprocess.CalledProcessError) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)

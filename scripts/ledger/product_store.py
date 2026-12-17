@@ -1762,6 +1762,9 @@ def add_commands(sub):
             cmd.add_argument("--output", type=Path)
         if name == "export-transactions":
             cmd.add_argument("--ids", help="Comma-separated transaction IDs; omit for all in the period")
+        if name in ("workflow-status", "prepare-bas", "tax-report"):
+            cmd.add_argument("--full", action="store_true",
+                             help="Print every document, BAS topic and GST evidence row, not the summary")
 
 
 COMMANDS = {

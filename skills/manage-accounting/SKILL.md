@@ -109,7 +109,7 @@ Opening or editing a review CSV does not confirm matches, approve classification
 
 ## Document completeness and accrual workflow
 
-After extraction, review every document independently of payment. For accrual GST, recognise bills and sales/RCTIs before or alongside matching; a missing payment does not exclude an unpaid invoice. Run workflow-status and inspect its documents list: recognised, deferred, excluded, unresolved or pending_gst. Opening a document is not recognition.
+After extraction, review every document independently of payment. For accrual GST, recognise bills and sales/RCTIs before or alongside matching; a missing payment does not exclude an unpaid invoice. Run workflow-status and inspect `document_counts` (recognised, deferred, excluded, unresolved, pending_gst) and its `documents` list, which shows only those not yet recognised or excluded. Status and report commands print a summary; add `--full` only when you need every document, BAS topic or GST evidence row (the full BAS report is also saved as `saved_report`). Opening a document is not recognition.
 
 Use `review-document --request <JSON>` for period-specific decisions: invoice_id, start, end, status (excluded/deferred/unresolved), reason and, for deferred, review_after after the period end. Recognition derives from live journals. Retain source/payment timing and prior-claim evidence; never exclude documents merely to clear blockers. Source corrections invalidate decisions through their source hash. Deferred decisions apply only to that period and require review in later periods.
 
