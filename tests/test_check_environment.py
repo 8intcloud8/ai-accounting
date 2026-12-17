@@ -94,7 +94,8 @@ class CheckEnvironmentTests(unittest.TestCase):
             def fake_remove(command, **_):
                 name = command[-1].split("@")[0]
                 config = Path(self.home.name, "config.toml")
-                config.write_text(config.read_text().replace('[plugins."%s@ai-accounting"]' % name, ""))
+                section = '[plugins."%s@ai-accounting"]\nenabled = true\n' % name  # Codex removes the whole table.
+                config.write_text(config.read_text().replace(section, ""))
                 shutil.rmtree(Path(self.home.name, "plugins/cache/ai-accounting", name), ignore_errors=True)
             with mock.patch.object(check, "find_codex", return_value="codex"), \
                     mock.patch.object(check.subprocess, "run", side_effect=fake_remove) as run:
