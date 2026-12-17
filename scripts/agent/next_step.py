@@ -168,8 +168,9 @@ def user_question(problem):
 
 
 def ask_all(db_path, start, end, first):
-    """Every open question for the user, the first one leading, so they are asked once."""
-    asked = [user_question(first)]
+    """Every open question for the user, the first one leading, so they are asked once.
+    The first item is always asked, even a review task: it is why the agent stopped."""
+    asked = [user_question(first) or clean(first["text"]).partition(": ")[2] or clean(first["text"])]
     for problem in open_problems(db_path, start, end):
         if problem["who"] == "user" and problem is not first:
             asked.append(user_question(problem))

@@ -82,21 +82,25 @@ def check_unlinked_purchase(gross, gst):
     return gross > TAX_INVOICE_THRESHOLD_CENTS
 
 
-NO_INVOICE_REASON = re.compile(r"\b(no|without|missing|lacks?|unavailable)\b[^.]*\b(tax invoice|invoice|receipt)", re.I)
-USER_CHOICE = re.compile(r"\buser\b", re.I)
+NO_CREDIT_REASON = re.compile(
+    r"gst[- ]free|input[- ]taxed|\bARN\b|not (gst[- ])?registered|no gst (was )?(charged|included|in the price)"
+    r"|\b(user|owner|director|client)\b[^.]*\b(chose|choose|elected|elects|decided|asked|instructed)\b",
+    re.I)
 
 
 def check_small_purchase_credit(label, gross, gst, evidence):
-    """Refuse a $0 credit on a purchase of $82.50 or less when the only reason given is a
-    missing invoice or receipt: the ATO needs no tax invoice at that size. GST-free supplies
-    and the user's own choice to leave the credit out are still allowed."""
+    """Refuse a $0 credit on a purchase of $82.50 or less unless the evidence names a reason
+    the ATO accepts: a GST-free or input-taxed supply, a supplier that charged no GST (not
+    registered, or an ARN), or the user's own choice. The ATO needs no tax invoice at this size,
+    so a missing or unitemised receipt is never the reason."""
     if label != "purchase" or gst != 0 or not 0 < gross <= TAX_INVOICE_THRESHOLD_CENTS:
         return
-    if NO_INVOICE_REASON.search(evidence) and not USER_CHOICE.search(evidence):
+    if not NO_CREDIT_REASON.search(evidence):
         raise ValueError(
             "Purchases of $82.50 or less (GST-inclusive) need no tax invoice to claim the GST credit. "
             "If the supplier charged GST, claim 1/11 from the bank record; if the supply is GST-free or "
-            "input-taxed, say that in the evidence; if the user chose to leave it out, say so")
+            "input-taxed, or the supplier charged no GST (not registered, ARN), say that in the evidence; "
+            "if the user chose to leave it out, say so. A missing or unitemised receipt is not a reason")
 
 
 def set_eligibility(db, payload):

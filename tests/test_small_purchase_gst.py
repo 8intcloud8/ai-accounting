@@ -51,6 +51,19 @@ class SmallPurchaseGstTests(unittest.TestCase):
     def test_user_choice_to_leave_the_credit_out_is_allowed(self):
         post_journal(self.db, zero_credit(2600, "User chose to leave the credit out; no invoice held."), connect)
 
+    def test_unitemised_wording_is_refused_too(self):
+        with self.assertRaisesRegex(ValueError, r"\$82\.50 or less"):
+            post_journal(self.db, zero_credit(2600, "Card amount supports cost, while the taxable content of the "
+                                                    "goods remains unidentified. No input credit included."), connect)
+
+    def test_user_confirming_the_purpose_is_not_a_choice_to_drop_the_credit(self):
+        with self.assertRaisesRegex(ValueError, r"\$82\.50 or less"):
+            post_journal(self.db, zero_credit(1851, "User confirmed business trip meals. GST charged is not "
+                                                    "itemised; no input credit included."), connect)
+
+    def test_supplier_with_an_arn_is_allowed(self):
+        post_journal(self.db, zero_credit(2600, "Overseas supplier quotes an ARN; no GST credit for business."), connect)
+
     def test_over_threshold_without_invoice_may_be_left_out(self):
         post_journal(self.db, zero_credit(9000, "No tax invoice held, so no GST credit.", tid=2), connect)
 

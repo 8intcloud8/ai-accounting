@@ -119,6 +119,15 @@ class NextStepTests(unittest.TestCase):
         self.assertEqual(guide["ask_all"], ["3 proposals", "Are you registered for fuel tax credits?"])
         self.assertIn("ask_all", guide["instruction"])
 
+    def test_stop_on_a_scope_review_task_still_asks_it(self):
+        review = {"code": "intake_question", "count": 1, "who": "user", "step": 5,
+                  "text": "BAS scope — capitalevents: Review asset versus expense treatment, source documents"}
+        with patch.object(next_step, "first_problem", return_value=review), \
+                patch.object(next_step, "open_problems", return_value=[review]):
+            guide = next_step.guidance(self.db)
+        self.assertFalse(guide["keep_going"])
+        self.assertEqual(guide["ask_all"], ["Review asset versus expense treatment, source documents"])
+
     def test_workflow_status_carries_next_step(self):
         self.add_transaction()
         out = subprocess.run([sys.executable, str(CORE / "accounting_store.py"), "--db", str(self.db),
